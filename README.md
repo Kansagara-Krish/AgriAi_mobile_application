@@ -1,234 +1,203 @@
-# AgriAI: Multimodal Crop Pathology & Soil Intelligence Platform
+# AgriAI
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.110%2B-009688.svg)](https://fastapi.tiangolo.com/)
-[![Flutter](https://img.shields.io/badge/Flutter-3.50%2B-02569B.svg)](https://flutter.dev/)
-[![TensorFlow](https://img.shields.io/badge/TensorFlow-2.15%2B-FF6F00.svg)](https://tensorflow.org/)
-[![XGBoost](https://img.shields.io/badge/XGBoost-2.0%2B-red.svg)](https://xgboost.readthedocs.io/)
-[![SQLite](https://img.shields.io/badge/SQLite-3.0%2B-003B57.svg)](https://sqlite.org/)
+AgriAI is a comprehensive, production-ready precision agriculture platform combining a Flutter mobile/web client with a high-performance FastAPI backend. It delivers crop leaf-disease classification, soil-health prediction, explainable AI (Grad-CAM & SHAP), an integrated agronomic recommendation engine, and a grounded multilingual conversational AI chatbot powered by Retrieval-Augmented Generation (RAG).
+
+Supported crops include **Guava**, **Papaya**, **Brinjal**, **Castor**, and **Cumin**.
 
 ---
 
-## 🌾 Overview
+## Key Features
 
-**AgriAI** is an agricultural decision-support platform designed to protect yields and diagnose crop health across five major fruit, vegetable, and cash crops:
-- 🍈 **Guava** (*Psidium guajava*)
-- 🍈 **Papaya** (*Carica papaya*)
-- 🍆 **Brinjal / Eggplant** (*Solanum melongena*)
-- 🌿 **Castor** (*Ricinus communis*)
-- 🌾 **Cumin** (*Cuminum cyminum*)
+### 1. Leaf Disease Vision & Diagnosis
+- **EfficientNetB0 CNN:** Deep learning classifier recognizing foliar infections across supported crops.
+- **Grad-CAM Visual Explanations:** Saliency heatmaps highlighting the exact leaf areas and fungal patches driving model predictions.
+- **Photo Input:** Camera capture or gallery selection via the Android photo picker without broad file-storage permissions.
 
-AgriAI bridges computer vision, machine learning soil analytics, and agronomic domain expertise to produce biologically coherent, cross-modal diagnoses.
+### 2. Soil Health Prediction & Explainability
+- **XGBoost Classifier:** Analyzes 23 physicochemical, nutrient, and spectral vegetation indices (pH, EC, N-P-K, LAI, C/N, micronutrients).
+- **SHAP Feature Attribution:** TreeExplainer attributing exact impact scores to individual soil readings so farmers understand why soil is classified as Healthy or Unhealthy.
 
----
+### 3. Multimodal Decision Engine & Lockout Rules
+- Combines simultaneous or independent leaf and soil samples with an Agronomic Knowledge Base.
+- **Salinity / Alkalinity Lockout Rule:** When soil EC > 2200 µS/cm or pH > 8.0, all chemical fertilizer recommendations are strictly blocked, and agricultural gypsum with leaching irrigation is prescribed.
+- **Guardrails:** Flags low model confidence (< 70%), crop-variety mismatches, and unverified cross-plot sample pairings.
 
-## 🏛️ System Architecture
+### 4. Grounded Multilingual Chatbot & RAG Knowledge Base
+- **Local Embedding Engine:** `Horizon-Labs/multilingual-embedding-small` generates 1024-dimensional normalized vector embeddings supporting cross-lingual retrieval.
+- **Synchronized Vector Store:** Dual-tier architecture using **ChromaDB** as the canonical persistent document store and **FAISS** (`IndexFlatIP`) for ultra-fast vector retrieval with automated restart rebuilds and cache-level deduplication.
+- **Deterministic Chunking:** Document ingestion strictly enforces `chunk_overlap = 20` and `chunk_size = 500`.
+- **Grounded Explainer Layer:** Local LLM explainer (Qwen3 / Grounded Rule Engine) explaining diagnosis records, Grad-CAM, SHAP, and PDFs without hallucinations or ungrounded prescriptions.
+- **Multilingual Support:** Answers in the user's native language (**English**, **Gujarati**, **Hindi**) with automated Unicode script detection.
 
-```
-                                      +---------------------------------------------+
-                                      |            AgriAI Client Layer              |
-                                      |     (Flutter Mobile, Tablet, and Web)       |
-                                      +----------------------+----------------------+
-                                                             |
-                                           REST API (JSON / Multipart / PDF)
-                                                             |
-                                      +----------------------v----------------------+
-                                      |          FastAPI Backend Gateway            |
-                                      |   Lifespan Caching | CORS | OpenAPI / Docs   |
-                                      +----------------------+----------------------+
-                                                             |
-                     +---------------------------------------+---------------------------------------+
-                     |                                       |                                       |
-    +----------------v---------------+      +----------------v---------------+      +----------------v---------------+
-    |       Leaf Vision Engine       |      |       Soil Health Engine       |      |     Agronomic Knowledge Base   |
-    |  - EfficientNetB0 SavedModel   |      |  - XGBoost Classifier (23 ft)  |      |  - 122 Validated Field Rules   |
-    |  - 40 Pathological Classes     |      |  - TreeExplainer SHAP Impact   |      |  - 9-Class Fertilizer XGBoost  |
-    |  - Grad-CAM Lesion Heatmaps    |      |  - Binary Status & P(Healthy)  |      |  - Threshold Diagnostic Logic  |
-    +----------------+---------------+      +----------------+---------------+      +----------------+---------------+
-                     |                                       |                                       |
-                     +---------------------------------------+---------------------------------------+
-                                                             |
-                                      +----------------------v----------------------+
-                                      |     Multimodal Decision Integration Engine  |
-                                      |  - Crop Mismatch Guardrail                  |
-                                      |  - Salinity / Alkalinity Lockout Rule       |
-                                      |  - Low Vision Confidence Detection          |
-                                      |  - Unified Fertilizer & Protection Advisory |
-                                      +----------------------+----------------------+
-                                                             |
-                                      +----------------------v----------------------+
-                                      |         Persistence & Reporting             |
-                                      |  - SQLite Database (SQLAlchemy Repository)   |
-                                      |  - ReportLab PDF Generation Engine          |
-                                      +---------------------------------------------+
-```
+### 5. Authentication & Farmer Profile
+- Secure Argon2 password hashing, JWT bearer tokens, profile management, and logout revocation.
+- Dual-database support: Local SQLite default with seamless **MongoDB Atlas** integration and graceful fallback.
+- Farmer profile tracks cultivated crops, land area, irrigation methods, and location (village, district, state).
+
+### 6. Modern Flutter UI Architecture
+- **Persistent Bottom Navigation:** Unified `MainNavigationShell` preserving page state across Dashboard, Leaf Vision, Advisory, and History with zero tab-switching reloads.
+- **Animated Active Indicator:** Smooth, moving dock indicator for active tab transitions.
+- **Adaptive Collapsible Header:** Scroll-driven responsive contraction/expansion with backend connectivity status indicator.
 
 ---
 
-## 🚀 Key Modules & AI Models
+## Architecture Overview
 
-### 1. Leaf Disease Vision (EfficientNetB0)
-- **Architecture:** Pretrained EfficientNetB0 transfer-learned on 40 distinct pathological classes.
-- **Accuracy:** 96.86% top-1 accuracy.
-- **Resolution:** 256 x 256 RGB input.
-- **Explainability:** Grad-CAM saliency heatmaps highlighting symptomatic lesion tissues.
-
-### 2. Soil Health Classifier (XGBoost + SHAP)
-- **Features:** 23 variables (pH, Electrical Conductivity, Nitrogen, Phosphorus, Potassium, Copper, Ferrous, Manganese, Sulphur, Zinc, LAI, TII, ARI, RBI, CRI, FAI, MRI, HCI, C/N Ratio, and Crop Indicators).
-- **Target:** Binary Soil Status (Healthy vs. Unhealthy).
-- **Explainability:** Local SHAP (SHapley Additive exPlanations) TreeExplainer ranking positive and negative nutrient drivers.
-
-### 3. Agronomic Knowledge Base & Fertilizer Model
-- **Knowledge Base:** 122 expert validated agronomic rules covering nutrient thresholds, biological etiology, chemical remedies, and application dosages.
-- **Intervention Classifier:** 55-feature XGBoost model classifying specific agricultural remedies.
-
-### 4. Multimodal Cross-Modal Decision Synthesis
-- **Salinity Lockout Guardrail:** When soil EC > 2200 µS/cm or pH > 8.0, chemical fertilizers are withheld to prevent osmotic root burn. Agricultural gypsum and heavy leaching flushes are prescribed.
-- **Crop Mismatch Guardrail:** Alerts agronomists if the selected crop does not match the leaf image pathology.
-- **Pairing Verification:** Flags unverified sample pairings when leaf and soil samples originate from different field plots.
-
----
-
-## 📂 Directory Layout
-
-```
+```text
 AgriAI_Application/
-├── backend/
-│   ├── app/
-│   │   ├── api/
-│   │   │   ├── deps.py            # Dependency injection & service singletons
-│   │   │   └── routes.py          # Complete REST API routes (10 endpoints)
-│   │   ├── core/
-│   │   │   └── config.py          # Application settings & environment variables
-│   │   ├── database/
-│   │   │   ├── repository.py      # Abstract & SQLite repository implementation
-│   │   │   └── session.py         # SQLAlchemy engine and session factory
-│   │   ├── models/
-│   │   │   └── db_models.py       # DiagnosisRecord SQLAlchemy persistence model
-│   │   ├── schemas/
-│   │   │   └── diagnostic.py      # Pydantic schemas for requests and responses
-│   │   └── services/
-│   │       ├── cnn_service.py     # EfficientNetB0 inference & Grad-CAM
-│   │       ├── soil_service.py    # XGBoost Soil Health & SHAP attributions
-│   │       ├── fertilizer_service.py # 122-Rule Knowledge Base & ML classifier
-│   │       ├── integration_service.py # Multimodal cross-synthesis engine
-│   │       └── report_service.py  # ReportLab PDF diagnostic report generator
-│   ├── trained_models/            # Model checkpoints, weights, and JSON schemas
-│   ├── reports/                   # Generated PDF diagnostic reports
-│   ├── uploads/                   # Uploaded leaf images & Grad-CAM overlays
-│   ├── main.py                    # FastAPI server entrypoint
-│   ├── requirements.txt           # Python dependencies
-│   └── .env.example               # Configuration template
-├── frontend/
+├── frontend/             # Flutter (Dart) mobile & web application
 │   ├── lib/
-│   │   ├── components/            # Reusable UI widgets (Grad-CAM, Badges, Pickers)
-│   │   ├── constants/             # Agricultural green theme & typography
-│   │   ├── l10n/                  # Localization ARBs (English, Hindi, Gujarati)
-│   │   ├── models/                # Strongly-typed Dart diagnostic data models
-│   │   ├── providers/             # AppProvider state management
-│   │   ├── screens/               # All 20 application screens
-│   │   │   ├── splash_screen.dart
-│   │   │   ├── onboarding_screen.dart
-│   │   │   ├── language_screen.dart
-│   │   │   ├── dashboard_screen.dart
-│   │   │   ├── leaf_disease_screen.dart
-│   │   │   ├── disease_result_screen.dart
-│   │   │   ├── soil_form_screen.dart
-│   │   │   ├── soil_result_screen.dart
-│   │   │   ├── integrated_advisory_screen.dart
-│   │   │   ├── fertilizer_details_screen.dart
-│   │   │   ├── history_screen.dart
-│   │   │   ├── history_details_screen.dart
-│   │   │   ├── pdf_viewer_screen.dart
-│   │   │   ├── profile_screen.dart
-│   │   │   ├── settings_screen.dart
-│   │   │   ├── help_screen.dart
-│   │   │   └── crop_library_screen.dart
-│   │   ├── services/              # ApiService & StorageService (SharedPreferences)
-│   │   └── main.dart              # Flutter application entrypoint
-│   ├── pubspec.yaml               # Flutter package dependencies
-│   └── l10n.yaml                  # Flutter localization tool configuration
-├── documentation/                 # Technical specifications & guides
-└── tests/                         # Comprehensive test suite
-    ├── test_models.py
-    ├── test_integration_service.py
-    ├── test_database.py
-    └── test_api_endpoints.py
+│   │   ├── components/   # Adaptive header, floating bottom dock, Grad-CAM viewer
+│   │   ├── screens/      # Dashboard, Leaf vision, Soil form, Chatbot, History
+│   │   ├── services/     # API service, Auth service, Offline demo storage
+│   │   └── l10n/         # Multi-language localization (EN, GU, HI)
+├── backend/              # FastAPI Python backend
+│   ├── app/
+│   │   ├── api/          # Route handlers (auth, diagnostic, chat, documents)
+│   │   ├── core/         # Settings, path configs, security tokens
+│   │   ├── database/     # SQLite & MongoDB Atlas repositories and sessions
+│   │   ├── models/       # SQLAlchemy ORM db models
+│   │   ├── schemas/      # Pydantic v2 validation schemas
+│   │   └── services/     # CNN, Soil, Fertilizer, RAG, Embeddings, LLM, Vector Store
+│   ├── trained_models/   # EfficientNetB0, XGBoost models, Label encoders
+│   └── tests/            # Test suite (vector store, RAG, explainers, chat, APIs)
+├── documentation/        # Architecture guides, API specs, auth setup
+└── tests/                # System integration and end-to-end workflow tests
 ```
 
 ---
 
-## 🛠️ Backend Setup & Execution
+## Quickstart Guide
 
-### 1. Prerequisites
-- Python 3.10+
-- Virtual environment (`venv` or `conda`)
-
-### 2. Installation
-```bash
-cd AgriAI_Application/backend
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-### 3. Running the Server
-```bash
-python main.py
-```
-Or via uvicorn directly:
-```bash
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
-```
-
-The interactive Swagger documentation is available at:
-`http://localhost:8000/docs`
+### Prerequisites
+- Python 3.10 to 3.12 (virtual environment recommended)
+- Flutter SDK 3.13+ (`^3.13.0` up to current stable)
+- Android SDK / Chrome browser for running frontend
 
 ---
 
-## 📱 Flutter Mobile & Web Setup
+### Backend Setup (PowerShell)
 
-### 1. Prerequisites
-- Flutter SDK (3.13+ / 3.50+)
-- Android Studio / Xcode / Chrome for Web
+1. Navigate to the `backend/` directory:
+   ```powershell
+   Set-Location backend
+   ```
 
-### 2. Configuration & Execution
-```bash
-cd AgriAI_Application/frontend
-flutter pub get
-flutter gen-l10n
-flutter run
+2. Create and activate a virtual environment:
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   ```
+
+3. Install backend dependencies:
+   ```powershell
+   python -m pip install --upgrade pip
+   python -m pip install -r requirements.txt
+   ```
+
+4. Configure environment variables (or copy `.env.example` to `.env`):
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+5. Run the server:
+   ```powershell
+   python -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+   ```
+
+Interactive Swagger API docs will be accessible at:  
+👉 **http://localhost:8000/docs**
+
+---
+
+### Frontend Setup (Flutter)
+
+1. Navigate to `frontend/`:
+   ```powershell
+   Set-Location frontend
+   ```
+
+2. Fetch packages & generate localizations:
+   ```powershell
+   flutter pub get
+   flutter gen-l10n
+   ```
+
+3. Run in browser (Chrome):
+   ```powershell
+   flutter run -d chrome --web-port=8080
+   ```
+   Or launch on a connected Android phone / emulator:
+   ```powershell
+   flutter run
+   ```
+
+---
+
+## API Endpoints
+
+### 1. Authentication (`/api/auth`)
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/auth/register` | Register farmer account with hashed credentials |
+| `POST` | `/api/auth/login` | Verify credentials & issue JWT access token |
+| `GET` | `/api/auth/me` | Fetch active user profile |
+| `PUT` | `/api/auth/profile` | Update farmer agricultural profile |
+| `POST` | `/api/auth/logout` | Revoke session bearer token |
+
+### 2. Diagnosis & Recommendation (`/api`)
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/health` | Service health status |
+| `GET` | `/api/crops` | List supported crops and common diseases |
+| `GET` | `/api/models/status` | Verify loaded CNN & XGBoost model weights |
+| `POST` | `/api/disease/predict` | Leaf disease image classification + Grad-CAM |
+| `POST` | `/api/soil/predict` | Soil health classification + SHAP explanations |
+| `POST` | `/api/integration/analyze`| Multi-modal synthesis & Salinity lockout evaluation |
+| `GET` | `/api/history` | Diagnostic records history |
+
+### 3. Knowledge Base Documents & RAG (`/api/documents`)
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/documents/upload` | Upload & index agricultural PDF with `chunk_overlap = 20` |
+| `GET` | `/api/documents` | List all indexed documents, chunk counts, and metadata |
+
+### 4. Multilingual Grounded Chatbot (`/api/chat`)
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/chat` | Send question in English, Gujarati, or Hindi with optional diagnosis grounding |
+| `GET` | `/api/chat/history/{id}`| Fetch multi-turn conversation turn history |
+
+---
+
+## Testing & Quality Assurance
+
+Run all test suites from `backend/`:
+
+```powershell
+Set-Location backend
+& "D:\cnn_model\cnn_env\Scripts\python.exe" -m pytest tests -v
 ```
 
-### 3. Backend IP Configuration
-- **Android Emulator:** Set Backend URL to `http://10.0.2.2:8000/api` in Settings.
-- **Physical Device:** Connect to the same Wi-Fi and set Backend URL to your machine's LAN IP (e.g. `http://192.168.1.50:8000/api`).
-- **Web / Desktop:** Set Backend URL to `http://localhost:8000/api`.
+### Verified Test Suites:
+- `test_vector_store.py`: ChromaDB and FAISS dual-indexing, resync, cold start rebuild.
+- `test_rag_pipeline.py`: Strict chunk overlap of 20, PDF header validation, cross-lingual retrieval.
+- `test_chatbot_explainers.py`: Multi-lingual intent routing, Grad-CAM, SHAP, and Salinity lockout preservation.
+- `test_multilingual_chat.py`: Deterministic Gujarati, Hindi, and English query benchmarks.
+- `test_api_endpoints.py`: Authenticated endpoints, user isolation, and multi-turn history.
+- `test_live_workflow.py`: End-to-end integration across upload, RAG, and safety rule grounding.
 
 ---
 
-## 🌐 Multilingual Localization
+## Deployment
 
-AgriAI includes complete translations in:
-1. **English (`en`)** - `lib/l10n/app_en.arb`
-2. **हिन्दी / Hindi (`hi`)** - `lib/l10n/app_hi.arb`
-3. **ગુજરાતી / Gujarati (`gu`)** - `lib/l10n/app_gu.arb`
-
-Farmers can change the language anytime via the drawer or Settings screen.
+The project includes production-ready Docker and Render configurations:
+- **Dockerfile**: Self-contained container setup with CPU-optimized PyTorch and TensorFlow runtimes.
+- **docker-compose.yml**: Orchestrates backend services with volume-persisted databases.
+- **render.yaml**: Render deployment blueprint (see [DEPLOYMENT_RENDER.md](DEPLOYMENT_RENDER.md) for step-by-step instructions).
 
 ---
 
-## 🧪 Running the Test Suite
-
-Execute the comprehensive test suite covering model loading, SHAP explainer, cross-modal integration, database operations, and API endpoints:
-
-```bash
-pytest AgriAI_Application/tests -v
-```
-
----
-
-## 📄 License & Credits
-
-Developed for advanced multimodal precision agriculture research and farmer decision-support.
-All models and agronomic rules are validated against experimental agricultural field datasets.
+## License & Security
+- Never commit active `.env` files, secrets, or database binaries.
+- All uploads and model artifacts are validated through MIME and header guardrails before processing.

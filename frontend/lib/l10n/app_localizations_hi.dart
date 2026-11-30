@@ -16,13 +16,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get appTagline => 'मल्टीमॉडल फसल रोग और मृदा बुद्धिमत्ता प्रणाली';
 
   @override
-  String get commonSubmit => 'विश्लेषण जमा करें';
-
-  @override
   String get commonCancel => 'रद्द करें';
-
-  @override
-  String get commonBack => 'पीछे जाएं';
 
   @override
   String get commonNext => 'आगे बढ़ें';
@@ -34,46 +28,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get commonDelete => 'हटाएं';
 
   @override
-  String get commonRetry => 'पुनः प्रयास करें';
-
-  @override
-  String get commonRefresh => 'ताज़ा करें';
-
-  @override
-  String get commonClose => 'बंद करें';
-
-  @override
-  String get commonSearch => 'खोजें...';
-
-  @override
-  String get commonSelect => 'चुनें';
-
-  @override
-  String get commonLoading => 'एआई मॉडल प्रक्रिया जारी है...';
-
-  @override
-  String get commonSuccess => 'प्रक्रिया सफलतापूर्वक पूर्ण हुई';
-
-  @override
-  String get commonError => 'एक त्रुटि उत्पन्न हुई';
-
-  @override
   String get commonViewReport => 'पीडीएफ रिपोर्ट देखें';
-
-  @override
-  String get commonDownloadReport => 'पीडीएफ रिपोर्ट डाउनलोड करें';
 
   @override
   String get navHome => 'डैशबोर्ड';
 
   @override
-  String get navDisease => 'पत्ती रोग पहचान';
+  String get navDisease => 'पत्ती विज़न';
 
   @override
-  String get navSoil => 'मृदा स्वास्थ्य';
-
-  @override
-  String get navIntegrated => 'एकीकृत परामर्श';
+  String get navIntegrated => 'एकीकृत सलाह';
 
   @override
   String get navHistory => 'इतिहास';
@@ -115,13 +79,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get onboardingSkip => 'छोड़ें';
 
   @override
-  String get langSelectTitle => 'अपनी पसंदीदा भाषा चुनें';
-
-  @override
-  String get langSelectDesc =>
-      'एग्रीएआई अंग्रेजी, हिन्दी और गुजराती में संपूर्ण निदान प्रदान करता है।';
-
-  @override
   String get langEnglish => 'English (अंग्रेज़ी)';
 
   @override
@@ -131,52 +88,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get langGujarati => 'ગુજરાતી (गुजराती)';
 
   @override
-  String get langContinue => 'आगे बढ़ें';
-
-  @override
   String get dashboardTitle => 'एग्रीएआई किसान पोर्टल';
 
   @override
-  String get dashboardGreeting => 'नमस्ते, किसान भाई!';
-
-  @override
-  String get dashboardSubtitle => 'मल्टीमॉडल निदान और कृषि निर्णय सहायता';
-
-  @override
-  String get dashboardQuickActions => 'त्वरित निदान उपकरण';
-
-  @override
-  String get dashboardLeafDiagnosis => 'पत्ती रोग की जांच करें';
-
-  @override
-  String get dashboardLeafDesc =>
-      'पत्ती की फोटो अपलोड करें और तुरंत रोग पहचान एवं हीटमैप देखें।';
-
-  @override
-  String get dashboardSoilDiagnosis => 'मिट्टी स्वास्थ्य का विश्लेषण';
-
-  @override
-  String get dashboardSoilDesc =>
-      'मिट्टी के पोषक तत्वों और स्पेक्ट्रल सूचकांकों का एक्सजीबूस्ट द्वारा मूल्यांकन करें।';
-
-  @override
-  String get dashboardIntegratedAdvisory => 'पूर्ण एकीकृत परामर्श';
-
-  @override
-  String get dashboardIntegratedDesc =>
-      'पत्ती और मिट्टी के डेटा को मिलाकर व्यापक खाद और उपचार सिफारिश प्राप्त करें।';
-
-  @override
-  String get dashboardRecentActivity => 'हाल के निदान रिकॉर्ड';
-
-  @override
   String get dashboardViewAll => 'सभी देखें';
-
-  @override
-  String get dashboardNoHistory => 'कोई पुराना निदान रिकॉर्ड नहीं मिला।';
-
-  @override
-  String get dashboardCropCoverage => 'समर्थित फसलें';
 
   @override
   String get cropGuava => 'अमरूद (Guava)';
@@ -194,50 +109,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get cropCumin => 'जीरा (Cumin)';
 
   @override
-  String get diseaseScreenTitle => 'पत्ती रोग वर्गीकरण';
-
-  @override
-  String get diseaseUploadPrompt => 'रोगग्रस्त पत्ती की फोटो चुनें या खींचें';
-
-  @override
-  String get diseasePickCamera => 'कैमरे से फोटो लें';
-
-  @override
-  String get diseasePickGallery => 'गैलरी से फोटो चुनें';
-
-  @override
-  String get diseaseCropHint => 'लक्षित फसल चुनें (वैकल्पिक)';
-
-  @override
   String get diseaseRunInference => 'रोग की पहचान करें';
-
-  @override
-  String get diseaseResultTitle => 'पत्ती रोग निदान परिणाम';
-
-  @override
-  String get diseaseConfidence => 'सटीकता / विश्वास स्कोर';
-
-  @override
-  String get diseaseTopPredictions => 'अन्य संभावित रोग';
-
-  @override
-  String get diseaseGradcamTitle => 'ग्रेड-सीएएम घाव विश्लेषण (Grad-CAM)';
-
-  @override
-  String get diseaseGradcamDesc =>
-      'हीटमैप उन घावों और धब्बों को उजागर करता है जिसके आधार पर एआई ने निर्णय लिया।';
 
   @override
   String get soilScreenTitle => 'मिट्टी स्वास्थ्य और पोषक तत्व विश्लेषण';
 
   @override
   String get soilSelectCrop => 'बोई गई फसल चुनें';
-
-  @override
-  String get soilEnterParameters => 'सेंसर और पोषक तत्व रीडिंग दर्ज करें';
-
-  @override
-  String get soilSectionPhysico => 'भौतिक-रासायनिक मापदंड';
 
   @override
   String get soilSectionMicro => 'सूक्ष्म पोषक तत्व (ppm)';
@@ -303,12 +181,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get soilCnRatio => 'कार्बन-नाइट्रोजन अनुपात (C/N)';
 
   @override
-  String get soilLoadDefaults => 'अनुकरणीय मान भरें';
-
-  @override
-  String get soilRunAnalysis => 'मिट्टी स्वास्थ्य का परीक्षण करें';
-
-  @override
   String get soilResultTitle => 'मिट्टी स्वास्थ्य परिणाम';
 
   @override
@@ -318,64 +190,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get soilStatusUnhealthy => 'अस्वस्थ / सुधार योग्य मिट्टी';
 
   @override
-  String get soilHealthyProb => 'स्वस्थ होने की संभावना';
-
-  @override
-  String get soilShapTitle => 'स्थानीय एसएचएपी (SHAP) कारक प्रभाव';
-
-  @override
-  String get soilShapDesc =>
-      'प्रत्येक पोषक तत्व और सूचकांक का मिट्टी स्वास्थ्य पर सकारात्मक या नकारात्मक योगदान।';
-
-  @override
   String get integratedScreenTitle => 'एकीकृत बहुविध परामर्श';
 
   @override
-  String get integratedDesc =>
-      'पत्ती और मिट्टी के डेटा को जोड़कर एक संपूर्ण कृषि उपचार योजना।';
-
-  @override
-  String get integratedSampleId => 'निदान नमूना आईडी';
-
-  @override
-  String get integratedPairedCheckbox =>
-      'संबद्ध नमूना (एक ही खेत से पत्ती और मिट्टी)';
-
-  @override
-  String get integratedSynthesize => 'एकीकृत परामर्श तैयार करें';
-
-  @override
-  String get integratedRiskLevel => 'समग्र फसल जोखिम स्तर';
-
-  @override
-  String get integratedRiskLow => 'कम जोखिम (सुरक्षित)';
-
-  @override
-  String get integratedRiskModerate => 'मध्यम जोखिम (ध्यान दें)';
-
-  @override
-  String get integratedRiskHigh => 'उच्च जोखिम (कार्रवाई आवश्यक)';
-
-  @override
-  String get integratedRiskSevere => 'गंभीर संकट (तत्काल उपाय)';
-
-  @override
-  String get integratedFertilizers => 'अनुशंसित उर्वरक और मिट्टी सुधारक';
-
-  @override
-  String get integratedPlantProtection => 'पौध संरक्षण और जैव-नियंत्रक';
-
-  @override
   String get integratedSummary => 'कृषि वैज्ञानिक सारांश';
-
-  @override
-  String get integratedWarnings => 'महत्वपूर्ण चेतावनियां और सावधानियां';
-
-  @override
-  String get integratedChemical => 'अनुशंसित रसायन / उपचार';
-
-  @override
-  String get integratedDosage => 'निर्धारित मात्रा (खुराक)';
 
   @override
   String get integratedAdvisory => 'किसान सलाह';
@@ -384,23 +202,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get historyScreenTitle => 'निदान इतिहास और अभिलेखागार';
 
   @override
-  String get historyFilterCrop => 'फसल के अनुसार छांटें';
-
-  @override
   String get historyAllCrops => 'सभी फसलें';
-
-  @override
-  String get historyDate => 'तारीख और समय';
-
-  @override
-  String get historyType => 'निदान प्रकार';
-
-  @override
-  String get historyRisk => 'जोखिम स्तर';
-
-  @override
-  String get historyDeleteConfirm =>
-      'क्या आप वाकई इस निदान रिकॉर्ड को हटाना चाहते हैं?';
 
   @override
   String get profileScreenTitle => 'किसान प्रोफ़ाइल और खेत विवरण';
@@ -413,9 +215,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get profileTotalArea => 'कुल रकबा (एकड़)';
-
-  @override
-  String get profilePrimaryCrop => 'मुख्य उगाई जाने वाली फसल';
 
   @override
   String get profileSaveSuccess => 'प्रोफ़ाइल सफलतापूर्वक सुरक्षित की गई';
@@ -436,41 +235,893 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsTheme => 'डार्क मोड थीम';
 
   @override
-  String get settingsCheckConnection => 'सर्वर कनेक्शन जांचें';
-
-  @override
   String get settingsConnOnline => 'एग्रीएआई बैकएंड सर्वर से जुड़ा हुआ है';
 
   @override
   String get settingsConnOffline => 'बैकएंड सर्वर से संपर्क नहीं हो सका';
 
   @override
-  String get settingsResetDefaults => 'डिफ़ॉल्ट यूआरएल पुनर्स्थापित करें';
+  String get authWelcomeTitle => 'AgriAI में आपका स्वागत है';
 
   @override
-  String get helpScreenTitle => 'कृषि ज्ञान और मार्गदर्शन';
+  String get authWelcomeSubtitle => 'जारी रखने के लिए साइन इन करें';
 
   @override
-  String get helpSystemArchitecture => 'एग्रीएआई सिस्टम आर्किटेक्चर';
+  String get authEmailLabel => 'ईमेल पता';
 
   @override
-  String get helpVisionGuide => 'पत्ती फोटो लेने के नियम';
+  String get authPasswordLabel => 'पासवर्ड';
 
   @override
-  String get helpVisionTips =>
-      'प्राकृतिक धूप में साफ फोटो लें, पत्ती के दोनों तरफ की जांच करें और छाया से बचें।';
+  String get authRememberMe => 'मुझे याद रखें';
 
   @override
-  String get helpSoilGuide => 'मिट्टी नमूना संग्रहण विधि';
+  String get authForgotPassword => 'पासवर्ड भूल गए?';
 
   @override
-  String get helpSoilTips =>
-      'खेत से 15 सेमी गहराई से 5-10 नमूने लें, सुखाकर परीक्षण करें और ईसी की जांच करें।';
+  String get authLogin => 'लॉग इन';
 
   @override
-  String get helpSalinityAlert => 'लवणता (Salinity) चेतावनी';
+  String get authNoAccount => 'खाता नहीं है?';
 
   @override
-  String get helpSalinityDesc =>
-      'चालकता 2200 µS/cm से अधिक होने पर रासायनिक खाद न डालें, पहले जिप्सम डालकर पानी से निथारें।';
+  String get authCreateAccount => 'खाता बनाएं';
+
+  @override
+  String get authRegisterTitle => 'अपना खाता बनाएं';
+
+  @override
+  String get authFullName => 'पूरा नाम';
+
+  @override
+  String get authMobile => 'मोबाइल नंबर';
+
+  @override
+  String get authConfirmPassword => 'पासवर्ड की पुष्टि करें';
+
+  @override
+  String get authState => 'राज्य';
+
+  @override
+  String get authDistrict => 'ज़िला (वैकल्पिक)';
+
+  @override
+  String get authVillageCity => 'गांव / शहर (वैकल्पिक)';
+
+  @override
+  String get authPreferredLanguage => 'पसंदीदा भाषा';
+
+  @override
+  String get authCountry => 'देश';
+
+  @override
+  String get authCountryRequired => 'कृपया अपना देश दर्ज करें।';
+
+  @override
+  String get authAlreadyAccount => 'पहले से खाता है?';
+
+  @override
+  String get authPasswordRequirements =>
+      'कम से कम 8 अक्षर, जिनमें बड़े-छोटे अक्षर और एक अंक हो।';
+
+  @override
+  String get authEmailRequired => 'कृपया अपना ईमेल पता दर्ज करें।';
+
+  @override
+  String get authEmailInvalid => 'कृपया मान्य ईमेल पता दर्ज करें।';
+
+  @override
+  String get authPasswordRequired => 'पासवर्ड आवश्यक है।';
+
+  @override
+  String get authNameRequired => 'कृपया अपना नाम दर्ज करें।';
+
+  @override
+  String get authMobileInvalid => 'कृपया मान्य मोबाइल नंबर दर्ज करें।';
+
+  @override
+  String get authStateRequired => 'कृपया अपना राज्य दर्ज करें।';
+
+  @override
+  String get authPasswordsMismatch => 'पासवर्ड मेल नहीं खाते।';
+
+  @override
+  String get authPasswordWeak =>
+      'कम से कम 8 अक्षर, बड़े-छोटे अक्षर और एक अंक इस्तेमाल करें।';
+
+  @override
+  String get authAccountExists => 'इस ईमेल से खाता पहले से मौजूद है।';
+
+  @override
+  String get authInvalidCredentials => 'ईमेल या पासवर्ड गलत है।';
+
+  @override
+  String get authNetworkError =>
+      'नेटवर्क कनेक्शन विफल हुआ। अपना कनेक्शन और सर्वर पता जांचें।';
+
+  @override
+  String get authSomethingWrong => 'कुछ गलत हुआ। कृपया फिर से प्रयास करें।';
+
+  @override
+  String get authRegistrationSuccess =>
+      'खाता बन गया। जारी रखने के लिए साइन इन करें।';
+
+  @override
+  String get authLoading => 'साइन इन हो रहा है...';
+
+  @override
+  String get authUseOfflineDemo => 'ऑफ़लाइन डेमो जारी रखें';
+
+  @override
+  String get authOfflineDemoHint =>
+      'डेमो देखने के लिए सर्वर की आवश्यकता नहीं है। एआई निदान, पंजीकरण और क्लाउड इतिहास के लिए बैकएंड आवश्यक है।';
+
+  @override
+  String get authRegistering => 'आपका खाता बनाया जा रहा है...';
+
+  @override
+  String get authShowPassword => 'पासवर्ड दिखाएं';
+
+  @override
+  String get authHidePassword => 'पासवर्ड छिपाएं';
+
+  @override
+  String get authForgotTitle => 'पासवर्ड रीसेट करें';
+
+  @override
+  String get authForgotDescription =>
+      'अपने खाते का ईमेल दर्ज करें। सर्वर पर ईमेल सेवा सेट होने के बाद ही पासवर्ड रीसेट उपलब्ध होगा।';
+
+  @override
+  String get authResetSubmit => 'पासवर्ड रीसेट का अनुरोध करें';
+
+  @override
+  String get authResetNotConfigured =>
+      'इस सर्वर पर पासवर्ड रीसेट सेट नहीं है। कोई ईमेल नहीं भेजा गया।';
+
+  @override
+  String get authLogout => 'लॉग आउट';
+
+  @override
+  String get authLogoutConfirmTitle => 'लॉग आउट करें?';
+
+  @override
+  String get authLogoutConfirmMessage =>
+      'क्या आप AgriAI से लॉग आउट करना चाहते हैं?';
+
+  @override
+  String get authLanguageSelectionLabel => 'भाषा चुनें';
+
+  @override
+  String get profileState => 'राज्य';
+
+  @override
+  String get profileDistrict => 'ज़िला';
+
+  @override
+  String get profileFarmName => 'खेत का नाम';
+
+  @override
+  String get profileCrops => 'उगाई जाने वाली फसलें';
+
+  @override
+  String get profileOtherCrops => 'अन्य फसलें (अल्पविराम से अलग करें)';
+
+  @override
+  String get profileIrrigation => 'सिंचाई का तरीका';
+
+  @override
+  String get profileExperience => 'खेती का अनुभव (वर्ष)';
+
+  @override
+  String get profileRequired => 'यह जानकारी आवश्यक है।';
+
+  @override
+  String get profileAreaInvalid => 'खेत का मान्य क्षेत्रफल दर्ज करें।';
+
+  @override
+  String get profileSaveError =>
+      'आपकी प्रोफ़ाइल सहेजी नहीं जा सकी। कृपया फिर से प्रयास करें।';
+
+  @override
+  String get commonRequired => 'आवश्यक';
+
+  @override
+  String get commonEnterNumber => 'संख्या दर्ज करें';
+
+  @override
+  String get commonUnknown => 'अज्ञात';
+
+  @override
+  String get commonYes => 'हाँ';
+
+  @override
+  String get commonNo => 'नहीं';
+
+  @override
+  String dashboardWelcomeFarmer(Object farmerName) {
+    return 'स्वागत है, $farmerName!';
+  }
+
+  @override
+  String get dashboardDiagnosticTools => 'निदान के AI उपकरण';
+
+  @override
+  String get dashboardLeafTool => 'पत्ती रोग विज़न पहचान';
+
+  @override
+  String get dashboardLeafToolDesc =>
+      'Grad-CAM हीटमैप के साथ 40 रोगजनकीय वर्गों में डीप CNN विज़न वर्गीकरण।';
+
+  @override
+  String get dashboardSoilTool => 'मृदा स्वास्थ्य एवं SHAP एनालिटिक्स';
+
+  @override
+  String get dashboardSoilToolDesc =>
+      'XGBoost डिसीजन ट्री का उपयोग करके भौतिक-रासायनिक और स्पेक्ट्रल सेंसर मापदंडों का मूल्यांकन।';
+
+  @override
+  String get dashboardAdvisoryTool => 'पूर्ण मल्टीमॉडल निर्णय सलाह';
+
+  @override
+  String get dashboardAdvisoryToolDesc =>
+      'एकीकृत कृषि सिफारिशें उत्पन्न करने के लिए पत्ती रोग के पूर्वानुमान और मिट्टी की बुद्धिमत्ता का संयोजन।';
+
+  @override
+  String get dashboardSupportedModels => 'समर्थित फसल मॉडल';
+
+  @override
+  String get dashboardRecentFieldDiagnoses => 'हाल के खेत निदान';
+
+  @override
+  String get dashboardArchives => 'अभिलेख';
+
+  @override
+  String get dashboardEmptyHistory =>
+      'अभी कोई निदान रिकॉर्ड नहीं है। पत्ती रोग या एकीकृत सलाह आज़माएँ!';
+
+  @override
+  String get diseaseTargetCrop => 'लक्षित उगाई गई फसल:';
+
+  @override
+  String diseaseInferenceError(Object details) {
+    return 'पहचान में त्रुटि: $details';
+  }
+
+  @override
+  String get diseaseRunningInference => 'EfficientNetB0 पहचान चल रही है...';
+
+  @override
+  String get diseaseTopThree => 'शीर्ष 3 संभावित परिणाम';
+
+  @override
+  String get diseaseProtectionRemedy => 'निर्धारित सुरक्षा उपाय देखें';
+
+  @override
+  String diseaseCropConfidence(Object crop, Object confidence) {
+    return 'फसल: $crop  •  विश्वास: $confidence%';
+  }
+
+  @override
+  String soilAnalysisError(Object details) {
+    return 'मिट्टी विश्लेषण में त्रुटि: $details';
+  }
+
+  @override
+  String get soilResetDefaults => 'डिफ़ॉल्ट रीसेट करें';
+
+  @override
+  String get soilHealthyPreset => 'स्वस्थ नमूना';
+
+  @override
+  String get soilSalinityPreset => 'लवणता मामला';
+
+  @override
+  String get soilStartWithSample =>
+      'नमूने से शुरू करें या अपनी मिट्टी की रीडिंग दर्ज करें।';
+
+  @override
+  String get soilChemistrySection => 'पोषक तत्व और मिट्टी का रसायन';
+
+  @override
+  String get soilChemistryDescription =>
+      'उर्वरता और लवणता के मूल्यांकन के लिए मुख्य मिट्टी रीडिंग।';
+
+  @override
+  String get soilMicronutrientsDescription =>
+      'मापी गई सांद्रता ppm में दर्ज करें।';
+
+  @override
+  String get soilSpectralDescription =>
+      'मिट्टी मॉडल द्वारा उपयोग किए गए सेंसर संकेतक।';
+
+  @override
+  String get soilAnalyzing => 'मिट्टी के स्वास्थ्य का मूल्यांकन हो रहा है…';
+
+  @override
+  String get soilAnalyze => 'मिट्टी के स्वास्थ्य का विश्लेषण करें';
+
+  @override
+  String get soilAssessment => 'मिट्टी के स्वास्थ्य का आकलन';
+
+  @override
+  String get soilAssessmentDescription =>
+      'सभी 19 रीडिंग दर्ज करें। मॉडल पोषक तत्व, मिट्टी का रसायन और स्पेक्ट्रल सूचकांक जाँचता है।';
+
+  @override
+  String soilStatusLabel(Object status) {
+    return 'मिट्टी की स्थिति: $status';
+  }
+
+  @override
+  String soilCropHealthyProbability(Object crop, Object probability) {
+    return 'फसल: $crop  •  स्वस्थ होने की संभावना: $probability%';
+  }
+
+  @override
+  String get soilShapExplanation =>
+      'XGBoost मिट्टी स्वास्थ्य वर्गीकरण पर प्रत्येक सेंसर रीडिंग का प्रभाव:';
+
+  @override
+  String get soilNoShapFeatures => 'कोई SHAP विशेषता उत्पन्न नहीं हुई।';
+
+  @override
+  String get soilAmendments => 'निर्धारित मिट्टी सुधार देखें';
+
+  @override
+  String integratedError(Object details) {
+    return 'मल्टीमॉडल विश्लेषण में त्रुटि: $details';
+  }
+
+  @override
+  String get integratedStepCrop => 'अपनी फसल चुनें';
+
+  @override
+  String get integratedSameField => 'एक ही खेत का नमूना';
+
+  @override
+  String get integratedSameFieldHint =>
+      'जब पत्ती और मिट्टी की रीडिंग एक ही खेत से हों, तब चुनें।';
+
+  @override
+  String get integratedStepLeaf => 'पत्ती का फोटो जोड़ें';
+
+  @override
+  String get integratedStepSoil => 'मिट्टी सेंसर रीडिंग';
+
+  @override
+  String get integratedReadingsHint =>
+      'इस सलाह में मिट्टी और स्पेक्ट्रल की 19 प्रतिनिधि रीडिंग शामिल हैं।';
+
+  @override
+  String get integratedMoreReadings => '+ 14 और रीडिंग';
+
+  @override
+  String get integratedCombining => 'फसल और मिट्टी के आँकड़े मिलाए जा रहे हैं…';
+
+  @override
+  String get integratedGenerate => 'एकीकृत सलाह बनाएँ';
+
+  @override
+  String get integratedIntroTitle => 'एकीकृत कृषि सलाह';
+
+  @override
+  String get integratedIntroDescription =>
+      'खेत-विशिष्ट आकलन के लिए पत्ती रोग पहचान और मिट्टी विश्लेषण को मिलाएँ।';
+
+  @override
+  String integratedSampleLabel(Object sampleId) {
+    return 'नमूना: $sampleId';
+  }
+
+  @override
+  String integratedCropPaired(Object crop, Object paired) {
+    return 'फसल: $crop  •  युग्मित: $paired';
+  }
+
+  @override
+  String integratedRiskLabel(Object risk) {
+    return '$risk जोखिम';
+  }
+
+  @override
+  String get integratedGuardrailAlerts => 'कृषि सुरक्षा चेतावनियाँ';
+
+  @override
+  String get integratedFertilizerList => 'निर्धारित उर्वरक और मिट्टी सुधार';
+
+  @override
+  String integratedRateAdvisory(Object dosage, Object advisory) {
+    return 'मात्रा: $dosage\nसलाह: $advisory';
+  }
+
+  @override
+  String imagePickerError(Object details) {
+    return 'फोटो चयनकर्ता नहीं खुला। $details';
+  }
+
+  @override
+  String get imageRemove => 'फोटो हटाएँ';
+
+  @override
+  String get imageChooseAnother => 'दूसरा चुनें';
+
+  @override
+  String get imageTakePhoto => 'फोटो लें';
+
+  @override
+  String get imageChooseGallery => 'गैलरी से चुनें';
+
+  @override
+  String get imageOpening => 'फ़ोटो खुल रहे हैं…';
+
+  @override
+  String get imageSelected => 'चुनी गई पत्ती की छवि';
+
+  @override
+  String get gradcamUnavailable =>
+      'इस परिणाम के लिए Grad-CAM हीटमैप उपलब्ध नहीं है।';
+
+  @override
+  String get gradcamRenderFailed => 'हीटमैप छवि दिखाई नहीं जा सकी।';
+
+  @override
+  String get gradcamLoadFailed => 'हीटमैप छवि लोड नहीं हो सकी।';
+
+  @override
+  String get gradcamCompare => 'तुलना करें';
+
+  @override
+  String get gradcamOnly => 'केवल हीटमैप';
+
+  @override
+  String get gradcamIntensity => 'हीटमैप तीव्रता:';
+
+  @override
+  String get gradcamHighInfluence => 'उच्च रोग प्रभाव (घाव)';
+
+  @override
+  String get gradcamHealthyBackground => 'स्वस्थ / पत्ती की पृष्ठभूमि';
+
+  @override
+  String get historyRefreshRecords => 'रिकॉर्ड रीफ़्रेश करें';
+
+  @override
+  String get historyFilterCropLabel => 'फसल फ़िल्टर:';
+
+  @override
+  String get historyEmptyTitle => 'कोई निदान रिकॉर्ड नहीं मिला।';
+
+  @override
+  String get historyEmptyDescription =>
+      'परिणाम संग्रहित करने के लिए पत्ती या मिट्टी का निदान करें।';
+
+  @override
+  String get historyDeleteTitle => 'रिकॉर्ड हटाएँ';
+
+  @override
+  String historyDeleteMessage(Object sampleId) {
+    return 'निदान रिकॉर्ड $sampleId हटाएँ?';
+  }
+
+  @override
+  String historyDateLabel(Object date) {
+    return 'तारीख: $date';
+  }
+
+  @override
+  String historyRiskLabel(Object risk) {
+    return 'जोखिम: $risk';
+  }
+
+  @override
+  String historyConfidenceLabel(Object confidence) {
+    return 'विश्वास: $confidence%';
+  }
+
+  @override
+  String historySampleLabel(Object sampleId) {
+    return 'नमूना ID: $sampleId';
+  }
+
+  @override
+  String historyLeafDiagnosis(Object diagnosis) {
+    return 'पत्ती निदान: $diagnosis';
+  }
+
+  @override
+  String historySoilHealth(Object status) {
+    return 'मिट्टी का स्वास्थ्य: $status';
+  }
+
+  @override
+  String get historyAgronomicSynthesis => 'कृषि संश्लेषण';
+
+  @override
+  String get historyViewPdf => 'PDF रिपोर्ट देखें';
+
+  @override
+  String get historyViewOfficialPdf => 'आधिकारिक निदान PDF देखें';
+
+  @override
+  String get pdfShareReport => 'रिपोर्ट साझा करें';
+
+  @override
+  String pdfCopiedUrl(Object url) {
+    return 'रिपोर्ट URL कॉपी किया गया: $url';
+  }
+
+  @override
+  String pdfReportTitle(Object sampleId) {
+    return 'AgriAI निदान रिपोर्ट: $sampleId';
+  }
+
+  @override
+  String pdfCropRisk(Object crop, Object risk) {
+    return 'लक्षित फसल: $crop  •  जोखिम: $risk';
+  }
+
+  @override
+  String get pdfSummaryTitle => 'कृषि निदान सारांश';
+
+  @override
+  String get pdfFallbackSummary =>
+      'EfficientNetB0 CNN और XGBoost मिट्टी मॉडल से तैयार मल्टीमॉडल रिपोर्ट।';
+
+  @override
+  String get pdfEndpoint => 'आधिकारिक रिपोर्ट पता:';
+
+  @override
+  String get pdfBackendAvailable => 'रिपोर्ट बैकएंड डेटाबेस में उपलब्ध है';
+
+  @override
+  String pdfOpening(Object url) {
+    return 'PDF दस्तावेज़ खुल रहा है: $url';
+  }
+
+  @override
+  String get pdfDownloadOpen => 'आधिकारिक PDF डाउनलोड / खोलें';
+
+  @override
+  String get prescriptionTitle => 'नुस्खे का विवरण';
+
+  @override
+  String get prescriptionDefaultTitle => 'उपचार उपाय';
+
+  @override
+  String get prescriptionDefaultDosage => 'मानक मात्रा';
+
+  @override
+  String get prescriptionDefaultAction => 'निर्धारित कार्रवाई';
+
+  @override
+  String get prescriptionDefaultAdvisory =>
+      'लेबल पर दिए निर्देशों का पालन करें।';
+
+  @override
+  String prescriptionCropCategory(Object crop, Object category) {
+    return 'फसल: $crop  •  श्रेणी: $category';
+  }
+
+  @override
+  String get prescriptionDosageTitle => 'निर्धारित मात्रा और प्रयोग दर';
+
+  @override
+  String get prescriptionAdvisoryTitle => 'कृषि क्षेत्र सलाह';
+
+  @override
+  String get prescriptionRationaleTitle => 'कारण';
+
+  @override
+  String get prescriptionPrecaution =>
+      'कृषि विशेषज्ञ की सावधानी: प्रयोग के समय सुरक्षा मास्क पहनें। पत्तियों को झुलसने से बचाने के लिए सुबह (6:00–9:00) या देर दोपहर में छिड़काव करें।';
+
+  @override
+  String get cropLibraryTitle => 'फसल रोग पुस्तकालय';
+
+  @override
+  String get cropOptimalPh => 'उपयुक्त pH';
+
+  @override
+  String get cropOptimalEc => 'उपयुक्त EC';
+
+  @override
+  String get cropRecognizedConditions => 'पहचाने गए रोग और स्थितियाँ:';
+
+  @override
+  String get languageChooseTitle => 'भाषा चुनें';
+
+  @override
+  String get languagePreferred => 'पसंदीदा भाषा चुनें';
+
+  @override
+  String get languageDescription =>
+      'AgriAI अंग्रेज़ी, हिंदी और गुजराती में फसल निदान रिपोर्ट और सलाह देता है।';
+
+  @override
+  String get languageEnglishSubtitle => 'डिफ़ॉल्ट अंतरराष्ट्रीय प्रारूप';
+
+  @override
+  String get languageHindiSubtitle => 'हिंदी में संपूर्ण कृषि मार्गदर्शन';
+
+  @override
+  String get languageGujaratiSubtitle => 'किसान-अनुकूल गुजराती मार्गदर्शन';
+
+  @override
+  String get languageConfirm => 'पुष्टि करें और जारी रखें';
+
+  @override
+  String get settingsTestSuccess =>
+      'AgriAI बैकएंड सर्वर से सफलतापूर्वक जुड़ गया!';
+
+  @override
+  String settingsTestFailed(Object url) {
+    return 'कनेक्शन विफल। जाँचें कि सर्वर चल रहा है: $url';
+  }
+
+  @override
+  String get settingsBackendConfig => 'बैकएंड सर्वर कॉन्फ़िगरेशन';
+
+  @override
+  String get settingsQuickPresets => 'त्वरित विकल्प:';
+
+  @override
+  String get settingsTestingLink => 'कनेक्शन जाँचा जा रहा है…';
+
+  @override
+  String get settingsSaveTest => 'सहेजें और कनेक्शन जाँचें';
+
+  @override
+  String get settingsDarkModeHint =>
+      'खेत में सीधी धूप के लिए स्पष्टता बेहतर करें';
+
+  @override
+  String get settingsVersion => 'AgriAI ऐप संस्करण';
+
+  @override
+  String get settingsVersionDescription =>
+      'v1.0.0 (EfficientNetB0 + XGBoost मल्टीमॉडल)';
+
+  @override
+  String get helpTitle => 'कृषि और AI दिशानिर्देश';
+
+  @override
+  String get helpMultimodalEngine => 'मल्टीमॉडल AI निर्णय इंजन';
+
+  @override
+  String get helpEngineDescription =>
+      'AgriAI पत्ती छवि पहचान को मिट्टी की उर्वरता विश्लेषण से जोड़ता है। सिफारिशों से पहले नियम कृषि-वैज्ञानिक उपयुक्तता जाँचते हैं।';
+
+  @override
+  String get helpLeafPhoto => 'पत्ती की तस्वीर लेने की विधि';
+
+  @override
+  String get helpLeafTip1 =>
+      'चमक और गहरी छाया से बचने के लिए उजली, अप्रत्यक्ष धूप में तस्वीर लें।';
+
+  @override
+  String get helpLeafTip2 => 'मुख्य रोगग्रस्त भाग को छवि के बीच में रखें।';
+
+  @override
+  String get helpLeafTip3 =>
+      'कौन-से पत्ती भाग ने परिणाम को प्रभावित किया, यह Grad-CAM हीटमैप से देखें।';
+
+  @override
+  String get helpSoilSampling => 'मिट्टी नमूना और सेंसर नियम';
+
+  @override
+  String get helpSoilTip1 =>
+      'जड़ क्षेत्र में 15–20 सेमी गहराई पर ज़िगज़ैग तरीके से 5–10 नमूने लें।';
+
+  @override
+  String get helpSoilTip2 =>
+      'प्रयोगशाला या प्रोब परीक्षण से पहले नमूनों को हवा में सुखाकर छानें।';
+
+  @override
+  String get helpSoilTip3 =>
+      'पोषक तत्वों की कमी पहचानने के लिए SHAP योगदान देखें।';
+
+  @override
+  String get helpSalinityHazard => 'लवणता और क्षारीयता चेतावनी';
+
+  @override
+  String get helpSalinityDescription =>
+      'अधिक विद्युत चालकता या pH से पानी और पोषक तत्वों का अवशोषण घट सकता है। सुधारक डालने से पहले स्थानीय कृषि सलाह लें।';
+
+  @override
+  String get helpSupportedCrops => 'समर्थित फसलें और रोग';
+
+  @override
+  String get soilShapTitleResult => 'स्थानीय SHAP विशेषता योगदान';
+
+  @override
+  String get diseaseResultTitleScreen => 'पत्ती दृष्टि निदान';
+
+  @override
+  String get diseaseVisionTitle => 'पत्ती रोग दृष्टि';
+
+  @override
+  String get diseaseSelectPhotoFirst => 'पहले पत्ती का फोटो चुनें या लें।';
+
+  @override
+  String get integratedResultTitle => 'एकीकृत मल्टीमॉडल सलाह';
+
+  @override
+  String resultRecordTitle(Object sampleId) {
+    return 'रिकॉर्ड: $sampleId';
+  }
+
+  @override
+  String resultRiskLabel(Object risk) {
+    return '$risk जोखिम';
+  }
+
+  @override
+  String resultFeatureValue(Object feature, Object value) {
+    return '$feature (मान: $value)';
+  }
+
+  @override
+  String get imageAddPrompt => 'फसल की पत्ती का फोटो जोड़ें';
+
+  @override
+  String get imagePhotoInstructions =>
+      'फोन से स्पष्ट JPG या PNG चुनें या फोटो लें।';
+
+  @override
+  String prescriptionTargetDosage(Object target, Object dosage) {
+    return 'लक्ष्य: $target\nमात्रा: $dosage';
+  }
+
+  @override
+  String get displaySoilAmendment => 'मिट्टी सुधार';
+
+  @override
+  String get displayNoChemical => 'रासायनिक उर्वरक नहीं';
+
+  @override
+  String get displaySupplement => 'पोषक तत्व पूरक';
+
+  @override
+  String get displayImmediateApplication => 'तत्काल प्रयोग';
+
+  @override
+  String get displayStandardUrgency => 'सामान्य';
+
+  @override
+  String get integratedPlantProtectionTitle =>
+      'पौध संरक्षण और जैव-नियंत्रण नुस्खे';
+
+  @override
+  String integratedWarningCropMismatch(Object crop, Object disease) {
+    return 'फसल मेल नहीं खाती: चुनी गई $crop, जबकि छवि में $disease है। सिफारिशें गलत हो सकती हैं।';
+  }
+
+  @override
+  String integratedWarningLowConfidence(Object confidence) {
+    return 'पत्ती पहचान पर विश्वास कम है ($confidence%)। प्राकृतिक रोशनी में स्पष्ट फोटो लें।';
+  }
+
+  @override
+  String get integratedWarningUnpaired =>
+      'पत्ती की छवि और मिट्टी की जाँच अलग खेतों से हो सकती है; संयुक्त सिफारिश सत्यापित नहीं है।';
+
+  @override
+  String integratedWarningSalinity(Object ec, Object ph) {
+    return 'लवणता या क्षारीयता अधिक है (EC $ec µS/cm, pH $ph)। रासायनिक उर्वरक रोकें और स्थानीय कृषि सलाह लें।';
+  }
+
+  @override
+  String integratedSummaryOptimal(Object crop) {
+    return '$crop की पत्तियाँ स्वस्थ और मिट्टी संतुलित है। नियमित फसल देखभाल और सिंचाई जारी रखें।';
+  }
+
+  @override
+  String integratedSummaryBiotic(Object disease) {
+    return 'पत्ती रोगकारक मिला ($disease)। मिट्टी के पोषक तत्व स्थिर हैं। लक्षित पौध संरक्षण करें; अतिरिक्त उर्वरक न डालें।';
+  }
+
+  @override
+  String integratedSummarySoilDeficit(Object crop) {
+    return '$crop में पोषक तत्वों की कमी है। निर्धारित मिट्टी सुधार लागू करें।';
+  }
+
+  @override
+  String integratedSummaryCompleted(Object crop) {
+    return '$crop का मल्टीमॉडल आकलन पूरा हुआ। पौध संरक्षण और मिट्टी स्वास्थ्य मार्गदर्शन देखें।';
+  }
+
+  @override
+  String get displayPositiveImpact => 'स्वस्थ वर्गीकरण का समर्थन करता है';
+
+  @override
+  String get displayNegativeImpact => 'स्वस्थ वर्गीकरण को घटाता है';
+
+  @override
+  String get commonFarmer => 'किसान';
+
+  @override
+  String get displayRiskLow => 'कम';
+
+  @override
+  String get displayRiskModerate => 'मध्यम';
+
+  @override
+  String get displayRiskHigh => 'उच्च';
+
+  @override
+  String get displayRiskSevere => 'गंभीर';
+
+  @override
+  String get displayDiseaseHealthy => 'स्वस्थ';
+
+  @override
+  String get displayDiseaseEarlyLeafSpot => 'प्रारंभिक पत्ती धब्बा';
+
+  @override
+  String get displayDiseaseWilt => 'मुरझाने का रोग';
+
+  @override
+  String get displayDiseaseLeafCurl => 'पत्ती मुड़ने का रोग';
+
+  @override
+  String get displayDiseaseLittleLeaf => 'छोटी पत्ती रोग';
+
+  @override
+  String get displayDiseaseMagnesiumDeficiency => 'मैग्नीशियम की कमी';
+
+  @override
+  String get displayDiseaseMosaic => 'मोज़ेक रोग';
+
+  @override
+  String get displayDiseaseNitrogenDeficiency => 'नाइट्रोजन की कमी';
+
+  @override
+  String get displayDiseasePestDamage => 'कीट से नुकसान';
+
+  @override
+  String get displayDiseasePotassiumDeficiency => 'पोटैशियम की कमी';
+
+  @override
+  String get displayDiseaseAlternariaBlight => 'अल्टरनेरिया पत्ती झुलसा';
+
+  @override
+  String get displayDiseaseBacterialBlight => 'जीवाणु पत्ती झुलसा';
+
+  @override
+  String get displayDiseaseCercosporaSpot => 'सर्कोस्पोरा पत्ती धब्बा';
+
+  @override
+  String get displayDiseaseInsectInfection => 'कीट संक्रमण';
+
+  @override
+  String get displayDiseasePowderyMildew => 'चूर्णिल आसिता';
+
+  @override
+  String get displayDiseaseAlgalSpot => 'शैवाल पत्ती धब्बा';
+
+  @override
+  String get displayDiseaseAnthracnose => 'एन्थ्रेक्नोज़';
+
+  @override
+  String get displayDiseaseFungalInfection => 'फफूंद संक्रमण';
+
+  @override
+  String get displayDiseasePhosphorusDeficiency => 'फॉस्फोरस की कमी';
+
+  @override
+  String get displayDiseaseBacterialSpot => 'जीवाणु पत्ती धब्बा';
+
+  @override
+  String get displayDiseaseBlackSpot => 'काला धब्बा रोग';
+
+  @override
+  String get displayDiseaseRust => 'रतुआ रोग';
+
+  @override
+  String get displayDiseasePeast => 'कीट संबंधी रोग';
+
+  @override
+  String get displayDiseaseAnthracnoseCercospora =>
+      'एन्थ्रेक्नोज़ / सर्कोस्पोरा';
 }

@@ -1,190 +1,271 @@
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
+
 import '../constants/theme.dart';
+import '../l10n/app_localizations.dart';
+
+typedef ImagePickCallback = Future<XFile?> Function(ImageSource source);
 
 class ImagePickerComponent extends StatefulWidget {
-  final Function(Uint8List bytes, String filename) onImageSelected;
-  final VoidCallback? onClear;
-  final Uint8List? selectedImageBytes;
-  final String? selectedFilename;
-
   const ImagePickerComponent({
-    Key? key,
+    super.key,
     required this.onImageSelected,
     this.onClear,
     this.selectedImageBytes,
     this.selectedFilename,
-  }) : super(key: key);
+    this.pickImage,
+  });
+
+  final void Function(Uint8List bytes, String filename) onImageSelected;
+  final VoidCallback? onClear;
+  final Uint8List? selectedImageBytes;
+  final String? selectedFilename;
+  final ImagePickCallback? pickImage;
 
   @override
   State<ImagePickerComponent> createState() => _ImagePickerComponentState();
 }
 
 class _ImagePickerComponentState extends State<ImagePickerComponent> {
-  // Generates high quality diagnostic test pattern bytes for demo/testing without camera hardware
-  Uint8List _generateSampleLeafBytes(String cropName) {
-    // 1x1 base transparent/green PNG placeholder or patterned bytes
-    return Uint8List.fromList([
-      0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D,
-      0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x40,
-      0x08, 0x02, 0x00, 0x00, 0x00, 0x25, 0x0B, 0xE6, 0x89, 0x00, 0x00, 0x00,
-      0x48, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0x60, 0x18, 0x05, 0xA3,
-      0x60, 0x14, 0x8C, 0x82, 0x51, 0x30, 0x28, 0x18, 0x05, 0xA3, 0x60, 0x14,
-      0x8C, 0x82, 0x51, 0x30, 0x28, 0x18, 0x05, 0xA3, 0x60, 0x14, 0x8C, 0x82,
-      0x51, 0x30, 0x28, 0x18, 0x05, 0xA3, 0x60, 0x14, 0x8C, 0x82, 0x51, 0x30,
-      0x28, 0x18, 0x05, 0xA3, 0x60, 0x14, 0x8C, 0x82, 0x51, 0x30, 0x00, 0x00,
-      0x2C, 0x24, 0x09, 0x01, 0x1B, 0x85, 0xDF, 0xF9, 0x00, 0x00, 0x00, 0x00,
-      0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82
-    ]);
+  bool _isPickingImage = false;
+
+  Future<void> _pickImage(ImageSource source) async {
+    if (_isPickingImage) return;
+    setState(() => _isPickingImage = true);
+
+    try {
+      final image = await (widget.pickImage ?? _pickFromDevice)(source);
+      if (image == null || !mounted) return;
+
+      final bytes = await image.readAsBytes();
+      if (bytes.isEmpty) {
+        throw const FormatException('The selected image is empty.');
+      }
+      widget.onImageSelected(bytes, image.name);
+    } on PlatformException catch (error) {
+      if (mounted) {
+        _showPickerError(error.message ?? error.code);
+      }
+    } on FormatException catch (error) {
+      if (mounted) _showPickerError(error.message);
+    } on Exception catch (error) {
+      if (mounted) _showPickerError(error.toString());
+    } finally {
+      if (mounted) setState(() => _isPickingImage = false);
+    }
   }
 
-  void _loadSample(String crop, String condition) {
-    final bytes = _generateSampleLeafBytes(crop);
-    final filename = 'sample_${crop.toLowerCase()}_${condition.toLowerCase()}.png';
-    widget.onImageSelected(bytes, filename);
+  Future<XFile?> _pickFromDevice(ImageSource source) {
+    return ImagePicker().pickImage(
+      source: source,
+      maxWidth: 2048,
+      maxHeight: 2048,
+      imageQuality: 90,
+      requestFullMetadata: false,
+    );
+  }
+
+  void _showPickerError(String details) {
+    final l10n = AppLocalizations.of(context);
+    final errorMsg = l10n != null ? l10n.imagePickerError(details) : 'Image picker error: $details';
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(errorMsg),
+        backgroundColor: AppTheme.alertRed,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final hasImage = widget.selectedImageBytes != null;
+    final l10n = AppLocalizations.of(context);
+    final imageBytes = widget.selectedImageBytes;
+    final hasImage = imageBytes != null;
 
     return Card(
       elevation: 3,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 280),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              child: hasImage
+                  ? _buildSelectedImage(imageBytes)
+                  : _buildEmptyState(),
+            ),
             if (hasImage) ...[
-              Stack(
-                alignment: Alignment.topRight,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Container(
-                      height: 220,
-                      width: double.infinity,
-                      color: AppTheme.accentLight,
-                      child: Image.memory(
-                        widget.selectedImageBytes!,
-                        fit: BoxFit.contain,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    icon: const CircleAvatar(
-                      backgroundColor: Colors.white70,
-                      radius: 16,
-                      child: Icon(Icons.close, color: AppTheme.alertRed, size: 20),
-                    ),
-                    onPressed: widget.onClear,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Text(
-                'Selected File: ${widget.selectedFilename ?? "leaf_image.jpg"}',
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppTheme.primaryDarkGreen),
+                widget.selectedFilename ?? (l10n?.imageSelected ?? 'Selected leaf image'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.primaryDarkGreen,
+                ),
               ),
-              const SizedBox(height: 8),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final removeButton = TextButton.icon(
+                    onPressed: _isPickingImage ? null : widget.onClear,
+                    icon: const Icon(Icons.delete_outline),
+                    label: Text(l10n?.imageRemove ?? 'Remove'),
+                  );
+                  final replaceButton = OutlinedButton.icon(
+                    onPressed: _isPickingImage
+                        ? null
+                        : () => _pickImage(ImageSource.gallery),
+                    icon: const Icon(Icons.photo_library_outlined),
+                    label: Text(l10n?.imageChooseAnother ?? 'Choose another'),
+                  );
+
+                  if (constraints.maxWidth < 390) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (widget.onClear != null) removeButton,
+                        replaceButton,
+                      ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      if (widget.onClear != null) Expanded(child: removeButton),
+                      Expanded(child: replaceButton),
+                    ],
+                  );
+                },
+              ),
             ] else ...[
-              Container(
-                height: 180,
-                decoration: BoxDecoration(
-                  color: AppTheme.accentLight,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.accentLeaf.withOpacity(0.5), width: 1.5, style: BorderStyle.solid),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: const [
-                    Icon(Icons.add_a_photo_outlined, size: 52, color: AppTheme.primaryGreen),
-                    SizedBox(height: 8),
-                    Text(
-                      'Capture or Upload Crop Leaf Photo',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppTheme.primaryDarkGreen),
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      'Supports JPG, PNG with pathological symptoms',
-                      style: TextStyle(fontSize: 12, color: Colors.black54),
-                    ),
-                  ],
-                ),
-              ),
               const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        // Load camera sample
-                        _loadSample('Guava', 'canker');
-                      },
-                      icon: const Icon(Icons.camera_alt, size: 18),
-                      label: const Text('Capture Photo'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.primaryGreen,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                      ),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final buttons = [
+                    ElevatedButton.icon(
+                      onPressed: _isPickingImage
+                          ? null
+                          : () => _pickImage(ImageSource.camera),
+                      icon: const Icon(Icons.camera_alt_outlined, size: 19),
+                      label: Text(l10n?.imageTakePhoto ?? 'Take photo'),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        _loadSample('Papaya', 'mosaic');
-                      },
-                      icon: const Icon(Icons.photo_library, size: 18),
-                      label: const Text('From Gallery'),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                      ),
+                    OutlinedButton.icon(
+                      onPressed: _isPickingImage
+                          ? null
+                          : () => _pickImage(ImageSource.gallery),
+                      icon: const Icon(Icons.photo_library_outlined, size: 19),
+                      label: Text(l10n?.imageChooseGallery ?? 'Choose from gallery'),
                     ),
-                  ),
-                ],
+                  ];
+
+                  if (constraints.maxWidth < 390) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        buttons[0],
+                        const SizedBox(height: 8),
+                        buttons[1],
+                      ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: buttons[0]),
+                      const SizedBox(width: 10),
+                      Expanded(child: buttons[1]),
+                    ],
+                  );
+                },
               ),
             ],
-            const Divider(height: 24),
-            Row(
-              children: [
-                const Icon(Icons.science, size: 16, color: AppTheme.secondaryGreen),
-                const SizedBox(width: 6),
-                const Text(
-                  'Quick Load Verified Field Samples:',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.secondaryGreen),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _sampleChip('Guava Canker', () => _loadSample('Guava', 'canker')),
-                  _sampleChip('Papaya Mosaic', () => _loadSample('Papaya', 'mosaic')),
-                  _sampleChip('Brinjal Wilt', () => _loadSample('Brinjal', 'wilt')),
-                  _sampleChip('Castor Blight', () => _loadSample('Castor', 'blight')),
-                  _sampleChip('Cumin Wilt', () => _loadSample('Cumin', 'wilt')),
-                ],
+            if (_isPickingImage) ...[
+              const SizedBox(height: 12),
+              const LinearProgressIndicator(),
+              const SizedBox(height: 6),
+              Text(
+                l10n?.imageOpening ?? 'Opening...',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.black54),
               ),
-            ),
+            ],
           ],
         ),
       ),
     );
   }
 
-  Widget _sampleChip(String label, VoidCallback onTap) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 6.0),
-      child: ActionChip(
-        label: Text(label, style: const TextStyle(fontSize: 11)),
-        backgroundColor: Colors.white,
-        side: const BorderSide(color: AppTheme.accentLeaf, width: 0.8),
-        onPressed: onTap,
+  Widget _buildSelectedImage(Uint8List bytes) {
+    final l10n = AppLocalizations.of(context);
+    return Stack(
+      key: const ValueKey('selected-image'),
+      alignment: Alignment.topRight,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 180, maxHeight: 300),
+            width: double.infinity,
+            color: AppTheme.accentLight,
+            child: Image.memory(bytes, fit: BoxFit.contain),
+          ),
+        ),
+        if (widget.onClear != null)
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: IconButton.filledTonal(
+              tooltip: l10n?.imageRemove ?? 'Remove',
+              onPressed: _isPickingImage ? null : widget.onClear,
+              icon: const Icon(Icons.close),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildEmptyState() {
+    final l10n = AppLocalizations.of(context);
+    return Container(
+      key: const ValueKey('empty-image-picker'),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFFF0F8F0), AppTheme.accentLight],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppTheme.accentLeaf.withValues(alpha: 0.4)),
+      ),
+      child: Column(
+        children: [
+          const Icon(
+            Icons.add_photo_alternate_outlined,
+            size: 46,
+            color: AppTheme.primaryGreen,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n?.imageAddPrompt ?? 'Add Leaf Image',
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: AppTheme.primaryDarkGreen,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n?.imagePhotoInstructions ?? 'Take or upload a clear photo of the affected plant leaf for diagnostic inference',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 12, color: Colors.black54),
+          ),
+        ],
       ),
     );
   }

@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: agriai-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: Dockerfile
+    plan: standard
+    region: singapore
+    disk:
+      name: agriai-storage
+      mountPath: /app/data
+      sizeGB: 5
+    envVars:
+      - key: API_V1_PREFIX
+        value: /api
+      - key: PROJECT_NAME
+        value: "AgriAI Diagnostic and Recommendation Backend"
+      - key: APP_ENV
+        value: production
+      - key: EMBEDDING_MODEL
+        value: Horizon-Labs/multilingual-embedding-small
+      - key: LLM_MODEL_TYPE
+        value: grounded_rule_engine
+      - key: CHROMA_PATH
+        value: /app/data/chroma
+      - key: FAISS_PATH
+        value: /app/data/faiss
+      - key: DOCUMENTS_DIR
+        value: /app/data/documents
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: AUTH_SECRET_KEY
+        generateValue: true
+      - key: AGRIAI_ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "1440"
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB_NAME
+        value: agriai

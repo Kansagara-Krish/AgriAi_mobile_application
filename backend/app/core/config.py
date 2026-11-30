@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     
     # Database
     DATABASE_URL: str = f"sqlite:///{LOCAL_DB_DIR / 'agriai.db'}"
+    MONGODB_URI: str | None = None
+    MONGODB_DB_NAME: str = "agriai"
+    AUTH_SECRET_KEY: str = "agriai_super_secret_jwt_key_2026_for_mongodb_atlas_auth_tokens"
     
     # Model Artifact Paths
     CNN_SAVEDMODEL_DIR: Path = TRAINED_MODELS_DIR / "cnn" / "efficientnetb0_savedmodel"
@@ -33,15 +36,36 @@ class Settings(BaseSettings):
     
     KB_CSV_PATH: Path = TRAINED_MODELS_DIR / "knowledge_base" / "fertilizer_knowledge_base.csv"
     
+    # Chatbot & RAG Storage Paths
+    DATA_DIR: Path = BASE_DIR / "data"
+    CHROMA_PATH: Path = BASE_DIR / "data" / "chroma"
+    FAISS_PATH: Path = BASE_DIR / "data" / "faiss"
+    DOCUMENTS_DIR: Path = BASE_DIR / "data" / "documents"
+
+    # AI Models
+    EMBEDDING_MODEL: str = "Horizon-Labs/multilingual-embedding-small"
+    LLM_MODEL_PATH: str = ""
+    LLM_MODEL_TYPE: str = "qwen3"  # qwen3, transformers, gguf, grounded_rule_engine
+    LLM_TEMPERATURE: float = 0.2
+    LLM_MAX_NEW_TOKENS: int = 512
+
+    # RAG Configuration
+    CHUNK_SIZE: int = 500
+    CHUNK_OVERLAP: int = 20
+    TOP_K: int = 5
+    SIMILARITY_THRESHOLD: float = 0.35
+    MAX_PDF_SIZE_MB: int = 25
+    CHAT_HISTORY_WINDOW: int = 10
+
     # CORS
-    CORS_ORIGINS: list = ["*"]
+    CORS_ORIGINS: list[str] | str = ["*"]
     
     # Server host and port
     HOST: str = "0.0.0.0"
     PORT: int = 8000
 
     class Config:
-        env_file = ".env"
+        env_file = (str(BASE_DIR / ".env"), ".env")
         extra = "allow"
 
 settings = Settings()
@@ -50,3 +74,7 @@ settings = Settings()
 settings.UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
 settings.REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 settings.LOCAL_DB_DIR.mkdir(parents=True, exist_ok=True)
+settings.DATA_DIR.mkdir(parents=True, exist_ok=True)
+settings.CHROMA_PATH.mkdir(parents=True, exist_ok=True)
+settings.FAISS_PATH.mkdir(parents=True, exist_ok=True)
+settings.DOCUMENTS_DIR.mkdir(parents=True, exist_ok=True)

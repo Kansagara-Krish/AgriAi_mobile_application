@@ -13,12 +13,14 @@ htmlcov/
 
 # Environments & Sensitive Config
 .env
+.env.*
+!.env.example
 .venv/
 env/
 venv/
 ENV/
 
-# Local Database & User Uploads / Generated Reports
+# Local Database & User Uploads / Generated Reports / Vector DB
 *.sqlite3
 *.db
 *.db-journal
@@ -26,6 +28,13 @@ backend/uploads/*
 !backend/uploads/.gitkeep
 backend/reports/*
 !backend/reports/.gitkeep
+backend/data/chroma/*
+!backend/data/chroma/.gitkeep
+backend/data/faiss/*
+!backend/data/faiss/.gitkeep
+backend/data/documents/*
+!backend/data/documents/.gitkeep
+data/
 local_database/*
 !local_database/.gitkeep
 
@@ -63,4 +72,3 @@ desktop.ini
 .vscode/
 .idea/
 *.swp
-

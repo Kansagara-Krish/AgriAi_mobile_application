@@ -1,5 +1,12 @@
 import os
 import sys
+
+# Ensure clean runtime initialization and OpenMP compatibility on Windows
+os.environ.setdefault("USE_TF", "0")
+os.environ.setdefault("USE_TORCH", "1")
+os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "3")
+os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
+
 from pathlib import Path
 from contextlib import asynccontextmanager
 
@@ -10,14 +17,21 @@ from fastapi.responses import RedirectResponse
 
 from app.core.config import settings
 from app.database.session import init_db
+from app.database.mongo import init_mongo_indexes
 from app.api.routes import router as api_router
+from app.api.auth_routes import router as auth_router
+from app.api.chat_routes import router as chat_router
+from app.api.document_routes import router as document_router
 from app.api.deps import (
     get_cnn_service,
     get_soil_service,
     get_kb_service,
     get_fertilizer_ml_service,
     get_integration_service,
-    get_report_service
+    get_report_service,
+    get_vector_store_service,
+    get_embedding_service,
+    get_llm_service
 )
 
 
@@ -30,6 +44,9 @@ async def lifespan(app: FastAPI):
     print("[STARTUP] Initializing AgriAI SQLite database...")
     init_db()
 
+    print("[STARTUP] Initializing MongoDB Atlas connection & collections...")
+    init_mongo_indexes()
+
     print("[STARTUP] Pre-loading Agronomic & Machine Learning models...")
     try:
         cnn = get_cnn_service()
@@ -38,7 +55,10 @@ async def lifespan(app: FastAPI):
         fert = get_fertilizer_ml_service()
         get_integration_service()
         get_report_service()
-        print("[STARTUP] All AI models and Agronomic Knowledge Base ready for real-time inference.")
+        get_vector_store_service()
+        get_embedding_service()
+        get_llm_service()
+        print("[STARTUP] All AI models, Multilingual RAG, and Agronomic Knowledge Base ready for real-time inference.")
     except Exception as e:
         print(f"[STARTUP WARNING] One or more models could not be preheated: {e}")
 
@@ -71,6 +91,9 @@ app.mount("/reports", StaticFiles(directory=settings.REPORTS_DIR), name="reports
 
 # Register API routes
 app.include_router(api_router, prefix=settings.API_V1_PREFIX)
+app.include_router(auth_router, prefix=settings.API_V1_PREFIX)
+app.include_router(chat_router, prefix=settings.API_V1_PREFIX)
+app.include_router(document_router, prefix=settings.API_V1_PREFIX)
 
 
 @app.get("/", include_in_schema=False)

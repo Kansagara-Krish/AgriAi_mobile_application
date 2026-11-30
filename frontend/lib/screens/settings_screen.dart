@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../providers/app_provider.dart';
 import '../constants/theme.dart';
+import '../l10n/app_localizations.dart';
 import '../components/connection_status_badge.dart';
 import 'language_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({Key? key}) : super(key: key);
+  const SettingsScreen({super.key});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -37,12 +39,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     setState(() => _isTesting = false);
 
     if (mounted) {
+      final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             isOnline
-                ? 'Successfully connected to AgriAI backend server!'
-                : 'Connection failed. Verify server is running at ${_urlController.text.trim()}',
+                ? l10n.settingsTestSuccess
+                : l10n.settingsTestFailed(_urlController.text.trim()),
           ),
           backgroundColor: isOnline ? AppTheme.primaryGreen : AppTheme.alertRed,
         ),
@@ -52,11 +55,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final provider = Provider.of<AppProvider>(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('System Settings'),
+        title: Text(l10n.settingsScreenTitle),
         actions: const [
           Padding(
             padding: EdgeInsets.only(right: 16.0),
@@ -68,42 +72,54 @@ class _SettingsScreenState extends State<SettingsScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           Card(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    children: const [
+                    children: [
                       Icon(Icons.dns, color: AppTheme.primaryGreen),
                       SizedBox(width: 8),
                       Text(
-                        'Backend Server Configuration',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        l10n.settingsBackendConfig,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: _urlController,
-                    decoration: const InputDecoration(
-                      labelText: 'API Base URL',
-                      hintText: 'http://10.0.2.2:8000/api or http://localhost:8000/api',
-                      prefixIcon: Icon(Icons.link),
+                    decoration: InputDecoration(
+                      labelText: l10n.settingsApiUrl,
+                      hintText: l10n.settingsApiHint,
+                      prefixIcon: const Icon(Icons.link),
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Text(
-                    'Quick Presets:',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.black54),
+                  Text(
+                    l10n.settingsQuickPresets,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black54,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Wrap(
                     spacing: 8,
                     children: [
                       ActionChip(
-                        label: const Text('Android (10.0.2.2)', style: TextStyle(fontSize: 11)),
+                        label: const Text(
+                          'Android (10.0.2.2)',
+                          style: TextStyle(fontSize: 11),
+                        ),
                         onPressed: () {
                           setState(() {
                             _urlController.text = 'http://10.0.2.2:8000/api';
@@ -111,7 +127,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         },
                       ),
                       ActionChip(
-                        label: const Text('Localhost (8000)', style: TextStyle(fontSize: 11)),
+                        label: const Text(
+                          'Localhost (8000)',
+                          style: TextStyle(fontSize: 11),
+                        ),
                         onPressed: () {
                           setState(() {
                             _urlController.text = 'http://localhost:8000/api';
@@ -119,10 +138,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         },
                       ),
                       ActionChip(
-                        label: const Text('Local LAN (192.168.1.x)', style: TextStyle(fontSize: 11)),
+                        label: const Text(
+                          'Local LAN (192.168.1.x)',
+                          style: TextStyle(fontSize: 11),
+                        ),
                         onPressed: () {
                           setState(() {
-                            _urlController.text = 'http://192.168.1.100:8000/api';
+                            _urlController.text =
+                                'http://192.168.1.100:8000/api';
                           });
                         },
                       ),
@@ -134,9 +157,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: ElevatedButton.icon(
                       onPressed: _isTesting ? null : _testConnection,
                       icon: _isTesting
-                          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
                           : const Icon(Icons.wifi_tethering),
-                      label: Text(_isTesting ? 'Testing Link...' : 'Save & Test Connection'),
+                      label: Text(
+                        _isTesting
+                            ? l10n.settingsTestingLink
+                            : l10n.settingsSaveTest,
+                      ),
                     ),
                   ),
                 ],
@@ -145,18 +179,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 12),
           Card(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
             child: Column(
               children: [
                 ListTile(
-                  leading: const Icon(Icons.translate, color: AppTheme.secondaryGreen),
-                  title: const Text('Language / ભાષા / भाषा', style: TextStyle(fontWeight: FontWeight.bold)),
+                  leading: const Icon(
+                    Icons.translate,
+                    color: AppTheme.secondaryGreen,
+                  ),
+                  title: Text(
+                    l10n.settingsLanguage,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   subtitle: Text(
                     provider.currentLocale.languageCode == 'gu'
                         ? 'ગુજરાતી'
                         : provider.currentLocale.languageCode == 'hi'
-                            ? 'हिन्दी'
-                            : 'English',
+                        ? 'हिन्दी'
+                        : 'English',
                   ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
@@ -167,9 +209,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const Divider(height: 1),
                 SwitchListTile(
-                  secondary: const Icon(Icons.dark_mode, color: AppTheme.secondaryGreen),
-                  title: const Text('Dark Mode Theme', style: TextStyle(fontWeight: FontWeight.bold)),
-                  subtitle: const Text('Optimize contrast for direct field sunlight'),
+                  secondary: const Icon(
+                    Icons.dark_mode,
+                    color: AppTheme.secondaryGreen,
+                  ),
+                  title: Text(
+                    l10n.settingsTheme,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: Text(l10n.settingsDarkModeHint),
                   value: provider.isDarkMode,
                   onChanged: (val) => provider.toggleTheme(val),
                 ),
@@ -178,11 +226,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 12),
           Card(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
             child: ListTile(
-              leading: const Icon(Icons.info_outline, color: AppTheme.primaryDarkGreen),
-              title: const Text('AgriAI App Version', style: TextStyle(fontWeight: FontWeight.bold)),
-              subtitle: const Text('v1.0.0 (EfficientNetB0 + XGBoost Multimodal)'),
+              leading: const Icon(
+                Icons.info_outline,
+                color: AppTheme.primaryDarkGreen,
+              ),
+              title: Text(
+                l10n.settingsVersion,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: Text(l10n.settingsVersionDescription),
             ),
           ),
         ],

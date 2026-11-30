@@ -1,29 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../providers/app_provider.dart';
 import '../constants/theme.dart';
 import '../models/diagnostic_models.dart';
 import '../components/gradcam_viewer.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/display_value_localizer.dart';
 import 'fertilizer_details_screen.dart';
 
 class DiseaseResultScreen extends StatelessWidget {
   final LeafPredictionResult result;
 
-  const DiseaseResultScreen({Key? key, required this.result}) : super(key: key);
+  const DiseaseResultScreen({super.key, required this.result});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final provider = Provider.of<AppProvider>(context);
     final isHealthy = result.predictedClass.toLowerCase().contains('healthy');
     final statusColor = isHealthy ? AppTheme.accentLeaf : AppTheme.alertRed;
 
-    final originalFullUrl = provider.apiService.getAbsoluteAssetUrl(result.imageUrl);
-    final gradcamFullUrl = provider.apiService.getAbsoluteAssetUrl(result.gradcamUrl);
+    final originalFullUrl = provider.apiService.getAbsoluteAssetUrl(
+      result.imageUrl,
+    );
+    final gradcamFullUrl = provider.apiService.getAbsoluteAssetUrl(
+      result.gradcamUrl,
+    );
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Leaf Vision Diagnosis'),
-      ),
+      appBar: AppBar(title: Text(l10n.diseaseResultTitleScreen)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -40,13 +46,15 @@ class DiseaseResultScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     Icon(
-                      isHealthy ? Icons.check_circle_outline : Icons.coronavirus_outlined,
+                      isHealthy
+                          ? Icons.check_circle_outline
+                          : Icons.coronavirus_outlined,
                       size: 54,
                       color: statusColor,
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      result.predictedClass.replaceAll('_', ' '),
+                      localizedDiagnosis(result.predictedClass, l10n),
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
@@ -56,8 +64,15 @@ class DiseaseResultScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Crop: ${result.crop}  •  Confidence: ${result.confidence.toStringAsFixed(1)}%',
-                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: Colors.black87),
+                      l10n.diseaseCropConfidence(
+                        localizedCrop(result.crop, l10n),
+                        result.confidence.toStringAsFixed(1),
+                      ),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                        color: Colors.black87,
+                      ),
                     ),
                   ],
                 ),
@@ -67,7 +82,9 @@ class DiseaseResultScreen extends StatelessWidget {
             GradCamViewer(
               gradcamBase64: result.gradcamBase64,
               gradcamUrl: gradcamFullUrl.isNotEmpty ? gradcamFullUrl : null,
-              originalImageUrl: originalFullUrl.isNotEmpty ? originalFullUrl : null,
+              originalImageUrl: originalFullUrl.isNotEmpty
+                  ? originalFullUrl
+                  : null,
             ),
             const SizedBox(height: 16),
             Card(
@@ -76,7 +93,13 @@ class DiseaseResultScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Top-3 Candidate Predictions', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    Text(
+                      l10n.diseaseTopThree,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     ...result.top3Predictions.map((pred) {
                       final pct = pred.confidence / 100.0;
@@ -86,13 +109,26 @@ class DiseaseResultScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  pred.cropClass.replaceAll('_', ' '),
-                                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                                Expanded(
+                                  child: Text(
+                                    localizedDiagnosis(pred.cropClass, l10n),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 13,
+                                    ),
+                                  ),
                                 ),
-                                Text('${pred.confidence.toStringAsFixed(1)}%', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                const SizedBox(width: 8),
+                                Text(
+                                  '${pred.confidence.toStringAsFixed(1)}%',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                  ),
+                                ),
                               ],
                             ),
                             const SizedBox(height: 4),
@@ -103,7 +139,11 @@ class DiseaseResultScreen extends StatelessWidget {
                                 minHeight: 8,
                                 backgroundColor: Colors.grey[200],
                                 valueColor: AlwaysStoppedAnimation<Color>(
-                                  pred.cropClass.toLowerCase().contains('healthy') ? AppTheme.accentLeaf : AppTheme.secondaryGreen,
+                                  pred.cropClass.toLowerCase().contains(
+                                        'healthy',
+                                      )
+                                      ? AppTheme.accentLeaf
+                                      : AppTheme.secondaryGreen,
                                 ),
                               ),
                             ),
@@ -121,7 +161,8 @@ class DiseaseResultScreen extends StatelessWidget {
                 onPressed: () {
                   final item = PlantProtectionItem(
                     targetCondition: result.predictedClass,
-                    recommendedProtection: 'Validated Bio-Fungicide / Copper Oxychloride',
+                    recommendedProtection:
+                        'Validated Bio-Fungicide / Copper Oxychloride',
                     dosage: '2.5 gm/L water foliar spray',
                     farmerAdvisory: 'Spray immediately upon lesion observation in morning hours.',
                     urgency: 'High',
@@ -136,7 +177,7 @@ class DiseaseResultScreen extends StatelessWidget {
                   );
                 },
                 icon: const Icon(Icons.medical_services_outlined),
-                label: const Text('View Prescribed Protection Remedy'),
+                label: Text(l10n.diseaseProtectionRemedy),
               ),
           ],
         ),

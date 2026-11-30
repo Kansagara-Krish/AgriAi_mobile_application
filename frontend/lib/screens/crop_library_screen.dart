@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../providers/app_provider.dart';
 import '../constants/theme.dart';
 import '../models/diagnostic_models.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/display_value_localizer.dart';
 
 class CropLibraryScreen extends StatefulWidget {
-  const CropLibraryScreen({Key? key}) : super(key: key);
+  const CropLibraryScreen({super.key});
 
   @override
   State<CropLibraryScreen> createState() => _CropLibraryScreenState();
@@ -34,10 +37,9 @@ class _CropLibraryScreenState extends State<CropLibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Crop Pathology Library'),
-      ),
+      appBar: AppBar(title: Text(l10n.cropLibraryTitle)),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : ListView.builder(
@@ -54,12 +56,19 @@ class _CropLibraryScreenState extends State<CropLibraryScreen> {
                       child: Icon(Icons.eco, color: AppTheme.primaryGreen),
                     ),
                     title: Text(
-                      crop.name,
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                      localizedCrop(crop.name, l10n),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
                     ),
                     subtitle: Text(
                       crop.scientificName,
-                      style: const TextStyle(fontStyle: FontStyle.italic, fontSize: 13, color: Colors.black54),
+                      style: const TextStyle(
+                        fontStyle: FontStyle.italic,
+                        fontSize: 13,
+                        color: Colors.black54,
+                      ),
                     ),
                     children: [
                       Padding(
@@ -67,33 +76,54 @@ class _CropLibraryScreenState extends State<CropLibraryScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(crop.description, style: const TextStyle(fontSize: 14)),
+                            Text(
+                              crop.description,
+                              style: const TextStyle(fontSize: 14),
+                            ),
                             const SizedBox(height: 12),
                             Row(
                               children: [
-                                _infoBadge('Optimal pH', crop.optimalPhRange, Colors.teal),
+                                _infoBadge(
+                                  l10n.cropOptimalPh,
+                                  crop.optimalPhRange,
+                                  Colors.teal,
+                                ),
                                 const SizedBox(width: 8),
-                                _infoBadge('Optimal EC', crop.optimalEcRange, Colors.indigo),
+                                _infoBadge(
+                                  l10n.cropOptimalEc,
+                                  crop.optimalEcRange,
+                                  Colors.indigo,
+                                ),
                               ],
                             ),
                             const SizedBox(height: 14),
-                            const Text(
-                              'Recognized Pathologies & Conditions:',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.primaryDarkGreen),
+                            Text(
+                              l10n.cropRecognizedConditions,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                                color: AppTheme.primaryDarkGreen,
+                              ),
                             ),
                             const SizedBox(height: 6),
                             Wrap(
                               spacing: 6,
                               runSpacing: 6,
                               children: crop.diseases.map((d) {
-                                final isHealthy = d.toLowerCase().contains('healthy');
+                                final isHealthy = d.toLowerCase().contains(
+                                  'healthy',
+                                );
                                 return Chip(
-                                  backgroundColor: isHealthy ? AppTheme.accentLight : const Color(0xFFFFEBEE),
+                                  backgroundColor: isHealthy
+                                      ? AppTheme.accentLight
+                                      : const Color(0xFFFFEBEE),
                                   label: Text(
-                                    d.replaceAll('_', ' '),
+                                    localizedDiagnosis(d, l10n),
                                     style: TextStyle(
                                       fontSize: 12,
-                                      color: isHealthy ? AppTheme.primaryDarkGreen : AppTheme.alertRed,
+                                      color: isHealthy
+                                          ? AppTheme.primaryDarkGreen
+                                          : AppTheme.alertRed,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -115,13 +145,17 @@ class _CropLibraryScreenState extends State<CropLibraryScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Text(
         '$label: $value',
-        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: color),
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+          color: color,
+        ),
       ),
     );
   }

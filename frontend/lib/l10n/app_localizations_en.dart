@@ -16,13 +16,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTagline => 'Multimodal Crop Pathology & Soil Intelligence';
 
   @override
-  String get commonSubmit => 'Submit Analysis';
-
-  @override
   String get commonCancel => 'Cancel';
-
-  @override
-  String get commonBack => 'Back';
 
   @override
   String get commonNext => 'Next';
@@ -34,43 +28,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonDelete => 'Delete';
 
   @override
-  String get commonRetry => 'Retry';
-
-  @override
-  String get commonRefresh => 'Refresh';
-
-  @override
-  String get commonClose => 'Close';
-
-  @override
-  String get commonSearch => 'Search...';
-
-  @override
-  String get commonSelect => 'Select';
-
-  @override
-  String get commonLoading => 'Processing AI inference...';
-
-  @override
-  String get commonSuccess => 'Operation completed successfully';
-
-  @override
-  String get commonError => 'An error occurred';
-
-  @override
   String get commonViewReport => 'View Diagnostic PDF Report';
-
-  @override
-  String get commonDownloadReport => 'Download PDF Report';
 
   @override
   String get navHome => 'Dashboard';
 
   @override
   String get navDisease => 'Leaf Vision';
-
-  @override
-  String get navSoil => 'Soil Health';
 
   @override
   String get navIntegrated => 'Integrated Advisory';
@@ -115,13 +79,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingSkip => 'Skip';
 
   @override
-  String get langSelectTitle => 'Choose Preferred Language';
-
-  @override
-  String get langSelectDesc =>
-      'AgriAI provides complete multimodal diagnostics in English, Hindi, and Gujarati.';
-
-  @override
   String get langEnglish => 'English';
 
   @override
@@ -131,52 +88,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get langGujarati => 'ગુજરાતી (Gujarati)';
 
   @override
-  String get langContinue => 'Continue to App';
-
-  @override
   String get dashboardTitle => 'AgriAI Farm Portal';
 
   @override
-  String get dashboardGreeting => 'Welcome back, Farmer!';
-
-  @override
-  String get dashboardSubtitle => 'Multimodal Diagnostics & Decision Support';
-
-  @override
-  String get dashboardQuickActions => 'Quick Diagnostic Tools';
-
-  @override
-  String get dashboardLeafDiagnosis => 'Diagnose Leaf Disease';
-
-  @override
-  String get dashboardLeafDesc =>
-      'Upload leaf photos for instant AI pathogen detection & Grad-CAM visual heatmaps.';
-
-  @override
-  String get dashboardSoilDiagnosis => 'Analyze Soil Health';
-
-  @override
-  String get dashboardSoilDesc =>
-      'Evaluate soil nutrients and spectral indices using XGBoost & SHAP attributions.';
-
-  @override
-  String get dashboardIntegratedAdvisory => 'Full Multimodal Advisory';
-
-  @override
-  String get dashboardIntegratedDesc =>
-      'Cross-synthesize leaf symptoms with soil parameters for unified chemical prescriptions.';
-
-  @override
-  String get dashboardRecentActivity => 'Recent Diagnoses';
-
-  @override
   String get dashboardViewAll => 'View All';
-
-  @override
-  String get dashboardNoHistory => 'No historical diagnostic records found.';
-
-  @override
-  String get dashboardCropCoverage => 'Supported Cash & Fruit Crops';
 
   @override
   String get cropGuava => 'Guava (Psidium guajava)';
@@ -194,51 +109,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cropCumin => 'Cumin (Cuminum cyminum)';
 
   @override
-  String get diseaseScreenTitle => 'Leaf Disease Classifier';
-
-  @override
-  String get diseaseUploadPrompt =>
-      'Select or capture an infected crop leaf photo';
-
-  @override
-  String get diseasePickCamera => 'Take Photo with Camera';
-
-  @override
-  String get diseasePickGallery => 'Select from Gallery';
-
-  @override
-  String get diseaseCropHint => 'Select target crop (optional)';
-
-  @override
   String get diseaseRunInference => 'Diagnose Leaf Pathogen';
-
-  @override
-  String get diseaseResultTitle => 'Pathology Vision Result';
-
-  @override
-  String get diseaseConfidence => 'Confidence Score';
-
-  @override
-  String get diseaseTopPredictions => 'Top Alternative Predictions';
-
-  @override
-  String get diseaseGradcamTitle => 'Grad-CAM Lesion Explainability';
-
-  @override
-  String get diseaseGradcamDesc =>
-      'Heatmap highlights symptomatic lesions and necrotic areas influencing the AI classification.';
 
   @override
   String get soilScreenTitle => 'Soil Health & Nutrient Analysis';
 
   @override
   String get soilSelectCrop => 'Select Cultivated Crop';
-
-  @override
-  String get soilEnterParameters => 'Physicochemical & Spectral Readings';
-
-  @override
-  String get soilSectionPhysico => 'Physicochemical Parameters';
 
   @override
   String get soilSectionMicro => 'Micronutrients (ppm)';
@@ -304,12 +181,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get soilCnRatio => 'C/N Ratio';
 
   @override
-  String get soilLoadDefaults => 'Fill Typical Sample Values';
-
-  @override
-  String get soilRunAnalysis => 'Evaluate Soil Health';
-
-  @override
   String get soilResultTitle => 'Soil Health Prediction';
 
   @override
@@ -319,65 +190,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get soilStatusUnhealthy => 'Unhealthy Soil Condition';
 
   @override
-  String get soilHealthyProb => 'Healthy Probability';
-
-  @override
-  String get soilShapTitle => 'Local SHAP Feature Attributions';
-
-  @override
-  String get soilShapDesc =>
-      'Quantifies positive and negative contributions of each sensor reading toward the health score.';
-
-  @override
   String get integratedScreenTitle => 'Multimodal Decision Advisory';
 
   @override
-  String get integratedDesc =>
-      'Couples leaf vision and soil sensor readings into unified agronomic prescriptions.';
-
-  @override
-  String get integratedSampleId => 'Diagnostic Sample ID';
-
-  @override
-  String get integratedPairedCheckbox =>
-      'Paired Sample (Leaf & Soil from same field plot)';
-
-  @override
-  String get integratedSynthesize => 'Generate Integrated Advisory';
-
-  @override
-  String get integratedRiskLevel => 'Overall Agronomic Risk';
-
-  @override
-  String get integratedRiskLow => 'Low Risk';
-
-  @override
-  String get integratedRiskModerate => 'Moderate Risk';
-
-  @override
-  String get integratedRiskHigh => 'High Risk';
-
-  @override
-  String get integratedRiskSevere => 'Severe / Critical Risk';
-
-  @override
-  String get integratedFertilizers => 'Prescribed Fertilizer & Soil Amendments';
-
-  @override
-  String get integratedPlantProtection =>
-      'Prescribed Plant Protection & Bio-control';
-
-  @override
   String get integratedSummary => 'Agronomic Synthesis Narrative';
-
-  @override
-  String get integratedWarnings => 'Cross-Modal Alerts & Guardrails';
-
-  @override
-  String get integratedChemical => 'Recommended Chemical / Remedy';
-
-  @override
-  String get integratedDosage => 'Prescribed Dosage';
 
   @override
   String get integratedAdvisory => 'Farmer Field Advisory';
@@ -386,23 +202,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyScreenTitle => 'Diagnostic Archives';
 
   @override
-  String get historyFilterCrop => 'Filter by Crop';
-
-  @override
   String get historyAllCrops => 'All Crops';
-
-  @override
-  String get historyDate => 'Date & Time';
-
-  @override
-  String get historyType => 'Diagnosis Type';
-
-  @override
-  String get historyRisk => 'Risk Level';
-
-  @override
-  String get historyDeleteConfirm =>
-      'Are you sure you want to delete this diagnosis record?';
 
   @override
   String get profileScreenTitle => 'Farmer Profile & Plot Info';
@@ -415,9 +215,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileTotalArea => 'Total Acreage (Acres)';
-
-  @override
-  String get profilePrimaryCrop => 'Primary Cultivated Crop';
 
   @override
   String get profileSaveSuccess => 'Profile updated successfully';
@@ -439,41 +236,895 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTheme => 'Dark Mode Theme';
 
   @override
-  String get settingsCheckConnection => 'Test Server Connection';
-
-  @override
   String get settingsConnOnline => 'Connected to AgriAI Backend Server';
 
   @override
   String get settingsConnOffline => 'Cannot reach AgriAI Backend Server';
 
   @override
-  String get settingsResetDefaults => 'Reset to Default URL';
+  String get authWelcomeTitle => 'Welcome to AgriAI';
 
   @override
-  String get helpScreenTitle => 'Agronomic Knowledge & Guidelines';
+  String get authWelcomeSubtitle => 'Sign in to continue';
 
   @override
-  String get helpSystemArchitecture => 'AgriAI System Architecture';
+  String get authEmailLabel => 'Email address';
 
   @override
-  String get helpVisionGuide => 'Vision Diagnostic Guidelines';
+  String get authPasswordLabel => 'Password';
 
   @override
-  String get helpVisionTips =>
-      'Ensure natural lighting, capture upper and lower leaf surfaces, and avoid heavy shadows.';
+  String get authRememberMe => 'Remember me';
 
   @override
-  String get helpSoilGuide => 'Soil Sampling Protocols';
+  String get authForgotPassword => 'Forgot password?';
 
   @override
-  String get helpSoilTips =>
-      'Collect 5-10 core samples at 15cm root depth, air-dry before lab reading, and cross-reference EC.';
+  String get authLogin => 'Login';
 
   @override
-  String get helpSalinityAlert => 'Salinity Hazard Warning';
+  String get authNoAccount => 'Don\'t have an account?';
 
   @override
-  String get helpSalinityDesc =>
-      'Electrical Conductivity exceeding 2200 µS/cm creates osmotic root burn. Withhold fertilizers and flush with clean water.';
+  String get authCreateAccount => 'Create account';
+
+  @override
+  String get authRegisterTitle => 'Create your account';
+
+  @override
+  String get authFullName => 'Full name';
+
+  @override
+  String get authMobile => 'Mobile number';
+
+  @override
+  String get authConfirmPassword => 'Confirm password';
+
+  @override
+  String get authState => 'State';
+
+  @override
+  String get authDistrict => 'District (optional)';
+
+  @override
+  String get authVillageCity => 'Village / City (optional)';
+
+  @override
+  String get authPreferredLanguage => 'Preferred language';
+
+  @override
+  String get authCountry => 'Country';
+
+  @override
+  String get authCountryRequired => 'Please enter your country.';
+
+  @override
+  String get authAlreadyAccount => 'Already have an account?';
+
+  @override
+  String get authPasswordRequirements =>
+      'At least 8 characters with uppercase, lowercase, and a number.';
+
+  @override
+  String get authEmailRequired => 'Please enter your email address.';
+
+  @override
+  String get authEmailInvalid => 'Please enter a valid email address.';
+
+  @override
+  String get authPasswordRequired => 'Password is required.';
+
+  @override
+  String get authNameRequired => 'Please enter your name.';
+
+  @override
+  String get authMobileInvalid => 'Please enter a valid mobile number.';
+
+  @override
+  String get authStateRequired => 'Please enter your state.';
+
+  @override
+  String get authPasswordsMismatch => 'Passwords do not match.';
+
+  @override
+  String get authPasswordWeak =>
+      'Use at least 8 characters, including uppercase, lowercase, and a number.';
+
+  @override
+  String get authAccountExists => 'An account with this email already exists.';
+
+  @override
+  String get authInvalidCredentials => 'Invalid email or password.';
+
+  @override
+  String get authNetworkError =>
+      'Network connection failed. Check your connection and server address.';
+
+  @override
+  String get authSomethingWrong => 'Something went wrong. Please try again.';
+
+  @override
+  String get authRegistrationSuccess => 'Account created. Sign in to continue.';
+
+  @override
+  String get authLoading => 'Signing in...';
+
+  @override
+  String get authUseOfflineDemo => 'Continue with offline demo';
+
+  @override
+  String get authOfflineDemoHint =>
+      'No server needed to explore the demo. AI diagnosis, registration, and cloud history still require a backend.';
+
+  @override
+  String get authRegistering => 'Creating your account...';
+
+  @override
+  String get authShowPassword => 'Show password';
+
+  @override
+  String get authHidePassword => 'Hide password';
+
+  @override
+  String get authForgotTitle => 'Reset password';
+
+  @override
+  String get authForgotDescription =>
+      'Enter your account email. Password reset is only available after the server configures an email provider.';
+
+  @override
+  String get authResetSubmit => 'Request password reset';
+
+  @override
+  String get authResetNotConfigured =>
+      'Password reset is not configured on this server yet. No email was sent.';
+
+  @override
+  String get authLogout => 'Log out';
+
+  @override
+  String get authLogoutConfirmTitle => 'Log out?';
+
+  @override
+  String get authLogoutConfirmMessage =>
+      'Are you sure you want to log out of AgriAI?';
+
+  @override
+  String get authLanguageSelectionLabel => 'Select language';
+
+  @override
+  String get profileState => 'State';
+
+  @override
+  String get profileDistrict => 'District';
+
+  @override
+  String get profileFarmName => 'Farm name';
+
+  @override
+  String get profileCrops => 'Crops cultivated';
+
+  @override
+  String get profileOtherCrops => 'Other crops (comma-separated)';
+
+  @override
+  String get profileIrrigation => 'Irrigation method';
+
+  @override
+  String get profileExperience => 'Farming experience (years)';
+
+  @override
+  String get profileRequired => 'This field is required.';
+
+  @override
+  String get profileAreaInvalid => 'Enter a valid farm size.';
+
+  @override
+  String get profileSaveError =>
+      'Could not save your profile. Please try again.';
+
+  @override
+  String get commonRequired => 'Required';
+
+  @override
+  String get commonEnterNumber => 'Enter a number';
+
+  @override
+  String get commonUnknown => 'Unknown';
+
+  @override
+  String get commonYes => 'Yes';
+
+  @override
+  String get commonNo => 'No';
+
+  @override
+  String dashboardWelcomeFarmer(Object farmerName) {
+    return 'Welcome, $farmerName!';
+  }
+
+  @override
+  String get dashboardDiagnosticTools => 'Diagnostic AI Tools';
+
+  @override
+  String get dashboardLeafTool => 'Leaf Disease Vision Detection';
+
+  @override
+  String get dashboardLeafToolDesc =>
+      'Deep CNN vision classification across 40 pathological classes with Grad-CAM heatmaps.';
+
+  @override
+  String get dashboardSoilTool => 'Soil Health & SHAP Analytics';
+
+  @override
+  String get dashboardSoilToolDesc =>
+      'Evaluate physicochemical and spectral sensor features using XGBoost decision trees.';
+
+  @override
+  String get dashboardAdvisoryTool => 'Full Multimodal Decision Advisory';
+
+  @override
+  String get dashboardAdvisoryToolDesc =>
+      'Combine leaf disease predictions and soil intelligence to generate unified agricultural recommendations.';
+
+  @override
+  String get dashboardSupportedModels => 'Supported Crop Models';
+
+  @override
+  String get dashboardRecentFieldDiagnoses => 'Recent Field Diagnoses';
+
+  @override
+  String get dashboardArchives => 'Archives';
+
+  @override
+  String get dashboardEmptyHistory =>
+      'No diagnosis records yet. Try running Leaf Disease Vision or Multimodal Advisory!';
+
+  @override
+  String get diseaseTargetCrop => 'Target Cultivated Crop:';
+
+  @override
+  String diseaseInferenceError(Object details) {
+    return 'Inference error: $details';
+  }
+
+  @override
+  String get diseaseRunningInference => 'Running EfficientNetB0 inference...';
+
+  @override
+  String get diseaseTopThree => 'Top-3 Candidate Predictions';
+
+  @override
+  String get diseaseProtectionRemedy => 'View Prescribed Protection Remedy';
+
+  @override
+  String diseaseCropConfidence(Object crop, Object confidence) {
+    return 'Crop: $crop  •  Confidence: $confidence%';
+  }
+
+  @override
+  String soilAnalysisError(Object details) {
+    return 'Soil analysis error: $details';
+  }
+
+  @override
+  String get soilResetDefaults => 'Reset Defaults';
+
+  @override
+  String get soilHealthyPreset => 'Healthy sample';
+
+  @override
+  String get soilSalinityPreset => 'Salinity case';
+
+  @override
+  String get soilStartWithSample =>
+      'Start with a sample or enter your own soil readings.';
+
+  @override
+  String get soilChemistrySection => 'Nutrients & soil chemistry';
+
+  @override
+  String get soilChemistryDescription =>
+      'Core soil readings used to assess fertility and salinity.';
+
+  @override
+  String get soilMicronutrientsDescription =>
+      'Enter measured concentrations in ppm.';
+
+  @override
+  String get soilSpectralDescription =>
+      'Sensor-derived indicators used by the soil model.';
+
+  @override
+  String get soilAnalyzing => 'Evaluating soil health…';
+
+  @override
+  String get soilAnalyze => 'Analyze soil health';
+
+  @override
+  String get soilAssessment => 'Soil health assessment';
+
+  @override
+  String get soilAssessmentDescription =>
+      'Enter all 19 readings. The model checks nutrients, soil chemistry, and spectral indices.';
+
+  @override
+  String soilStatusLabel(Object status) {
+    return 'Soil status: $status';
+  }
+
+  @override
+  String soilCropHealthyProbability(Object crop, Object probability) {
+    return 'Crop: $crop  •  Healthy probability: $probability%';
+  }
+
+  @override
+  String get soilShapExplanation =>
+      'Impact of individual sensor readings on XGBoost soil health classification:';
+
+  @override
+  String get soilNoShapFeatures => 'No SHAP features generated.';
+
+  @override
+  String get soilAmendments => 'View Prescribed Soil Amendments';
+
+  @override
+  String integratedError(Object details) {
+    return 'Multimodal synthesis error: $details';
+  }
+
+  @override
+  String get integratedStepCrop => 'Choose your crop';
+
+  @override
+  String get integratedSameField => 'Same-field sample';
+
+  @override
+  String get integratedSameFieldHint =>
+      'Enable when the leaf and soil readings come from the same plot.';
+
+  @override
+  String get integratedStepLeaf => 'Add a leaf photo';
+
+  @override
+  String get integratedStepSoil => 'Soil sensor readings';
+
+  @override
+  String get integratedReadingsHint =>
+      'A representative set of 19 soil and spectral readings is included with this advisory.';
+
+  @override
+  String get integratedMoreReadings => '+ 14 more readings';
+
+  @override
+  String get integratedCombining => 'Combining crop and soil data…';
+
+  @override
+  String get integratedGenerate => 'Generate integrated advisory';
+
+  @override
+  String get integratedIntroTitle => 'Integrated farm advisory';
+
+  @override
+  String get integratedIntroDescription =>
+      'Combine leaf disease vision with soil intelligence for a single field-specific assessment.';
+
+  @override
+  String integratedSampleLabel(Object sampleId) {
+    return 'Sample: $sampleId';
+  }
+
+  @override
+  String integratedCropPaired(Object crop, Object paired) {
+    return 'Crop: $crop  •  Paired: $paired';
+  }
+
+  @override
+  String integratedRiskLabel(Object risk) {
+    return '$risk Risk';
+  }
+
+  @override
+  String get integratedGuardrailAlerts => 'Agronomic Guardrail Alerts';
+
+  @override
+  String get integratedFertilizerList =>
+      'Prescribed Fertilizers & Soil Amendments';
+
+  @override
+  String integratedRateAdvisory(Object dosage, Object advisory) {
+    return 'Rate: $dosage\nAdvisory: $advisory';
+  }
+
+  @override
+  String imagePickerError(Object details) {
+    return 'Could not open image picker. $details';
+  }
+
+  @override
+  String get imageRemove => 'Remove photo';
+
+  @override
+  String get imageChooseAnother => 'Choose another';
+
+  @override
+  String get imageTakePhoto => 'Take photo';
+
+  @override
+  String get imageChooseGallery => 'Choose from gallery';
+
+  @override
+  String get imageOpening => 'Opening photos…';
+
+  @override
+  String get imageSelected => 'Selected leaf image';
+
+  @override
+  String get gradcamUnavailable =>
+      'Grad-CAM heatmap not available for this prediction.';
+
+  @override
+  String get gradcamRenderFailed => 'Failed to render heatmap image.';
+
+  @override
+  String get gradcamLoadFailed => 'Unable to load heatmap image.';
+
+  @override
+  String get gradcamCompare => 'Compare';
+
+  @override
+  String get gradcamOnly => 'Heatmap only';
+
+  @override
+  String get gradcamIntensity => 'Heatmap intensity:';
+
+  @override
+  String get gradcamHighInfluence => 'High pathological influence (lesion)';
+
+  @override
+  String get gradcamHealthyBackground => 'Healthy / leaf background';
+
+  @override
+  String get historyRefreshRecords => 'Refresh records';
+
+  @override
+  String get historyFilterCropLabel => 'Filter crop:';
+
+  @override
+  String get historyEmptyTitle => 'No diagnosis records found.';
+
+  @override
+  String get historyEmptyDescription =>
+      'Perform a leaf or soil diagnosis to archive results.';
+
+  @override
+  String get historyDeleteTitle => 'Delete record';
+
+  @override
+  String historyDeleteMessage(Object sampleId) {
+    return 'Delete diagnosis record $sampleId?';
+  }
+
+  @override
+  String historyDateLabel(Object date) {
+    return 'Date: $date';
+  }
+
+  @override
+  String historyRiskLabel(Object risk) {
+    return 'Risk: $risk';
+  }
+
+  @override
+  String historyConfidenceLabel(Object confidence) {
+    return 'Confidence: $confidence%';
+  }
+
+  @override
+  String historySampleLabel(Object sampleId) {
+    return 'Sample ID: $sampleId';
+  }
+
+  @override
+  String historyLeafDiagnosis(Object diagnosis) {
+    return 'Leaf diagnosis: $diagnosis';
+  }
+
+  @override
+  String historySoilHealth(Object status) {
+    return 'Soil health: $status';
+  }
+
+  @override
+  String get historyAgronomicSynthesis => 'Agronomic synthesis';
+
+  @override
+  String get historyViewPdf => 'View PDF report';
+
+  @override
+  String get historyViewOfficialPdf => 'View Official Diagnostic PDF';
+
+  @override
+  String get pdfShareReport => 'Share report';
+
+  @override
+  String pdfCopiedUrl(Object url) {
+    return 'Report URL copied: $url';
+  }
+
+  @override
+  String pdfReportTitle(Object sampleId) {
+    return 'AgriAI Diagnostic Report: $sampleId';
+  }
+
+  @override
+  String pdfCropRisk(Object crop, Object risk) {
+    return 'Target crop: $crop  •  Risk: $risk';
+  }
+
+  @override
+  String get pdfSummaryTitle => 'Agronomic Diagnostic Summary';
+
+  @override
+  String get pdfFallbackSummary =>
+      'Comprehensive multimodal report generated by EfficientNetB0 CNN and XGBoost Soil models.';
+
+  @override
+  String get pdfEndpoint => 'Official Report Endpoint:';
+
+  @override
+  String get pdfBackendAvailable => 'Report available on backend database';
+
+  @override
+  String pdfOpening(Object url) {
+    return 'Opening PDF document: $url';
+  }
+
+  @override
+  String get pdfDownloadOpen => 'Download / Open Official PDF';
+
+  @override
+  String get prescriptionTitle => 'Prescription Details';
+
+  @override
+  String get prescriptionDefaultTitle => 'Intervention Remedy';
+
+  @override
+  String get prescriptionDefaultDosage => 'Standard dose';
+
+  @override
+  String get prescriptionDefaultAction => 'Prescribed Action';
+
+  @override
+  String get prescriptionDefaultAdvisory => 'Follow label recommendations.';
+
+  @override
+  String prescriptionCropCategory(Object crop, Object category) {
+    return 'Crop: $crop  •  Category: $category';
+  }
+
+  @override
+  String get prescriptionDosageTitle => 'Prescribed Dosage & Application Rate';
+
+  @override
+  String get prescriptionAdvisoryTitle => 'Agronomic Field Advisory';
+
+  @override
+  String get prescriptionRationaleTitle => 'Etiological Rationale';
+
+  @override
+  String get prescriptionPrecaution =>
+      'Agronomist precaution: Always wear protective masks during application. Spray during early morning (6:00 - 9:00 AM) or late afternoon to avoid leaf scorching.';
+
+  @override
+  String get cropLibraryTitle => 'Crop Pathology Library';
+
+  @override
+  String get cropOptimalPh => 'Optimal pH';
+
+  @override
+  String get cropOptimalEc => 'Optimal EC';
+
+  @override
+  String get cropRecognizedConditions => 'Recognized Pathologies & Conditions:';
+
+  @override
+  String get languageChooseTitle => 'Choose Language';
+
+  @override
+  String get languagePreferred => 'Select Preferred Language';
+
+  @override
+  String get languageDescription =>
+      'AgriAI provides native multilingual crop diagnostic reports, prescriptions, and voice-ready text.';
+
+  @override
+  String get languageEnglishSubtitle => 'Default international format';
+
+  @override
+  String get languageHindiSubtitle =>
+      'Comprehensive agricultural guidance in Hindi';
+
+  @override
+  String get languageGujaratiSubtitle =>
+      'Farmer-friendly regional guidance in Gujarati';
+
+  @override
+  String get languageConfirm => 'Confirm & Continue';
+
+  @override
+  String get settingsTestSuccess =>
+      'Successfully connected to AgriAI backend server!';
+
+  @override
+  String settingsTestFailed(Object url) {
+    return 'Connection failed. Verify server is running at $url';
+  }
+
+  @override
+  String get settingsBackendConfig => 'Backend Server Configuration';
+
+  @override
+  String get settingsQuickPresets => 'Quick Presets:';
+
+  @override
+  String get settingsTestingLink => 'Testing link…';
+
+  @override
+  String get settingsSaveTest => 'Save & Test Connection';
+
+  @override
+  String get settingsDarkModeHint =>
+      'Optimize contrast for direct field sunlight';
+
+  @override
+  String get settingsVersion => 'AgriAI App Version';
+
+  @override
+  String get settingsVersionDescription =>
+      'v1.0.0 (EfficientNetB0 + XGBoost Multimodal)';
+
+  @override
+  String get helpTitle => 'Agronomy & AI Guidelines';
+
+  @override
+  String get helpMultimodalEngine => 'Multimodal AI Decision Engine';
+
+  @override
+  String get helpEngineDescription =>
+      'AgriAI combines leaf image classification with soil fertility analytics. Cross-modal rules check agronomic plausibility before providing recommendations.';
+
+  @override
+  String get helpLeafPhoto => 'Leaf Photography Protocols';
+
+  @override
+  String get helpLeafTip1 =>
+      'Capture in bright, indirect sunlight to prevent glare and deep shadows.';
+
+  @override
+  String get helpLeafTip2 =>
+      'Frame the primary leaf lesion in the center of the image.';
+
+  @override
+  String get helpLeafTip3 =>
+      'Review Grad-CAM heatmaps to see which leaf areas influenced the prediction.';
+
+  @override
+  String get helpSoilSampling => 'Soil Sampling & Sensor Rules';
+
+  @override
+  String get helpSoilTip1 =>
+      'Collect 5–10 core samples in a zigzag pattern across the root zone (15–20 cm deep).';
+
+  @override
+  String get helpSoilTip2 =>
+      'Air-dry and sieve samples before laboratory or probe testing.';
+
+  @override
+  String get helpSoilTip3 =>
+      'Review SHAP feature contributions to identify limiting nutrients.';
+
+  @override
+  String get helpSalinityHazard => 'Salinity & Alkalinity Hazard Alert';
+
+  @override
+  String get helpSalinityDescription =>
+      'High electrical conductivity or pH can limit water and nutrient uptake. Follow local agronomic advice before applying amendments.';
+
+  @override
+  String get helpSupportedCrops => 'Supported Crops & Pathogens';
+
+  @override
+  String get soilShapTitleResult => 'Local SHAP Feature Attributions';
+
+  @override
+  String get diseaseResultTitleScreen => 'Leaf Vision Diagnosis';
+
+  @override
+  String get diseaseVisionTitle => 'Leaf Disease Vision';
+
+  @override
+  String get diseaseSelectPhotoFirst =>
+      'Please select or capture a leaf photo first.';
+
+  @override
+  String get integratedResultTitle => 'Integrated Multimodal Advisory';
+
+  @override
+  String resultRecordTitle(Object sampleId) {
+    return 'Record: $sampleId';
+  }
+
+  @override
+  String resultRiskLabel(Object risk) {
+    return '$risk Risk';
+  }
+
+  @override
+  String resultFeatureValue(Object feature, Object value) {
+    return '$feature (Value: $value)';
+  }
+
+  @override
+  String get imageAddPrompt => 'Add a crop leaf photo';
+
+  @override
+  String get imagePhotoInstructions =>
+      'Choose a clear JPG or PNG from your phone or take a photo.';
+
+  @override
+  String prescriptionTargetDosage(Object target, Object dosage) {
+    return 'Target: $target\nDosage: $dosage';
+  }
+
+  @override
+  String get displaySoilAmendment => 'Soil amendment';
+
+  @override
+  String get displayNoChemical => 'No chemical fertilizer';
+
+  @override
+  String get displaySupplement => 'Nutrient supplement';
+
+  @override
+  String get displayImmediateApplication => 'Immediate application';
+
+  @override
+  String get displayStandardUrgency => 'Standard';
+
+  @override
+  String get integratedPlantProtectionTitle =>
+      'Plant Protection & Bio-Control Prescriptions';
+
+  @override
+  String integratedWarningCropMismatch(Object crop, Object disease) {
+    return 'Crop mismatch: selected $crop, while the image shows $disease. Recommendations may be inaccurate.';
+  }
+
+  @override
+  String integratedWarningLowConfidence(Object confidence) {
+    return 'Low vision confidence ($confidence%). Capture a clear leaf photo in natural light.';
+  }
+
+  @override
+  String get integratedWarningUnpaired =>
+      'The leaf image and soil test may come from different plots; combined recommendations are not verified.';
+
+  @override
+  String integratedWarningSalinity(Object ec, Object ph) {
+    return 'High salinity or alkalinity (EC $ec µS/cm, pH $ph). Stop chemical fertilizers and seek local agronomic advice.';
+  }
+
+  @override
+  String integratedSummaryOptimal(Object crop) {
+    return '$crop shows healthy foliage and balanced soil. Continue routine crop care and irrigation.';
+  }
+
+  @override
+  String integratedSummaryBiotic(Object disease) {
+    return 'A leaf pathogen was identified ($disease). Soil nutrients are stable. Apply targeted plant protection; do not add extra fertilizer.';
+  }
+
+  @override
+  String integratedSummarySoilDeficit(Object crop) {
+    return '$crop shows nutrient deficiencies. Apply the prescribed soil-informed amendments.';
+  }
+
+  @override
+  String integratedSummaryCompleted(Object crop) {
+    return 'The multimodal assessment for $crop is complete. Review the plant-protection and soil-health guidance.';
+  }
+
+  @override
+  String get displayPositiveImpact => 'Supports healthy classification';
+
+  @override
+  String get displayNegativeImpact => 'Reduces healthy classification';
+
+  @override
+  String get commonFarmer => 'Farmer';
+
+  @override
+  String get displayRiskLow => 'Low';
+
+  @override
+  String get displayRiskModerate => 'Moderate';
+
+  @override
+  String get displayRiskHigh => 'High';
+
+  @override
+  String get displayRiskSevere => 'Severe';
+
+  @override
+  String get displayDiseaseHealthy => 'Healthy';
+
+  @override
+  String get displayDiseaseEarlyLeafSpot => 'Early leaf spot';
+
+  @override
+  String get displayDiseaseWilt => 'Wilt';
+
+  @override
+  String get displayDiseaseLeafCurl => 'Leaf curl';
+
+  @override
+  String get displayDiseaseLittleLeaf => 'Little leaf';
+
+  @override
+  String get displayDiseaseMagnesiumDeficiency => 'Magnesium deficiency';
+
+  @override
+  String get displayDiseaseMosaic => 'Mosaic';
+
+  @override
+  String get displayDiseaseNitrogenDeficiency => 'Nitrogen deficiency';
+
+  @override
+  String get displayDiseasePestDamage => 'Pest damage';
+
+  @override
+  String get displayDiseasePotassiumDeficiency => 'Potassium deficiency';
+
+  @override
+  String get displayDiseaseAlternariaBlight => 'Alternaria leaf blight';
+
+  @override
+  String get displayDiseaseBacterialBlight => 'Bacterial leaf blight';
+
+  @override
+  String get displayDiseaseCercosporaSpot => 'Cercospora leaf spot';
+
+  @override
+  String get displayDiseaseInsectInfection => 'Insect infection';
+
+  @override
+  String get displayDiseasePowderyMildew => 'Powdery mildew';
+
+  @override
+  String get displayDiseaseAlgalSpot => 'Algal leaf spot';
+
+  @override
+  String get displayDiseaseAnthracnose => 'Anthracnose';
+
+  @override
+  String get displayDiseaseFungalInfection => 'Fungal infection';
+
+  @override
+  String get displayDiseasePhosphorusDeficiency => 'Phosphorus deficiency';
+
+  @override
+  String get displayDiseaseBacterialSpot => 'Bacterial leaf spot';
+
+  @override
+  String get displayDiseaseBlackSpot => 'Black spot';
+
+  @override
+  String get displayDiseaseRust => 'Rust';
+
+  @override
+  String get displayDiseasePeast => 'Pest-related disease';
+
+  @override
+  String get displayDiseaseAnthracnoseCercospora => 'Anthracnose / Cercospora';
 }

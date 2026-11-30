@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../constants/theme.dart';
 import '../models/diagnostic_models.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/display_value_localizer.dart';
 
 class FertilizerDetailsScreen extends StatelessWidget {
   final FertilizerPrescriptionItem? fertilizerItem;
@@ -8,24 +11,40 @@ class FertilizerDetailsScreen extends StatelessWidget {
   final String crop;
 
   const FertilizerDetailsScreen({
-    Key? key,
+    super.key,
     this.fertilizerItem,
     this.protectionItem,
     required this.crop,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
-    final title = fertilizerItem?.recommendedChemical ?? protectionItem?.recommendedProtection ?? 'Intervention Remedy';
-    final dosage = fertilizerItem?.dosage ?? protectionItem?.dosage ?? 'Standard dose';
-    final type = fertilizerItem?.prescriptionType ?? protectionItem?.urgency ?? 'Prescribed Action';
-    final advisory = fertilizerItem?.advisory ?? protectionItem?.farmerAdvisory ?? 'Follow label recommendations.';
-    final reason = fertilizerItem?.reason ?? 'Target condition: ${protectionItem?.targetCondition ?? ""}';
+    final l10n = AppLocalizations.of(context)!;
+    final title =
+        fertilizerItem?.recommendedChemical ??
+        protectionItem?.recommendedProtection ??
+        l10n.prescriptionDefaultTitle;
+    final dosage =
+        fertilizerItem?.dosage ??
+        protectionItem?.dosage ??
+        l10n.prescriptionDefaultDosage;
+    final type = fertilizerItem != null
+        ? localizedPrescriptionCategory(fertilizerItem!.prescriptionType, l10n)
+        : protectionItem != null
+        ? localizedUrgency(protectionItem!.urgency, l10n)
+        : l10n.prescriptionDefaultAction;
+    final advisory =
+        fertilizerItem?.advisory ??
+        protectionItem?.farmerAdvisory ??
+        l10n.prescriptionDefaultAdvisory;
+    final reason =
+        fertilizerItem?.reason ??
+        l10n.historyLeafDiagnosis(
+          localizedDiagnosis(protectionItem?.targetCondition ?? '', l10n),
+        );
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Prescription Details'),
-      ),
+      appBar: AppBar(title: Text(l10n.prescriptionTitle)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -51,9 +70,22 @@ class FertilizerDetailsScreen extends StatelessWidget {
                             children: [
                               Text(
                                 title,
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: AppTheme.primaryDarkGreen),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 18,
+                                  color: AppTheme.primaryDarkGreen,
+                                ),
                               ),
-                              Text('Crop: $crop  •  Category: $type', style: const TextStyle(fontSize: 13, color: Colors.black54)),
+                              Text(
+                                l10n.prescriptionCropCategory(
+                                  localizedCrop(crop, l10n),
+                                  type,
+                                ),
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.black54,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -65,21 +97,21 @@ class FertilizerDetailsScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             _infoCard(
-              title: 'Prescribed Dosage & Application Rate',
+              title: l10n.prescriptionDosageTitle,
               icon: Icons.scale,
               color: Colors.teal,
               content: dosage,
             ),
             const SizedBox(height: 12),
             _infoCard(
-              title: 'Agronomic Field Advisory',
+              title: l10n.prescriptionAdvisoryTitle,
               icon: Icons.agriculture,
               color: AppTheme.secondaryGreen,
               content: advisory,
             ),
             const SizedBox(height: 12),
             _infoCard(
-              title: 'Etiological Rationale',
+              title: l10n.prescriptionRationaleTitle,
               icon: Icons.info_outline,
               color: Colors.blueGrey,
               content: reason,
@@ -95,12 +127,12 @@ class FertilizerDetailsScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(16.0),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
+                  children: [
                     Icon(Icons.shield, color: AppTheme.accentSalinity),
                     SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Agronomist Precaution: Always wear protective masks during application. Spray during early morning (6:00 - 9:00 AM) or late afternoon to avoid leaf scorching.',
+                        l10n.prescriptionPrecaution,
                         style: TextStyle(fontSize: 13, color: Colors.black87),
                       ),
                     ),
@@ -130,7 +162,14 @@ class FertilizerDetailsScreen extends StatelessWidget {
               children: [
                 Icon(icon, color: color, size: 20),
                 const SizedBox(width: 8),
-                Text(title, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: color)),
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                    color: color,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 8),

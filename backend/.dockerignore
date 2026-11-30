@@ -1,0 +1,17 @@
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache
+.env
+tests
+local_database/*.db
+data/chroma/*
+data/faiss/*
+data/documents/*
+uploads/*
+reports/*
+.git
+.gitignore
+.idea
+.vscode

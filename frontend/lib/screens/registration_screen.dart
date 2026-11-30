@@ -1,0 +1,300 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../components/auth_language_picker.dart';
+import '../constants/theme.dart';
+import '../l10n/app_localizations.dart';
+import '../providers/app_provider.dart';
+import '../services/auth_service.dart';
+import 'login_screen.dart';
+
+class RegistrationScreen extends StatefulWidget {
+  const RegistrationScreen({super.key});
+
+  @override
+  State<RegistrationScreen> createState() => _RegistrationScreenState();
+}
+
+class _RegistrationScreenState extends State<RegistrationScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _mobileController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
+  final _countryController = TextEditingController(text: 'India');
+  final _stateController = TextEditingController(text: 'Gujarat');
+  final _districtController = TextEditingController();
+  final _villageController = TextEditingController();
+  bool _passwordVisible = false;
+  String? _errorCode;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _mobileController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
+    _countryController.dispose();
+    _stateController.dispose();
+    _districtController.dispose();
+    _villageController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _register() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _errorCode = null);
+    final provider = context.read<AppProvider>();
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      await provider.register({
+        'full_name': _nameController.text.trim(),
+        'email': _emailController.text.trim(),
+        'mobile_number': _mobileController.text.trim(),
+        'password': _passwordController.text,
+        'country': _countryController.text.trim(),
+        'state': _stateController.text.trim(),
+        'district': _districtController.text.trim(),
+        'village_city': _villageController.text.trim(),
+        'preferred_language': provider.currentLocale.languageCode,
+      });
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+        (_) => false,
+      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.authRegistrationSuccess)));
+    } on AuthException catch (error) {
+      if (!mounted) return;
+      setState(() => _errorCode = error.code);
+    }
+  }
+
+  String _localizedError(AppLocalizations l10n) {
+    switch (_errorCode) {
+      case 'account_exists':
+        return l10n.authAccountExists;
+      case 'network':
+        return l10n.authNetworkError;
+      case 'server':
+      case 'invalid_response':
+      case 'authentication_not_configured':
+      case 'request_failed':
+        return l10n.authSomethingWrong;
+      default:
+        return l10n.authSomethingWrong;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final isLoading = context.watch<AppProvider>().isAuthenticating;
+
+    return Scaffold(
+      backgroundColor: AppTheme.neutralLight,
+      appBar: AppBar(title: Text(l10n.authRegisterTitle)),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
+              children: [
+                AuthLanguagePicker(label: l10n.authPreferredLanguage),
+                const SizedBox(height: 18),
+                TextFormField(
+                  controller: _nameController,
+                  textCapitalization: TextCapitalization.words,
+                  autofillHints: const [AutofillHints.name],
+                  decoration: InputDecoration(
+                    labelText: l10n.authFullName,
+                    prefixIcon: const Icon(Icons.person_outline),
+                  ),
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? l10n.authNameRequired
+                      : null,
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                  decoration: InputDecoration(
+                    labelText: l10n.authEmailLabel,
+                    prefixIcon: const Icon(Icons.email_outlined),
+                  ),
+                  validator: (value) {
+                    final email = value?.trim() ?? '';
+                    if (email.isEmpty) return l10n.authEmailRequired;
+                    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                        .hasMatch(email)) {
+                      return l10n.authEmailInvalid;
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: _mobileController,
+                  keyboardType: TextInputType.phone,
+                  autofillHints: const [AutofillHints.telephoneNumber],
+                  decoration: InputDecoration(
+                    labelText: l10n.authMobile,
+                    prefixIcon: const Icon(Icons.phone_outlined),
+                  ),
+                  validator: (value) =>
+                      !RegExp(r'^\+?[0-9\s()-]{10,18}$')
+                          .hasMatch(value?.trim() ?? '')
+                      ? l10n.authMobileInvalid
+                      : null,
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: _passwordController,
+                  obscureText: !_passwordVisible,
+                  autofillHints: const [AutofillHints.newPassword],
+                  decoration: InputDecoration(
+                    labelText: l10n.authPasswordLabel,
+                    prefixIcon: const Icon(Icons.lock_outline),
+                    suffixIcon: IconButton(
+                      tooltip: _passwordVisible
+                          ? l10n.authHidePassword
+                          : l10n.authShowPassword,
+                      onPressed: () =>
+                          setState(() => _passwordVisible = !_passwordVisible),
+                      icon: Icon(
+                        _passwordVisible
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                      ),
+                    ),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return l10n.authPasswordRequired;
+                    }
+                    if (!RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$')
+                        .hasMatch(value)) {
+                      return l10n.authPasswordWeak;
+                    }
+                    return null;
+                  },
+                ),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 12, top: 6),
+                  child: Text(
+                    l10n.authPasswordRequirements,
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: Colors.black54),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: _confirmPasswordController,
+                  obscureText: !_passwordVisible,
+                  decoration: InputDecoration(
+                    labelText: l10n.authConfirmPassword,
+                    prefixIcon: const Icon(Icons.lock_reset_outlined),
+                  ),
+                  validator: (value) => value != _passwordController.text
+                      ? l10n.authPasswordsMismatch
+                      : null,
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: _countryController,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: InputDecoration(
+                    labelText: l10n.authCountry,
+                    prefixIcon: const Icon(Icons.public_outlined),
+                  ),
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? l10n.authCountryRequired
+                      : null,
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: _stateController,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: InputDecoration(
+                    labelText: l10n.authState,
+                    prefixIcon: const Icon(Icons.map_outlined),
+                  ),
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? l10n.authStateRequired
+                      : null,
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: _districtController,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: InputDecoration(
+                    labelText: l10n.authDistrict,
+                    prefixIcon: const Icon(Icons.location_city_outlined),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: _villageController,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: InputDecoration(
+                    labelText: l10n.authVillageCity,
+                    prefixIcon: const Icon(Icons.home_outlined),
+                  ),
+                ),
+                if (_errorCode != null) ...[
+                  const SizedBox(height: 16),
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      _localizedError(l10n),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: AppTheme.alertRed),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 20),
+                SizedBox(
+                  height: 52,
+                  child: ElevatedButton(
+                    onPressed: isLoading ? null : _register,
+                    child: isLoading
+                        ? SizedBox(
+                            height: 22,
+                            width: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Theme.of(context).colorScheme.onPrimary,
+                              semanticsLabel: l10n.authRegistering,
+                            ),
+                          )
+                        : Text(l10n.authCreateAccount),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(l10n.authAlreadyAccount),
+                    TextButton(
+                      onPressed: isLoading
+                          ? null
+                          : () => Navigator.of(context).pop(),
+                      child: Text(l10n.authLogin),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

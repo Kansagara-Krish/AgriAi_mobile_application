@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../l10n/app_localizations.dart';
 import '../constants/theme.dart';
 
 class CropSelectorDropdown extends StatelessWidget {
@@ -6,18 +8,33 @@ class CropSelectorDropdown extends StatelessWidget {
   final ValueChanged<String?> onChanged;
   final bool includeAllOption;
 
-  static const List<String> crops = ['Guava', 'Papaya', 'Brinjal', 'Castor', 'Cumin'];
+  static const List<String> crops = [
+    'Guava',
+    'Papaya',
+    'Brinjal',
+    'Castor',
+    'Cumin',
+  ];
 
   const CropSelectorDropdown({
-    Key? key,
+    super.key,
     required this.selectedCrop,
     required this.onChanged,
     this.includeAllOption = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final list = includeAllOption ? ['All', ...crops] : crops;
+    final cropLabels = {
+      'All': l10n.historyAllCrops,
+      'Guava': l10n.cropGuava.split(' (').first,
+      'Papaya': l10n.cropPapaya.split(' (').first,
+      'Brinjal': l10n.cropBrinjal.split(' (').first,
+      'Castor': l10n.cropCastor.split(' (').first,
+      'Cumin': l10n.cropCumin.split(' (').first,
+    };
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -38,9 +55,16 @@ class CropSelectorDropdown extends StatelessWidget {
                 children: [
                   const Icon(Icons.circle, size: 8, color: AppTheme.accentLeaf),
                   const SizedBox(width: 8),
-                  Text(
-                    crop,
-                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                  Expanded(
+                    child: Text(
+                      cropLabels[crop] ?? crop,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                      ),
+                    ),
                   ),
                 ],
               ),

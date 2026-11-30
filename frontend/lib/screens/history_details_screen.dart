@@ -1,27 +1,37 @@
 import 'package:flutter/material.dart';
+
 import '../constants/theme.dart';
 import '../models/diagnostic_models.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/display_value_localizer.dart';
 import 'pdf_viewer_screen.dart';
 
 class HistoryDetailsScreen extends StatelessWidget {
   final DiagnosisRecordModel record;
 
-  const HistoryDetailsScreen({Key? key, required this.record}) : super(key: key);
+  const HistoryDetailsScreen({super.key, required this.record});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     Color riskColor = AppTheme.accentLeaf;
-    if (record.overallRiskLevel?.toLowerCase() == 'moderate') riskColor = Colors.orange;
-    if (record.overallRiskLevel?.toLowerCase() == 'high') riskColor = AppTheme.alertRed;
-    if (record.overallRiskLevel?.toLowerCase() == 'severe') riskColor = Colors.purple;
+    if (record.overallRiskLevel?.toLowerCase() == 'moderate') {
+      riskColor = Colors.orange;
+    }
+    if (record.overallRiskLevel?.toLowerCase() == 'high') {
+      riskColor = AppTheme.alertRed;
+    }
+    if (record.overallRiskLevel?.toLowerCase() == 'severe') {
+      riskColor = Colors.purple;
+    }
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Record: ${record.sampleId}'),
+        title: Text(l10n.resultRecordTitle(record.sampleId)),
         actions: [
           IconButton(
             icon: const Icon(Icons.picture_as_pdf),
-            tooltip: 'View PDF Report',
+            tooltip: l10n.historyViewPdf,
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
@@ -53,19 +63,35 @@ class HistoryDetailsScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          record.crop,
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: AppTheme.primaryDarkGreen),
+                          localizedCrop(record.crop, l10n),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 20,
+                            color: AppTheme.primaryDarkGreen,
+                          ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
-                            color: riskColor.withOpacity(0.15),
+                            color: riskColor.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: riskColor),
                           ),
                           child: Text(
-                            '${record.overallRiskLevel ?? "Normal"} Risk',
-                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: riskColor),
+                            l10n.resultRiskLabel(
+                              localizedRisk(
+                                record.overallRiskLevel ?? "Normal",
+                                l10n,
+                              ),
+                            ),
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                              color: riskColor,
+                            ),
                           ),
                         ),
                       ],
@@ -74,8 +100,22 @@ class HistoryDetailsScreen extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Sample ID: ${record.sampleId}', style: const TextStyle(fontSize: 12, color: Colors.black54)),
-                        Text('Date: ${record.timestamp.split("T").first}', style: const TextStyle(fontSize: 12, color: Colors.black54)),
+                        Text(
+                          l10n.historySampleLabel(record.sampleId),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.black54,
+                          ),
+                        ),
+                        Text(
+                          l10n.historyDateLabel(
+                            record.timestamp.split("T").first,
+                          ),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.black54,
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -90,13 +130,25 @@ class HistoryDetailsScreen extends StatelessWidget {
                 child: ListTile(
                   leading: const CircleAvatar(
                     backgroundColor: AppTheme.accentLight,
-                    child: Icon(Icons.center_focus_strong, color: AppTheme.primaryGreen),
+                    child: Icon(
+                      Icons.center_focus_strong,
+                      color: AppTheme.primaryGreen,
+                    ),
                   ),
                   title: Text(
-                    'Leaf Diagnosis: ${record.leafDisease!.replaceAll("_", " ")}',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                    l10n.historyLeafDiagnosis(
+                      localizedDiagnosis(record.leafDisease!, l10n),
+                    ),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
                   ),
-                  subtitle: Text('Confidence: ${record.leafConfidence?.toStringAsFixed(1) ?? "N/A"}%'),
+                  subtitle: Text(
+                    l10n.historyConfidenceLabel(
+                      record.leafConfidence?.toStringAsFixed(1) ?? "N/A",
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -111,10 +163,19 @@ class HistoryDetailsScreen extends StatelessWidget {
                     child: Icon(Icons.terrain, color: AppTheme.secondaryGreen),
                   ),
                   title: Text(
-                    'Soil Health: ${record.soilStatus}',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                    l10n.historySoilHealth(
+                      localizedSoilStatus(record.soilStatus!, l10n),
+                    ),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
                   ),
-                  subtitle: Text('Confidence: ${record.soilConfidence?.toStringAsFixed(1) ?? "N/A"}%'),
+                  subtitle: Text(
+                    l10n.historyConfidenceLabel(
+                      record.soilConfidence?.toStringAsFixed(1) ?? "N/A",
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -128,9 +189,18 @@ class HistoryDetailsScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Agronomic Synthesis', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                      Text(
+                        l10n.historyAgronomicSynthesis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
                       const SizedBox(height: 8),
-                      Text(record.agronomicSummary!, style: const TextStyle(fontSize: 14, height: 1.4)),
+                      Text(
+                        record.agronomicSummary!,
+                        style: const TextStyle(fontSize: 14, height: 1.4),
+                      ),
                     ],
                   ),
                 ),
@@ -153,7 +223,7 @@ class HistoryDetailsScreen extends StatelessWidget {
                 );
               },
               icon: const Icon(Icons.picture_as_pdf),
-              label: const Text('View Official Diagnostic PDF'),
+              label: Text(l10n.historyViewOfficialPdf),
             ),
           ],
         ),

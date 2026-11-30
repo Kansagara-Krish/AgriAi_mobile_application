@@ -1,0 +1,26 @@
+services:
+  agriai-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: agriai_backend_container
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - HOST=0.0.0.0
+      - API_V1_PREFIX=/api
+      - APP_ENV=production
+      - AUTH_SECRET_KEY=agriai_local_docker_super_secret_jwt_key_2026
+      - EMBEDDING_MODEL=Horizon-Labs/multilingual-embedding-small
+      - LLM_MODEL_TYPE=grounded_rule_engine
+      - CHROMA_PATH=/app/data/chroma
+      - FAISS_PATH=/app/data/faiss
+      - DOCUMENTS_DIR=/app/data/documents
+      - CORS_ORIGINS=*
+    volumes:
+      - agriai_data:/app/data
+      - ./backend/local_database:/app/local_database
+
+volumes:
+  agriai_data:

@@ -112,23 +112,11 @@ abstract class AppLocalizations {
   /// **'Multimodal Crop Pathology & Soil Intelligence'**
   String get appTagline;
 
-  /// No description provided for @commonSubmit.
-  ///
-  /// In en, this message translates to:
-  /// **'Submit Analysis'**
-  String get commonSubmit;
-
   /// No description provided for @commonCancel.
   ///
   /// In en, this message translates to:
   /// **'Cancel'**
   String get commonCancel;
-
-  /// No description provided for @commonBack.
-  ///
-  /// In en, this message translates to:
-  /// **'Back'**
-  String get commonBack;
 
   /// No description provided for @commonNext.
   ///
@@ -148,65 +136,11 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get commonDelete;
 
-  /// No description provided for @commonRetry.
-  ///
-  /// In en, this message translates to:
-  /// **'Retry'**
-  String get commonRetry;
-
-  /// No description provided for @commonRefresh.
-  ///
-  /// In en, this message translates to:
-  /// **'Refresh'**
-  String get commonRefresh;
-
-  /// No description provided for @commonClose.
-  ///
-  /// In en, this message translates to:
-  /// **'Close'**
-  String get commonClose;
-
-  /// No description provided for @commonSearch.
-  ///
-  /// In en, this message translates to:
-  /// **'Search...'**
-  String get commonSearch;
-
-  /// No description provided for @commonSelect.
-  ///
-  /// In en, this message translates to:
-  /// **'Select'**
-  String get commonSelect;
-
-  /// No description provided for @commonLoading.
-  ///
-  /// In en, this message translates to:
-  /// **'Processing AI inference...'**
-  String get commonLoading;
-
-  /// No description provided for @commonSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Operation completed successfully'**
-  String get commonSuccess;
-
-  /// No description provided for @commonError.
-  ///
-  /// In en, this message translates to:
-  /// **'An error occurred'**
-  String get commonError;
-
   /// No description provided for @commonViewReport.
   ///
   /// In en, this message translates to:
   /// **'View Diagnostic PDF Report'**
   String get commonViewReport;
-
-  /// No description provided for @commonDownloadReport.
-  ///
-  /// In en, this message translates to:
-  /// **'Download PDF Report'**
-  String get commonDownloadReport;
 
   /// No description provided for @navHome.
   ///
@@ -219,12 +153,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leaf Vision'**
   String get navDisease;
-
-  /// No description provided for @navSoil.
-  ///
-  /// In en, this message translates to:
-  /// **'Soil Health'**
-  String get navSoil;
 
   /// No description provided for @navIntegrated.
   ///
@@ -304,18 +232,6 @@ abstract class AppLocalizations {
   /// **'Skip'**
   String get onboardingSkip;
 
-  /// No description provided for @langSelectTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose Preferred Language'**
-  String get langSelectTitle;
-
-  /// No description provided for @langSelectDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'AgriAI provides complete multimodal diagnostics in English, Hindi, and Gujarati.'**
-  String get langSelectDesc;
-
   /// No description provided for @langEnglish.
   ///
   /// In en, this message translates to:
@@ -334,95 +250,17 @@ abstract class AppLocalizations {
   /// **'ગુજરાતી (Gujarati)'**
   String get langGujarati;
 
-  /// No description provided for @langContinue.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue to App'**
-  String get langContinue;
-
   /// No description provided for @dashboardTitle.
   ///
   /// In en, this message translates to:
   /// **'AgriAI Farm Portal'**
   String get dashboardTitle;
 
-  /// No description provided for @dashboardGreeting.
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome back, Farmer!'**
-  String get dashboardGreeting;
-
-  /// No description provided for @dashboardSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Multimodal Diagnostics & Decision Support'**
-  String get dashboardSubtitle;
-
-  /// No description provided for @dashboardQuickActions.
-  ///
-  /// In en, this message translates to:
-  /// **'Quick Diagnostic Tools'**
-  String get dashboardQuickActions;
-
-  /// No description provided for @dashboardLeafDiagnosis.
-  ///
-  /// In en, this message translates to:
-  /// **'Diagnose Leaf Disease'**
-  String get dashboardLeafDiagnosis;
-
-  /// No description provided for @dashboardLeafDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Upload leaf photos for instant AI pathogen detection & Grad-CAM visual heatmaps.'**
-  String get dashboardLeafDesc;
-
-  /// No description provided for @dashboardSoilDiagnosis.
-  ///
-  /// In en, this message translates to:
-  /// **'Analyze Soil Health'**
-  String get dashboardSoilDiagnosis;
-
-  /// No description provided for @dashboardSoilDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Evaluate soil nutrients and spectral indices using XGBoost & SHAP attributions.'**
-  String get dashboardSoilDesc;
-
-  /// No description provided for @dashboardIntegratedAdvisory.
-  ///
-  /// In en, this message translates to:
-  /// **'Full Multimodal Advisory'**
-  String get dashboardIntegratedAdvisory;
-
-  /// No description provided for @dashboardIntegratedDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Cross-synthesize leaf symptoms with soil parameters for unified chemical prescriptions.'**
-  String get dashboardIntegratedDesc;
-
-  /// No description provided for @dashboardRecentActivity.
-  ///
-  /// In en, this message translates to:
-  /// **'Recent Diagnoses'**
-  String get dashboardRecentActivity;
-
   /// No description provided for @dashboardViewAll.
   ///
   /// In en, this message translates to:
   /// **'View All'**
   String get dashboardViewAll;
-
-  /// No description provided for @dashboardNoHistory.
-  ///
-  /// In en, this message translates to:
-  /// **'No historical diagnostic records found.'**
-  String get dashboardNoHistory;
-
-  /// No description provided for @dashboardCropCoverage.
-  ///
-  /// In en, this message translates to:
-  /// **'Supported Cash & Fruit Crops'**
-  String get dashboardCropCoverage;
 
   /// No description provided for @cropGuava.
   ///
@@ -454,71 +292,11 @@ abstract class AppLocalizations {
   /// **'Cumin (Cuminum cyminum)'**
   String get cropCumin;
 
-  /// No description provided for @diseaseScreenTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Leaf Disease Classifier'**
-  String get diseaseScreenTitle;
-
-  /// No description provided for @diseaseUploadPrompt.
-  ///
-  /// In en, this message translates to:
-  /// **'Select or capture an infected crop leaf photo'**
-  String get diseaseUploadPrompt;
-
-  /// No description provided for @diseasePickCamera.
-  ///
-  /// In en, this message translates to:
-  /// **'Take Photo with Camera'**
-  String get diseasePickCamera;
-
-  /// No description provided for @diseasePickGallery.
-  ///
-  /// In en, this message translates to:
-  /// **'Select from Gallery'**
-  String get diseasePickGallery;
-
-  /// No description provided for @diseaseCropHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Select target crop (optional)'**
-  String get diseaseCropHint;
-
   /// No description provided for @diseaseRunInference.
   ///
   /// In en, this message translates to:
   /// **'Diagnose Leaf Pathogen'**
   String get diseaseRunInference;
-
-  /// No description provided for @diseaseResultTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Pathology Vision Result'**
-  String get diseaseResultTitle;
-
-  /// No description provided for @diseaseConfidence.
-  ///
-  /// In en, this message translates to:
-  /// **'Confidence Score'**
-  String get diseaseConfidence;
-
-  /// No description provided for @diseaseTopPredictions.
-  ///
-  /// In en, this message translates to:
-  /// **'Top Alternative Predictions'**
-  String get diseaseTopPredictions;
-
-  /// No description provided for @diseaseGradcamTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Grad-CAM Lesion Explainability'**
-  String get diseaseGradcamTitle;
-
-  /// No description provided for @diseaseGradcamDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Heatmap highlights symptomatic lesions and necrotic areas influencing the AI classification.'**
-  String get diseaseGradcamDesc;
 
   /// No description provided for @soilScreenTitle.
   ///
@@ -531,18 +309,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select Cultivated Crop'**
   String get soilSelectCrop;
-
-  /// No description provided for @soilEnterParameters.
-  ///
-  /// In en, this message translates to:
-  /// **'Physicochemical & Spectral Readings'**
-  String get soilEnterParameters;
-
-  /// No description provided for @soilSectionPhysico.
-  ///
-  /// In en, this message translates to:
-  /// **'Physicochemical Parameters'**
-  String get soilSectionPhysico;
 
   /// No description provided for @soilSectionMicro.
   ///
@@ -670,18 +436,6 @@ abstract class AppLocalizations {
   /// **'C/N Ratio'**
   String get soilCnRatio;
 
-  /// No description provided for @soilLoadDefaults.
-  ///
-  /// In en, this message translates to:
-  /// **'Fill Typical Sample Values'**
-  String get soilLoadDefaults;
-
-  /// No description provided for @soilRunAnalysis.
-  ///
-  /// In en, this message translates to:
-  /// **'Evaluate Soil Health'**
-  String get soilRunAnalysis;
-
   /// No description provided for @soilResultTitle.
   ///
   /// In en, this message translates to:
@@ -700,119 +454,17 @@ abstract class AppLocalizations {
   /// **'Unhealthy Soil Condition'**
   String get soilStatusUnhealthy;
 
-  /// No description provided for @soilHealthyProb.
-  ///
-  /// In en, this message translates to:
-  /// **'Healthy Probability'**
-  String get soilHealthyProb;
-
-  /// No description provided for @soilShapTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Local SHAP Feature Attributions'**
-  String get soilShapTitle;
-
-  /// No description provided for @soilShapDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Quantifies positive and negative contributions of each sensor reading toward the health score.'**
-  String get soilShapDesc;
-
   /// No description provided for @integratedScreenTitle.
   ///
   /// In en, this message translates to:
   /// **'Multimodal Decision Advisory'**
   String get integratedScreenTitle;
 
-  /// No description provided for @integratedDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Couples leaf vision and soil sensor readings into unified agronomic prescriptions.'**
-  String get integratedDesc;
-
-  /// No description provided for @integratedSampleId.
-  ///
-  /// In en, this message translates to:
-  /// **'Diagnostic Sample ID'**
-  String get integratedSampleId;
-
-  /// No description provided for @integratedPairedCheckbox.
-  ///
-  /// In en, this message translates to:
-  /// **'Paired Sample (Leaf & Soil from same field plot)'**
-  String get integratedPairedCheckbox;
-
-  /// No description provided for @integratedSynthesize.
-  ///
-  /// In en, this message translates to:
-  /// **'Generate Integrated Advisory'**
-  String get integratedSynthesize;
-
-  /// No description provided for @integratedRiskLevel.
-  ///
-  /// In en, this message translates to:
-  /// **'Overall Agronomic Risk'**
-  String get integratedRiskLevel;
-
-  /// No description provided for @integratedRiskLow.
-  ///
-  /// In en, this message translates to:
-  /// **'Low Risk'**
-  String get integratedRiskLow;
-
-  /// No description provided for @integratedRiskModerate.
-  ///
-  /// In en, this message translates to:
-  /// **'Moderate Risk'**
-  String get integratedRiskModerate;
-
-  /// No description provided for @integratedRiskHigh.
-  ///
-  /// In en, this message translates to:
-  /// **'High Risk'**
-  String get integratedRiskHigh;
-
-  /// No description provided for @integratedRiskSevere.
-  ///
-  /// In en, this message translates to:
-  /// **'Severe / Critical Risk'**
-  String get integratedRiskSevere;
-
-  /// No description provided for @integratedFertilizers.
-  ///
-  /// In en, this message translates to:
-  /// **'Prescribed Fertilizer & Soil Amendments'**
-  String get integratedFertilizers;
-
-  /// No description provided for @integratedPlantProtection.
-  ///
-  /// In en, this message translates to:
-  /// **'Prescribed Plant Protection & Bio-control'**
-  String get integratedPlantProtection;
-
   /// No description provided for @integratedSummary.
   ///
   /// In en, this message translates to:
   /// **'Agronomic Synthesis Narrative'**
   String get integratedSummary;
-
-  /// No description provided for @integratedWarnings.
-  ///
-  /// In en, this message translates to:
-  /// **'Cross-Modal Alerts & Guardrails'**
-  String get integratedWarnings;
-
-  /// No description provided for @integratedChemical.
-  ///
-  /// In en, this message translates to:
-  /// **'Recommended Chemical / Remedy'**
-  String get integratedChemical;
-
-  /// No description provided for @integratedDosage.
-  ///
-  /// In en, this message translates to:
-  /// **'Prescribed Dosage'**
-  String get integratedDosage;
 
   /// No description provided for @integratedAdvisory.
   ///
@@ -826,41 +478,11 @@ abstract class AppLocalizations {
   /// **'Diagnostic Archives'**
   String get historyScreenTitle;
 
-  /// No description provided for @historyFilterCrop.
-  ///
-  /// In en, this message translates to:
-  /// **'Filter by Crop'**
-  String get historyFilterCrop;
-
   /// No description provided for @historyAllCrops.
   ///
   /// In en, this message translates to:
   /// **'All Crops'**
   String get historyAllCrops;
-
-  /// No description provided for @historyDate.
-  ///
-  /// In en, this message translates to:
-  /// **'Date & Time'**
-  String get historyDate;
-
-  /// No description provided for @historyType.
-  ///
-  /// In en, this message translates to:
-  /// **'Diagnosis Type'**
-  String get historyType;
-
-  /// No description provided for @historyRisk.
-  ///
-  /// In en, this message translates to:
-  /// **'Risk Level'**
-  String get historyRisk;
-
-  /// No description provided for @historyDeleteConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you sure you want to delete this diagnosis record?'**
-  String get historyDeleteConfirm;
 
   /// No description provided for @profileScreenTitle.
   ///
@@ -885,12 +507,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total Acreage (Acres)'**
   String get profileTotalArea;
-
-  /// No description provided for @profilePrimaryCrop.
-  ///
-  /// In en, this message translates to:
-  /// **'Primary Cultivated Crop'**
-  String get profilePrimaryCrop;
 
   /// No description provided for @profileSaveSuccess.
   ///
@@ -928,12 +544,6 @@ abstract class AppLocalizations {
   /// **'Dark Mode Theme'**
   String get settingsTheme;
 
-  /// No description provided for @settingsCheckConnection.
-  ///
-  /// In en, this message translates to:
-  /// **'Test Server Connection'**
-  String get settingsCheckConnection;
-
   /// No description provided for @settingsConnOnline.
   ///
   /// In en, this message translates to:
@@ -946,59 +556,1547 @@ abstract class AppLocalizations {
   /// **'Cannot reach AgriAI Backend Server'**
   String get settingsConnOffline;
 
-  /// No description provided for @settingsResetDefaults.
+  /// No description provided for @authWelcomeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Reset to Default URL'**
-  String get settingsResetDefaults;
+  /// **'Welcome to AgriAI'**
+  String get authWelcomeTitle;
 
-  /// No description provided for @helpScreenTitle.
+  /// No description provided for @authWelcomeSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Agronomic Knowledge & Guidelines'**
-  String get helpScreenTitle;
+  /// **'Sign in to continue'**
+  String get authWelcomeSubtitle;
 
-  /// No description provided for @helpSystemArchitecture.
+  /// No description provided for @authEmailLabel.
   ///
   /// In en, this message translates to:
-  /// **'AgriAI System Architecture'**
-  String get helpSystemArchitecture;
+  /// **'Email address'**
+  String get authEmailLabel;
 
-  /// No description provided for @helpVisionGuide.
+  /// No description provided for @authPasswordLabel.
   ///
   /// In en, this message translates to:
-  /// **'Vision Diagnostic Guidelines'**
-  String get helpVisionGuide;
+  /// **'Password'**
+  String get authPasswordLabel;
 
-  /// No description provided for @helpVisionTips.
+  /// No description provided for @authRememberMe.
   ///
   /// In en, this message translates to:
-  /// **'Ensure natural lighting, capture upper and lower leaf surfaces, and avoid heavy shadows.'**
-  String get helpVisionTips;
+  /// **'Remember me'**
+  String get authRememberMe;
 
-  /// No description provided for @helpSoilGuide.
+  /// No description provided for @authForgotPassword.
   ///
   /// In en, this message translates to:
-  /// **'Soil Sampling Protocols'**
-  String get helpSoilGuide;
+  /// **'Forgot password?'**
+  String get authForgotPassword;
 
-  /// No description provided for @helpSoilTips.
+  /// No description provided for @authLogin.
   ///
   /// In en, this message translates to:
-  /// **'Collect 5-10 core samples at 15cm root depth, air-dry before lab reading, and cross-reference EC.'**
-  String get helpSoilTips;
+  /// **'Login'**
+  String get authLogin;
 
-  /// No description provided for @helpSalinityAlert.
+  /// No description provided for @authNoAccount.
   ///
   /// In en, this message translates to:
-  /// **'Salinity Hazard Warning'**
-  String get helpSalinityAlert;
+  /// **'Don\'t have an account?'**
+  String get authNoAccount;
 
-  /// No description provided for @helpSalinityDesc.
+  /// No description provided for @authCreateAccount.
   ///
   /// In en, this message translates to:
-  /// **'Electrical Conductivity exceeding 2200 µS/cm creates osmotic root burn. Withhold fertilizers and flush with clean water.'**
-  String get helpSalinityDesc;
+  /// **'Create account'**
+  String get authCreateAccount;
+
+  /// No description provided for @authRegisterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your account'**
+  String get authRegisterTitle;
+
+  /// No description provided for @authFullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get authFullName;
+
+  /// No description provided for @authMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number'**
+  String get authMobile;
+
+  /// No description provided for @authConfirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get authConfirmPassword;
+
+  /// No description provided for @authState.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get authState;
+
+  /// No description provided for @authDistrict.
+  ///
+  /// In en, this message translates to:
+  /// **'District (optional)'**
+  String get authDistrict;
+
+  /// No description provided for @authVillageCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Village / City (optional)'**
+  String get authVillageCity;
+
+  /// No description provided for @authPreferredLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred language'**
+  String get authPreferredLanguage;
+
+  /// No description provided for @authCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get authCountry;
+
+  /// No description provided for @authCountryRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your country.'**
+  String get authCountryRequired;
+
+  /// No description provided for @authAlreadyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get authAlreadyAccount;
+
+  /// No description provided for @authPasswordRequirements.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters with uppercase, lowercase, and a number.'**
+  String get authPasswordRequirements;
+
+  /// No description provided for @authEmailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your email address.'**
+  String get authEmailRequired;
+
+  /// No description provided for @authEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email address.'**
+  String get authEmailInvalid;
+
+  /// No description provided for @authPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Password is required.'**
+  String get authPasswordRequired;
+
+  /// No description provided for @authNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your name.'**
+  String get authNameRequired;
+
+  /// No description provided for @authMobileInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid mobile number.'**
+  String get authMobileInvalid;
+
+  /// No description provided for @authStateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your state.'**
+  String get authStateRequired;
+
+  /// No description provided for @authPasswordsMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match.'**
+  String get authPasswordsMismatch;
+
+  /// No description provided for @authPasswordWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters, including uppercase, lowercase, and a number.'**
+  String get authPasswordWeak;
+
+  /// No description provided for @authAccountExists.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists.'**
+  String get authAccountExists;
+
+  /// No description provided for @authInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email or password.'**
+  String get authInvalidCredentials;
+
+  /// No description provided for @authNetworkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Network connection failed. Check your connection and server address.'**
+  String get authNetworkError;
+
+  /// No description provided for @authSomethingWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get authSomethingWrong;
+
+  /// No description provided for @authRegistrationSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created. Sign in to continue.'**
+  String get authRegistrationSuccess;
+
+  /// No description provided for @authLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in...'**
+  String get authLoading;
+
+  /// No description provided for @authUseOfflineDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with offline demo'**
+  String get authUseOfflineDemo;
+
+  /// No description provided for @authOfflineDemoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No server needed to explore the demo. AI diagnosis, registration, and cloud history still require a backend.'**
+  String get authOfflineDemoHint;
+
+  /// No description provided for @authRegistering.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating your account...'**
+  String get authRegistering;
+
+  /// No description provided for @authShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get authShowPassword;
+
+  /// No description provided for @authHidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get authHidePassword;
+
+  /// No description provided for @authForgotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get authForgotTitle;
+
+  /// No description provided for @authForgotDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your account email. Password reset is only available after the server configures an email provider.'**
+  String get authForgotDescription;
+
+  /// No description provided for @authResetSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Request password reset'**
+  String get authResetSubmit;
+
+  /// No description provided for @authResetNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset is not configured on this server yet. No email was sent.'**
+  String get authResetNotConfigured;
+
+  /// No description provided for @authLogout.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get authLogout;
+
+  /// No description provided for @authLogoutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out?'**
+  String get authLogoutConfirmTitle;
+
+  /// No description provided for @authLogoutConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to log out of AgriAI?'**
+  String get authLogoutConfirmMessage;
+
+  /// No description provided for @authLanguageSelectionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Select language'**
+  String get authLanguageSelectionLabel;
+
+  /// No description provided for @profileState.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get profileState;
+
+  /// No description provided for @profileDistrict.
+  ///
+  /// In en, this message translates to:
+  /// **'District'**
+  String get profileDistrict;
+
+  /// No description provided for @profileFarmName.
+  ///
+  /// In en, this message translates to:
+  /// **'Farm name'**
+  String get profileFarmName;
+
+  /// No description provided for @profileCrops.
+  ///
+  /// In en, this message translates to:
+  /// **'Crops cultivated'**
+  String get profileCrops;
+
+  /// No description provided for @profileOtherCrops.
+  ///
+  /// In en, this message translates to:
+  /// **'Other crops (comma-separated)'**
+  String get profileOtherCrops;
+
+  /// No description provided for @profileIrrigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Irrigation method'**
+  String get profileIrrigation;
+
+  /// No description provided for @profileExperience.
+  ///
+  /// In en, this message translates to:
+  /// **'Farming experience (years)'**
+  String get profileExperience;
+
+  /// No description provided for @profileRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required.'**
+  String get profileRequired;
+
+  /// No description provided for @profileAreaInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid farm size.'**
+  String get profileAreaInvalid;
+
+  /// No description provided for @profileSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your profile. Please try again.'**
+  String get profileSaveError;
+
+  /// No description provided for @commonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get commonRequired;
+
+  /// No description provided for @commonEnterNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number'**
+  String get commonEnterNumber;
+
+  /// No description provided for @commonUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get commonUnknown;
+
+  /// No description provided for @commonYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get commonYes;
+
+  /// No description provided for @commonNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get commonNo;
+
+  /// No description provided for @dashboardWelcomeFarmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {farmerName}!'**
+  String dashboardWelcomeFarmer(Object farmerName);
+
+  /// No description provided for @dashboardDiagnosticTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostic AI Tools'**
+  String get dashboardDiagnosticTools;
+
+  /// No description provided for @dashboardLeafTool.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaf Disease Vision Detection'**
+  String get dashboardLeafTool;
+
+  /// No description provided for @dashboardLeafToolDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep CNN vision classification across 40 pathological classes with Grad-CAM heatmaps.'**
+  String get dashboardLeafToolDesc;
+
+  /// No description provided for @dashboardSoilTool.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil Health & SHAP Analytics'**
+  String get dashboardSoilTool;
+
+  /// No description provided for @dashboardSoilToolDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Evaluate physicochemical and spectral sensor features using XGBoost decision trees.'**
+  String get dashboardSoilToolDesc;
+
+  /// No description provided for @dashboardAdvisoryTool.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Multimodal Decision Advisory'**
+  String get dashboardAdvisoryTool;
+
+  /// No description provided for @dashboardAdvisoryToolDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Combine leaf disease predictions and soil intelligence to generate unified agricultural recommendations.'**
+  String get dashboardAdvisoryToolDesc;
+
+  /// No description provided for @dashboardSupportedModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Supported Crop Models'**
+  String get dashboardSupportedModels;
+
+  /// No description provided for @dashboardRecentFieldDiagnoses.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Field Diagnoses'**
+  String get dashboardRecentFieldDiagnoses;
+
+  /// No description provided for @dashboardArchives.
+  ///
+  /// In en, this message translates to:
+  /// **'Archives'**
+  String get dashboardArchives;
+
+  /// No description provided for @dashboardEmptyHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No diagnosis records yet. Try running Leaf Disease Vision or Multimodal Advisory!'**
+  String get dashboardEmptyHistory;
+
+  /// No description provided for @diseaseTargetCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Target Cultivated Crop:'**
+  String get diseaseTargetCrop;
+
+  /// No description provided for @diseaseInferenceError.
+  ///
+  /// In en, this message translates to:
+  /// **'Inference error: {details}'**
+  String diseaseInferenceError(Object details);
+
+  /// No description provided for @diseaseRunningInference.
+  ///
+  /// In en, this message translates to:
+  /// **'Running EfficientNetB0 inference...'**
+  String get diseaseRunningInference;
+
+  /// No description provided for @diseaseTopThree.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-3 Candidate Predictions'**
+  String get diseaseTopThree;
+
+  /// No description provided for @diseaseProtectionRemedy.
+  ///
+  /// In en, this message translates to:
+  /// **'View Prescribed Protection Remedy'**
+  String get diseaseProtectionRemedy;
+
+  /// No description provided for @diseaseCropConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop: {crop}  •  Confidence: {confidence}%'**
+  String diseaseCropConfidence(Object crop, Object confidence);
+
+  /// No description provided for @soilAnalysisError.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil analysis error: {details}'**
+  String soilAnalysisError(Object details);
+
+  /// No description provided for @soilResetDefaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Defaults'**
+  String get soilResetDefaults;
+
+  /// No description provided for @soilHealthyPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Healthy sample'**
+  String get soilHealthyPreset;
+
+  /// No description provided for @soilSalinityPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Salinity case'**
+  String get soilSalinityPreset;
+
+  /// No description provided for @soilStartWithSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with a sample or enter your own soil readings.'**
+  String get soilStartWithSample;
+
+  /// No description provided for @soilChemistrySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrients & soil chemistry'**
+  String get soilChemistrySection;
+
+  /// No description provided for @soilChemistryDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Core soil readings used to assess fertility and salinity.'**
+  String get soilChemistryDescription;
+
+  /// No description provided for @soilMicronutrientsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter measured concentrations in ppm.'**
+  String get soilMicronutrientsDescription;
+
+  /// No description provided for @soilSpectralDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensor-derived indicators used by the soil model.'**
+  String get soilSpectralDescription;
+
+  /// No description provided for @soilAnalyzing.
+  ///
+  /// In en, this message translates to:
+  /// **'Evaluating soil health…'**
+  String get soilAnalyzing;
+
+  /// No description provided for @soilAnalyze.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze soil health'**
+  String get soilAnalyze;
+
+  /// No description provided for @soilAssessment.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil health assessment'**
+  String get soilAssessment;
+
+  /// No description provided for @soilAssessmentDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter all 19 readings. The model checks nutrients, soil chemistry, and spectral indices.'**
+  String get soilAssessmentDescription;
+
+  /// No description provided for @soilStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil status: {status}'**
+  String soilStatusLabel(Object status);
+
+  /// No description provided for @soilCropHealthyProbability.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop: {crop}  •  Healthy probability: {probability}%'**
+  String soilCropHealthyProbability(Object crop, Object probability);
+
+  /// No description provided for @soilShapExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Impact of individual sensor readings on XGBoost soil health classification:'**
+  String get soilShapExplanation;
+
+  /// No description provided for @soilNoShapFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'No SHAP features generated.'**
+  String get soilNoShapFeatures;
+
+  /// No description provided for @soilAmendments.
+  ///
+  /// In en, this message translates to:
+  /// **'View Prescribed Soil Amendments'**
+  String get soilAmendments;
+
+  /// No description provided for @integratedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Multimodal synthesis error: {details}'**
+  String integratedError(Object details);
+
+  /// No description provided for @integratedStepCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your crop'**
+  String get integratedStepCrop;
+
+  /// No description provided for @integratedSameField.
+  ///
+  /// In en, this message translates to:
+  /// **'Same-field sample'**
+  String get integratedSameField;
+
+  /// No description provided for @integratedSameFieldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable when the leaf and soil readings come from the same plot.'**
+  String get integratedSameFieldHint;
+
+  /// No description provided for @integratedStepLeaf.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a leaf photo'**
+  String get integratedStepLeaf;
+
+  /// No description provided for @integratedStepSoil.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil sensor readings'**
+  String get integratedStepSoil;
+
+  /// No description provided for @integratedReadingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A representative set of 19 soil and spectral readings is included with this advisory.'**
+  String get integratedReadingsHint;
+
+  /// No description provided for @integratedMoreReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'+ 14 more readings'**
+  String get integratedMoreReadings;
+
+  /// No description provided for @integratedCombining.
+  ///
+  /// In en, this message translates to:
+  /// **'Combining crop and soil data…'**
+  String get integratedCombining;
+
+  /// No description provided for @integratedGenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate integrated advisory'**
+  String get integratedGenerate;
+
+  /// No description provided for @integratedIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Integrated farm advisory'**
+  String get integratedIntroTitle;
+
+  /// No description provided for @integratedIntroDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Combine leaf disease vision with soil intelligence for a single field-specific assessment.'**
+  String get integratedIntroDescription;
+
+  /// No description provided for @integratedSampleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample: {sampleId}'**
+  String integratedSampleLabel(Object sampleId);
+
+  /// No description provided for @integratedCropPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop: {crop}  •  Paired: {paired}'**
+  String integratedCropPaired(Object crop, Object paired);
+
+  /// No description provided for @integratedRiskLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{risk} Risk'**
+  String integratedRiskLabel(Object risk);
+
+  /// No description provided for @integratedGuardrailAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Agronomic Guardrail Alerts'**
+  String get integratedGuardrailAlerts;
+
+  /// No description provided for @integratedFertilizerList.
+  ///
+  /// In en, this message translates to:
+  /// **'Prescribed Fertilizers & Soil Amendments'**
+  String get integratedFertilizerList;
+
+  /// No description provided for @integratedRateAdvisory.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate: {dosage}\nAdvisory: {advisory}'**
+  String integratedRateAdvisory(Object dosage, Object advisory);
+
+  /// No description provided for @imagePickerError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open image picker. {details}'**
+  String imagePickerError(Object details);
+
+  /// No description provided for @imageRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get imageRemove;
+
+  /// No description provided for @imageChooseAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another'**
+  String get imageChooseAnother;
+
+  /// No description provided for @imageTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get imageTakePhoto;
+
+  /// No description provided for @imageChooseGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get imageChooseGallery;
+
+  /// No description provided for @imageOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening photos…'**
+  String get imageOpening;
+
+  /// No description provided for @imageSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected leaf image'**
+  String get imageSelected;
+
+  /// No description provided for @gradcamUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Grad-CAM heatmap not available for this prediction.'**
+  String get gradcamUnavailable;
+
+  /// No description provided for @gradcamRenderFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to render heatmap image.'**
+  String get gradcamRenderFailed;
+
+  /// No description provided for @gradcamLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load heatmap image.'**
+  String get gradcamLoadFailed;
+
+  /// No description provided for @gradcamCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get gradcamCompare;
+
+  /// No description provided for @gradcamOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Heatmap only'**
+  String get gradcamOnly;
+
+  /// No description provided for @gradcamIntensity.
+  ///
+  /// In en, this message translates to:
+  /// **'Heatmap intensity:'**
+  String get gradcamIntensity;
+
+  /// No description provided for @gradcamHighInfluence.
+  ///
+  /// In en, this message translates to:
+  /// **'High pathological influence (lesion)'**
+  String get gradcamHighInfluence;
+
+  /// No description provided for @gradcamHealthyBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Healthy / leaf background'**
+  String get gradcamHealthyBackground;
+
+  /// No description provided for @historyRefreshRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh records'**
+  String get historyRefreshRecords;
+
+  /// No description provided for @historyFilterCropLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter crop:'**
+  String get historyFilterCropLabel;
+
+  /// No description provided for @historyEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No diagnosis records found.'**
+  String get historyEmptyTitle;
+
+  /// No description provided for @historyEmptyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Perform a leaf or soil diagnosis to archive results.'**
+  String get historyEmptyDescription;
+
+  /// No description provided for @historyDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete record'**
+  String get historyDeleteTitle;
+
+  /// No description provided for @historyDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete diagnosis record {sampleId}?'**
+  String historyDeleteMessage(Object sampleId);
+
+  /// No description provided for @historyDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date: {date}'**
+  String historyDateLabel(Object date);
+
+  /// No description provided for @historyRiskLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Risk: {risk}'**
+  String historyRiskLabel(Object risk);
+
+  /// No description provided for @historyConfidenceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence: {confidence}%'**
+  String historyConfidenceLabel(Object confidence);
+
+  /// No description provided for @historySampleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample ID: {sampleId}'**
+  String historySampleLabel(Object sampleId);
+
+  /// No description provided for @historyLeafDiagnosis.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaf diagnosis: {diagnosis}'**
+  String historyLeafDiagnosis(Object diagnosis);
+
+  /// No description provided for @historySoilHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil health: {status}'**
+  String historySoilHealth(Object status);
+
+  /// No description provided for @historyAgronomicSynthesis.
+  ///
+  /// In en, this message translates to:
+  /// **'Agronomic synthesis'**
+  String get historyAgronomicSynthesis;
+
+  /// No description provided for @historyViewPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'View PDF report'**
+  String get historyViewPdf;
+
+  /// No description provided for @historyViewOfficialPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'View Official Diagnostic PDF'**
+  String get historyViewOfficialPdf;
+
+  /// No description provided for @pdfShareReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Share report'**
+  String get pdfShareReport;
+
+  /// No description provided for @pdfCopiedUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Report URL copied: {url}'**
+  String pdfCopiedUrl(Object url);
+
+  /// No description provided for @pdfReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AgriAI Diagnostic Report: {sampleId}'**
+  String pdfReportTitle(Object sampleId);
+
+  /// No description provided for @pdfCropRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Target crop: {crop}  •  Risk: {risk}'**
+  String pdfCropRisk(Object crop, Object risk);
+
+  /// No description provided for @pdfSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Agronomic Diagnostic Summary'**
+  String get pdfSummaryTitle;
+
+  /// No description provided for @pdfFallbackSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Comprehensive multimodal report generated by EfficientNetB0 CNN and XGBoost Soil models.'**
+  String get pdfFallbackSummary;
+
+  /// No description provided for @pdfEndpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Official Report Endpoint:'**
+  String get pdfEndpoint;
+
+  /// No description provided for @pdfBackendAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Report available on backend database'**
+  String get pdfBackendAvailable;
+
+  /// No description provided for @pdfOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening PDF document: {url}'**
+  String pdfOpening(Object url);
+
+  /// No description provided for @pdfDownloadOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Download / Open Official PDF'**
+  String get pdfDownloadOpen;
+
+  /// No description provided for @prescriptionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prescription Details'**
+  String get prescriptionTitle;
+
+  /// No description provided for @prescriptionDefaultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Intervention Remedy'**
+  String get prescriptionDefaultTitle;
+
+  /// No description provided for @prescriptionDefaultDosage.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard dose'**
+  String get prescriptionDefaultDosage;
+
+  /// No description provided for @prescriptionDefaultAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Prescribed Action'**
+  String get prescriptionDefaultAction;
+
+  /// No description provided for @prescriptionDefaultAdvisory.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow label recommendations.'**
+  String get prescriptionDefaultAdvisory;
+
+  /// No description provided for @prescriptionCropCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop: {crop}  •  Category: {category}'**
+  String prescriptionCropCategory(Object crop, Object category);
+
+  /// No description provided for @prescriptionDosageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prescribed Dosage & Application Rate'**
+  String get prescriptionDosageTitle;
+
+  /// No description provided for @prescriptionAdvisoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Agronomic Field Advisory'**
+  String get prescriptionAdvisoryTitle;
+
+  /// No description provided for @prescriptionRationaleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Etiological Rationale'**
+  String get prescriptionRationaleTitle;
+
+  /// No description provided for @prescriptionPrecaution.
+  ///
+  /// In en, this message translates to:
+  /// **'Agronomist precaution: Always wear protective masks during application. Spray during early morning (6:00 - 9:00 AM) or late afternoon to avoid leaf scorching.'**
+  String get prescriptionPrecaution;
+
+  /// No description provided for @cropLibraryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop Pathology Library'**
+  String get cropLibraryTitle;
+
+  /// No description provided for @cropOptimalPh.
+  ///
+  /// In en, this message translates to:
+  /// **'Optimal pH'**
+  String get cropOptimalPh;
+
+  /// No description provided for @cropOptimalEc.
+  ///
+  /// In en, this message translates to:
+  /// **'Optimal EC'**
+  String get cropOptimalEc;
+
+  /// No description provided for @cropRecognizedConditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Recognized Pathologies & Conditions:'**
+  String get cropRecognizedConditions;
+
+  /// No description provided for @languageChooseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Language'**
+  String get languageChooseTitle;
+
+  /// No description provided for @languagePreferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Preferred Language'**
+  String get languagePreferred;
+
+  /// No description provided for @languageDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'AgriAI provides native multilingual crop diagnostic reports, prescriptions, and voice-ready text.'**
+  String get languageDescription;
+
+  /// No description provided for @languageEnglishSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Default international format'**
+  String get languageEnglishSubtitle;
+
+  /// No description provided for @languageHindiSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Comprehensive agricultural guidance in Hindi'**
+  String get languageHindiSubtitle;
+
+  /// No description provided for @languageGujaratiSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer-friendly regional guidance in Gujarati'**
+  String get languageGujaratiSubtitle;
+
+  /// No description provided for @languageConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm & Continue'**
+  String get languageConfirm;
+
+  /// No description provided for @settingsTestSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Successfully connected to AgriAI backend server!'**
+  String get settingsTestSuccess;
+
+  /// No description provided for @settingsTestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection failed. Verify server is running at {url}'**
+  String settingsTestFailed(Object url);
+
+  /// No description provided for @settingsBackendConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'Backend Server Configuration'**
+  String get settingsBackendConfig;
+
+  /// No description provided for @settingsQuickPresets.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Presets:'**
+  String get settingsQuickPresets;
+
+  /// No description provided for @settingsTestingLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Testing link…'**
+  String get settingsTestingLink;
+
+  /// No description provided for @settingsSaveTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & Test Connection'**
+  String get settingsSaveTest;
+
+  /// No description provided for @settingsDarkModeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optimize contrast for direct field sunlight'**
+  String get settingsDarkModeHint;
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'AgriAI App Version'**
+  String get settingsVersion;
+
+  /// No description provided for @settingsVersionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'v1.0.0 (EfficientNetB0 + XGBoost Multimodal)'**
+  String get settingsVersionDescription;
+
+  /// No description provided for @helpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Agronomy & AI Guidelines'**
+  String get helpTitle;
+
+  /// No description provided for @helpMultimodalEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'Multimodal AI Decision Engine'**
+  String get helpMultimodalEngine;
+
+  /// No description provided for @helpEngineDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'AgriAI combines leaf image classification with soil fertility analytics. Cross-modal rules check agronomic plausibility before providing recommendations.'**
+  String get helpEngineDescription;
+
+  /// No description provided for @helpLeafPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaf Photography Protocols'**
+  String get helpLeafPhoto;
+
+  /// No description provided for @helpLeafTip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture in bright, indirect sunlight to prevent glare and deep shadows.'**
+  String get helpLeafTip1;
+
+  /// No description provided for @helpLeafTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame the primary leaf lesion in the center of the image.'**
+  String get helpLeafTip2;
+
+  /// No description provided for @helpLeafTip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Review Grad-CAM heatmaps to see which leaf areas influenced the prediction.'**
+  String get helpLeafTip3;
+
+  /// No description provided for @helpSoilSampling.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil Sampling & Sensor Rules'**
+  String get helpSoilSampling;
+
+  /// No description provided for @helpSoilTip1.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect 5–10 core samples in a zigzag pattern across the root zone (15–20 cm deep).'**
+  String get helpSoilTip1;
+
+  /// No description provided for @helpSoilTip2.
+  ///
+  /// In en, this message translates to:
+  /// **'Air-dry and sieve samples before laboratory or probe testing.'**
+  String get helpSoilTip2;
+
+  /// No description provided for @helpSoilTip3.
+  ///
+  /// In en, this message translates to:
+  /// **'Review SHAP feature contributions to identify limiting nutrients.'**
+  String get helpSoilTip3;
+
+  /// No description provided for @helpSalinityHazard.
+  ///
+  /// In en, this message translates to:
+  /// **'Salinity & Alkalinity Hazard Alert'**
+  String get helpSalinityHazard;
+
+  /// No description provided for @helpSalinityDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'High electrical conductivity or pH can limit water and nutrient uptake. Follow local agronomic advice before applying amendments.'**
+  String get helpSalinityDescription;
+
+  /// No description provided for @helpSupportedCrops.
+  ///
+  /// In en, this message translates to:
+  /// **'Supported Crops & Pathogens'**
+  String get helpSupportedCrops;
+
+  /// No description provided for @soilShapTitleResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Local SHAP Feature Attributions'**
+  String get soilShapTitleResult;
+
+  /// No description provided for @diseaseResultTitleScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaf Vision Diagnosis'**
+  String get diseaseResultTitleScreen;
+
+  /// No description provided for @diseaseVisionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaf Disease Vision'**
+  String get diseaseVisionTitle;
+
+  /// No description provided for @diseaseSelectPhotoFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select or capture a leaf photo first.'**
+  String get diseaseSelectPhotoFirst;
+
+  /// No description provided for @integratedResultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Integrated Multimodal Advisory'**
+  String get integratedResultTitle;
+
+  /// No description provided for @resultRecordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record: {sampleId}'**
+  String resultRecordTitle(Object sampleId);
+
+  /// No description provided for @resultRiskLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{risk} Risk'**
+  String resultRiskLabel(Object risk);
+
+  /// No description provided for @resultFeatureValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{feature} (Value: {value})'**
+  String resultFeatureValue(Object feature, Object value);
+
+  /// No description provided for @imageAddPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a crop leaf photo'**
+  String get imageAddPrompt;
+
+  /// No description provided for @imagePhotoInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a clear JPG or PNG from your phone or take a photo.'**
+  String get imagePhotoInstructions;
+
+  /// No description provided for @prescriptionTargetDosage.
+  ///
+  /// In en, this message translates to:
+  /// **'Target: {target}\nDosage: {dosage}'**
+  String prescriptionTargetDosage(Object target, Object dosage);
+
+  /// No description provided for @displaySoilAmendment.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil amendment'**
+  String get displaySoilAmendment;
+
+  /// No description provided for @displayNoChemical.
+  ///
+  /// In en, this message translates to:
+  /// **'No chemical fertilizer'**
+  String get displayNoChemical;
+
+  /// No description provided for @displaySupplement.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrient supplement'**
+  String get displaySupplement;
+
+  /// No description provided for @displayImmediateApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'Immediate application'**
+  String get displayImmediateApplication;
+
+  /// No description provided for @displayStandardUrgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get displayStandardUrgency;
+
+  /// No description provided for @integratedPlantProtectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plant Protection & Bio-Control Prescriptions'**
+  String get integratedPlantProtectionTitle;
+
+  /// No description provided for @integratedWarningCropMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop mismatch: selected {crop}, while the image shows {disease}. Recommendations may be inaccurate.'**
+  String integratedWarningCropMismatch(Object crop, Object disease);
+
+  /// No description provided for @integratedWarningLowConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Low vision confidence ({confidence}%). Capture a clear leaf photo in natural light.'**
+  String integratedWarningLowConfidence(Object confidence);
+
+  /// No description provided for @integratedWarningUnpaired.
+  ///
+  /// In en, this message translates to:
+  /// **'The leaf image and soil test may come from different plots; combined recommendations are not verified.'**
+  String get integratedWarningUnpaired;
+
+  /// No description provided for @integratedWarningSalinity.
+  ///
+  /// In en, this message translates to:
+  /// **'High salinity or alkalinity (EC {ec} µS/cm, pH {ph}). Stop chemical fertilizers and seek local agronomic advice.'**
+  String integratedWarningSalinity(Object ec, Object ph);
+
+  /// No description provided for @integratedSummaryOptimal.
+  ///
+  /// In en, this message translates to:
+  /// **'{crop} shows healthy foliage and balanced soil. Continue routine crop care and irrigation.'**
+  String integratedSummaryOptimal(Object crop);
+
+  /// No description provided for @integratedSummaryBiotic.
+  ///
+  /// In en, this message translates to:
+  /// **'A leaf pathogen was identified ({disease}). Soil nutrients are stable. Apply targeted plant protection; do not add extra fertilizer.'**
+  String integratedSummaryBiotic(Object disease);
+
+  /// No description provided for @integratedSummarySoilDeficit.
+  ///
+  /// In en, this message translates to:
+  /// **'{crop} shows nutrient deficiencies. Apply the prescribed soil-informed amendments.'**
+  String integratedSummarySoilDeficit(Object crop);
+
+  /// No description provided for @integratedSummaryCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'The multimodal assessment for {crop} is complete. Review the plant-protection and soil-health guidance.'**
+  String integratedSummaryCompleted(Object crop);
+
+  /// No description provided for @displayPositiveImpact.
+  ///
+  /// In en, this message translates to:
+  /// **'Supports healthy classification'**
+  String get displayPositiveImpact;
+
+  /// No description provided for @displayNegativeImpact.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduces healthy classification'**
+  String get displayNegativeImpact;
+
+  /// No description provided for @commonFarmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Farmer'**
+  String get commonFarmer;
+
+  /// No description provided for @displayRiskLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get displayRiskLow;
+
+  /// No description provided for @displayRiskModerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate'**
+  String get displayRiskModerate;
+
+  /// No description provided for @displayRiskHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get displayRiskHigh;
+
+  /// No description provided for @displayRiskSevere.
+  ///
+  /// In en, this message translates to:
+  /// **'Severe'**
+  String get displayRiskSevere;
+
+  /// No description provided for @displayDiseaseHealthy.
+  ///
+  /// In en, this message translates to:
+  /// **'Healthy'**
+  String get displayDiseaseHealthy;
+
+  /// No description provided for @displayDiseaseEarlyLeafSpot.
+  ///
+  /// In en, this message translates to:
+  /// **'Early leaf spot'**
+  String get displayDiseaseEarlyLeafSpot;
+
+  /// No description provided for @displayDiseaseWilt.
+  ///
+  /// In en, this message translates to:
+  /// **'Wilt'**
+  String get displayDiseaseWilt;
+
+  /// No description provided for @displayDiseaseLeafCurl.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaf curl'**
+  String get displayDiseaseLeafCurl;
+
+  /// No description provided for @displayDiseaseLittleLeaf.
+  ///
+  /// In en, this message translates to:
+  /// **'Little leaf'**
+  String get displayDiseaseLittleLeaf;
+
+  /// No description provided for @displayDiseaseMagnesiumDeficiency.
+  ///
+  /// In en, this message translates to:
+  /// **'Magnesium deficiency'**
+  String get displayDiseaseMagnesiumDeficiency;
+
+  /// No description provided for @displayDiseaseMosaic.
+  ///
+  /// In en, this message translates to:
+  /// **'Mosaic'**
+  String get displayDiseaseMosaic;
+
+  /// No description provided for @displayDiseaseNitrogenDeficiency.
+  ///
+  /// In en, this message translates to:
+  /// **'Nitrogen deficiency'**
+  String get displayDiseaseNitrogenDeficiency;
+
+  /// No description provided for @displayDiseasePestDamage.
+  ///
+  /// In en, this message translates to:
+  /// **'Pest damage'**
+  String get displayDiseasePestDamage;
+
+  /// No description provided for @displayDiseasePotassiumDeficiency.
+  ///
+  /// In en, this message translates to:
+  /// **'Potassium deficiency'**
+  String get displayDiseasePotassiumDeficiency;
+
+  /// No description provided for @displayDiseaseAlternariaBlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Alternaria leaf blight'**
+  String get displayDiseaseAlternariaBlight;
+
+  /// No description provided for @displayDiseaseBacterialBlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Bacterial leaf blight'**
+  String get displayDiseaseBacterialBlight;
+
+  /// No description provided for @displayDiseaseCercosporaSpot.
+  ///
+  /// In en, this message translates to:
+  /// **'Cercospora leaf spot'**
+  String get displayDiseaseCercosporaSpot;
+
+  /// No description provided for @displayDiseaseInsectInfection.
+  ///
+  /// In en, this message translates to:
+  /// **'Insect infection'**
+  String get displayDiseaseInsectInfection;
+
+  /// No description provided for @displayDiseasePowderyMildew.
+  ///
+  /// In en, this message translates to:
+  /// **'Powdery mildew'**
+  String get displayDiseasePowderyMildew;
+
+  /// No description provided for @displayDiseaseAlgalSpot.
+  ///
+  /// In en, this message translates to:
+  /// **'Algal leaf spot'**
+  String get displayDiseaseAlgalSpot;
+
+  /// No description provided for @displayDiseaseAnthracnose.
+  ///
+  /// In en, this message translates to:
+  /// **'Anthracnose'**
+  String get displayDiseaseAnthracnose;
+
+  /// No description provided for @displayDiseaseFungalInfection.
+  ///
+  /// In en, this message translates to:
+  /// **'Fungal infection'**
+  String get displayDiseaseFungalInfection;
+
+  /// No description provided for @displayDiseasePhosphorusDeficiency.
+  ///
+  /// In en, this message translates to:
+  /// **'Phosphorus deficiency'**
+  String get displayDiseasePhosphorusDeficiency;
+
+  /// No description provided for @displayDiseaseBacterialSpot.
+  ///
+  /// In en, this message translates to:
+  /// **'Bacterial leaf spot'**
+  String get displayDiseaseBacterialSpot;
+
+  /// No description provided for @displayDiseaseBlackSpot.
+  ///
+  /// In en, this message translates to:
+  /// **'Black spot'**
+  String get displayDiseaseBlackSpot;
+
+  /// No description provided for @displayDiseaseRust.
+  ///
+  /// In en, this message translates to:
+  /// **'Rust'**
+  String get displayDiseaseRust;
+
+  /// No description provided for @displayDiseasePeast.
+  ///
+  /// In en, this message translates to:
+  /// **'Pest-related disease'**
+  String get displayDiseasePeast;
+
+  /// No description provided for @displayDiseaseAnthracnoseCercospora.
+  ///
+  /// In en, this message translates to:
+  /// **'Anthracnose / Cercospora'**
+  String get displayDiseaseAnthracnoseCercospora;
 }
 
 class _AppLocalizationsDelegate

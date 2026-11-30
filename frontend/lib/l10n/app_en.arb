@@ -3,26 +3,14 @@
   "appTitle": "AgriAI Diagnostic",
   "appTagline": "Multimodal Crop Pathology & Soil Intelligence",
   
-  "commonSubmit": "Submit Analysis",
   "commonCancel": "Cancel",
-  "commonBack": "Back",
   "commonNext": "Next",
   "commonSave": "Save",
   "commonDelete": "Delete",
-  "commonRetry": "Retry",
-  "commonRefresh": "Refresh",
-  "commonClose": "Close",
-  "commonSearch": "Search...",
-  "commonSelect": "Select",
-  "commonLoading": "Processing AI inference...",
-  "commonSuccess": "Operation completed successfully",
-  "commonError": "An error occurred",
   "commonViewReport": "View Diagnostic PDF Report",
-  "commonDownloadReport": "Download PDF Report",
 
   "navHome": "Dashboard",
   "navDisease": "Leaf Vision",
-  "navSoil": "Soil Health",
   "navIntegrated": "Integrated Advisory",
   "navHistory": "History",
   "navProfile": "Farmer Profile",
@@ -38,27 +26,12 @@
   "onboardingGetStarted": "Get Started",
   "onboardingSkip": "Skip",
 
-  "langSelectTitle": "Choose Preferred Language",
-  "langSelectDesc": "AgriAI provides complete multimodal diagnostics in English, Hindi, and Gujarati.",
   "langEnglish": "English",
   "langHindi": "हिन्दी (Hindi)",
   "langGujarati": "ગુજરાતી (Gujarati)",
-  "langContinue": "Continue to App",
 
   "dashboardTitle": "AgriAI Farm Portal",
-  "dashboardGreeting": "Welcome back, Farmer!",
-  "dashboardSubtitle": "Multimodal Diagnostics & Decision Support",
-  "dashboardQuickActions": "Quick Diagnostic Tools",
-  "dashboardLeafDiagnosis": "Diagnose Leaf Disease",
-  "dashboardLeafDesc": "Upload leaf photos for instant AI pathogen detection & Grad-CAM visual heatmaps.",
-  "dashboardSoilDiagnosis": "Analyze Soil Health",
-  "dashboardSoilDesc": "Evaluate soil nutrients and spectral indices using XGBoost & SHAP attributions.",
-  "dashboardIntegratedAdvisory": "Full Multimodal Advisory",
-  "dashboardIntegratedDesc": "Cross-synthesize leaf symptoms with soil parameters for unified chemical prescriptions.",
-  "dashboardRecentActivity": "Recent Diagnoses",
   "dashboardViewAll": "View All",
-  "dashboardNoHistory": "No historical diagnostic records found.",
-  "dashboardCropCoverage": "Supported Cash & Fruit Crops",
 
   "cropGuava": "Guava (Psidium guajava)",
   "cropPapaya": "Papaya (Carica papaya)",
@@ -66,22 +39,10 @@
   "cropCastor": "Castor (Ricinus communis)",
   "cropCumin": "Cumin (Cuminum cyminum)",
 
-  "diseaseScreenTitle": "Leaf Disease Classifier",
-  "diseaseUploadPrompt": "Select or capture an infected crop leaf photo",
-  "diseasePickCamera": "Take Photo with Camera",
-  "diseasePickGallery": "Select from Gallery",
-  "diseaseCropHint": "Select target crop (optional)",
   "diseaseRunInference": "Diagnose Leaf Pathogen",
-  "diseaseResultTitle": "Pathology Vision Result",
-  "diseaseConfidence": "Confidence Score",
-  "diseaseTopPredictions": "Top Alternative Predictions",
-  "diseaseGradcamTitle": "Grad-CAM Lesion Explainability",
-  "diseaseGradcamDesc": "Heatmap highlights symptomatic lesions and necrotic areas influencing the AI classification.",
 
   "soilScreenTitle": "Soil Health & Nutrient Analysis",
   "soilSelectCrop": "Select Cultivated Crop",
-  "soilEnterParameters": "Physicochemical & Spectral Readings",
-  "soilSectionPhysico": "Physicochemical Parameters",
   "soilSectionMicro": "Micronutrients (ppm)",
   "soilSectionSpectral": "Spectral Vegetation Indices",
   "soilPh": "Soil pH",
@@ -103,46 +64,21 @@
   "soilMri": "Moisture Reflectance (MRI)",
   "soilHci": "Humic Composition Index (HCI)",
   "soilCnRatio": "C/N Ratio",
-  "soilLoadDefaults": "Fill Typical Sample Values",
-  "soilRunAnalysis": "Evaluate Soil Health",
   "soilResultTitle": "Soil Health Prediction",
   "soilStatusHealthy": "Healthy Soil Condition",
   "soilStatusUnhealthy": "Unhealthy Soil Condition",
-  "soilHealthyProb": "Healthy Probability",
-  "soilShapTitle": "Local SHAP Feature Attributions",
-  "soilShapDesc": "Quantifies positive and negative contributions of each sensor reading toward the health score.",
 
   "integratedScreenTitle": "Multimodal Decision Advisory",
-  "integratedDesc": "Couples leaf vision and soil sensor readings into unified agronomic prescriptions.",
-  "integratedSampleId": "Diagnostic Sample ID",
-  "integratedPairedCheckbox": "Paired Sample (Leaf & Soil from same field plot)",
-  "integratedSynthesize": "Generate Integrated Advisory",
-  "integratedRiskLevel": "Overall Agronomic Risk",
-  "integratedRiskLow": "Low Risk",
-  "integratedRiskModerate": "Moderate Risk",
-  "integratedRiskHigh": "High Risk",
-  "integratedRiskSevere": "Severe / Critical Risk",
-  "integratedFertilizers": "Prescribed Fertilizer & Soil Amendments",
-  "integratedPlantProtection": "Prescribed Plant Protection & Bio-control",
   "integratedSummary": "Agronomic Synthesis Narrative",
-  "integratedWarnings": "Cross-Modal Alerts & Guardrails",
-  "integratedChemical": "Recommended Chemical / Remedy",
-  "integratedDosage": "Prescribed Dosage",
   "integratedAdvisory": "Farmer Field Advisory",
 
   "historyScreenTitle": "Diagnostic Archives",
-  "historyFilterCrop": "Filter by Crop",
   "historyAllCrops": "All Crops",
-  "historyDate": "Date & Time",
-  "historyType": "Diagnosis Type",
-  "historyRisk": "Risk Level",
-  "historyDeleteConfirm": "Are you sure you want to delete this diagnosis record?",
 
   "profileScreenTitle": "Farmer Profile & Plot Info",
   "profileFarmerName": "Farmer Name",
   "profileFarmLocation": "Farm Location / Village",
   "profileTotalArea": "Total Acreage (Acres)",
-  "profilePrimaryCrop": "Primary Cultivated Crop",
   "profileSaveSuccess": "Profile updated successfully",
 
   "settingsScreenTitle": "System Settings & Connection",
@@ -150,17 +86,465 @@
   "settingsApiHint": "e.g., http://10.0.2.2:8000 for Android Emulator or http://192.168.1.5:8000 for LAN",
   "settingsLanguage": "Application Language",
   "settingsTheme": "Dark Mode Theme",
-  "settingsCheckConnection": "Test Server Connection",
   "settingsConnOnline": "Connected to AgriAI Backend Server",
   "settingsConnOffline": "Cannot reach AgriAI Backend Server",
-  "settingsResetDefaults": "Reset to Default URL",
 
-  "helpScreenTitle": "Agronomic Knowledge & Guidelines",
-  "helpSystemArchitecture": "AgriAI System Architecture",
-  "helpVisionGuide": "Vision Diagnostic Guidelines",
-  "helpVisionTips": "Ensure natural lighting, capture upper and lower leaf surfaces, and avoid heavy shadows.",
-  "helpSoilGuide": "Soil Sampling Protocols",
-  "helpSoilTips": "Collect 5-10 core samples at 15cm root depth, air-dry before lab reading, and cross-reference EC.",
-  "helpSalinityAlert": "Salinity Hazard Warning",
-  "helpSalinityDesc": "Electrical Conductivity exceeding 2200 µS/cm creates osmotic root burn. Withhold fertilizers and flush with clean water."
+
+  "authWelcomeTitle": "Welcome to AgriAI",
+  "authWelcomeSubtitle": "Sign in to continue",
+  "authEmailLabel": "Email address",
+  "authPasswordLabel": "Password",
+  "authRememberMe": "Remember me",
+  "authForgotPassword": "Forgot password?",
+  "authLogin": "Login",
+  "authNoAccount": "Don't have an account?",
+  "authCreateAccount": "Create account",
+  "authRegisterTitle": "Create your account",
+  "authFullName": "Full name",
+  "authMobile": "Mobile number",
+  "authConfirmPassword": "Confirm password",
+  "authState": "State",
+  "authDistrict": "District (optional)",
+  "authVillageCity": "Village / City (optional)",
+  "authPreferredLanguage": "Preferred language",
+  "authCountry": "Country",
+  "authCountryRequired": "Please enter your country.",
+  "authAlreadyAccount": "Already have an account?",
+  "authPasswordRequirements": "At least 8 characters with uppercase, lowercase, and a number.",
+  "authEmailRequired": "Please enter your email address.",
+  "authEmailInvalid": "Please enter a valid email address.",
+  "authPasswordRequired": "Password is required.",
+  "authNameRequired": "Please enter your name.",
+  "authMobileInvalid": "Please enter a valid mobile number.",
+  "authStateRequired": "Please enter your state.",
+  "authPasswordsMismatch": "Passwords do not match.",
+  "authPasswordWeak": "Use at least 8 characters, including uppercase, lowercase, and a number.",
+  "authAccountExists": "An account with this email already exists.",
+  "authInvalidCredentials": "Invalid email or password.",
+  "authNetworkError": "Network connection failed. Check your connection and server address.",
+  "authSomethingWrong": "Something went wrong. Please try again.",
+  "authRegistrationSuccess": "Account created. Sign in to continue.",
+  "authLoading": "Signing in...",
+  "authUseOfflineDemo": "Continue with offline demo",
+  "authOfflineDemoHint": "No server needed to explore the demo. AI diagnosis, registration, and cloud history still require a backend.",
+  "authRegistering": "Creating your account...",
+  "authShowPassword": "Show password",
+  "authHidePassword": "Hide password",
+  "authForgotTitle": "Reset password",
+  "authForgotDescription": "Enter your account email. Password reset is only available after the server configures an email provider.",
+  "authResetSubmit": "Request password reset",
+  "authResetNotConfigured": "Password reset is not configured on this server yet. No email was sent.",
+  "authLogout": "Log out",
+  "authLogoutConfirmTitle": "Log out?",
+  "authLogoutConfirmMessage": "Are you sure you want to log out of AgriAI?",
+  "authLanguageSelectionLabel": "Select language",
+  "profileState": "State",
+  "profileDistrict": "District",
+  "profileFarmName": "Farm name",
+  "profileCrops": "Crops cultivated",
+  "profileOtherCrops": "Other crops (comma-separated)",
+  "profileIrrigation": "Irrigation method",
+  "profileExperience": "Farming experience (years)",
+  "profileRequired": "This field is required.",
+  "profileAreaInvalid": "Enter a valid farm size.",
+  "profileSaveError": "Could not save your profile. Please try again.",
+  "commonRequired": "Required",
+  "commonEnterNumber": "Enter a number",
+  "commonUnknown": "Unknown",
+  "commonYes": "Yes",
+  "commonNo": "No",
+  "dashboardWelcomeFarmer": "Welcome, {farmerName}!",
+  "@dashboardWelcomeFarmer": {
+    "placeholders": {
+      "farmerName": {}
+    }
+  },
+  "dashboardDiagnosticTools": "Diagnostic AI Tools",
+  "dashboardLeafTool": "Leaf Disease Vision Detection",
+  "dashboardLeafToolDesc": "Deep CNN vision classification across 40 pathological classes with Grad-CAM heatmaps.",
+  "dashboardSoilTool": "Soil Health & SHAP Analytics",
+  "dashboardSoilToolDesc": "Evaluate physicochemical and spectral sensor features using XGBoost decision trees.",
+  "dashboardAdvisoryTool": "Full Multimodal Decision Advisory",
+  "dashboardAdvisoryToolDesc": "Combine leaf disease predictions and soil intelligence to generate unified agricultural recommendations.",
+  "dashboardSupportedModels": "Supported Crop Models",
+  "dashboardRecentFieldDiagnoses": "Recent Field Diagnoses",
+  "dashboardArchives": "Archives",
+  "dashboardEmptyHistory": "No diagnosis records yet. Try running Leaf Disease Vision or Multimodal Advisory!",
+  "diseaseTargetCrop": "Target Cultivated Crop:",
+  "diseaseInferenceError": "Inference error: {details}",
+  "@diseaseInferenceError": {
+    "placeholders": {
+      "details": {}
+    }
+  },
+  "diseaseRunningInference": "Running EfficientNetB0 inference...",
+  "diseaseTopThree": "Top-3 Candidate Predictions",
+  "diseaseProtectionRemedy": "View Prescribed Protection Remedy",
+  "diseaseCropConfidence": "Crop: {crop}  •  Confidence: {confidence}%",
+  "@diseaseCropConfidence": {
+    "placeholders": {
+      "crop": {},
+      "confidence": {}
+    }
+  },
+  "soilAnalysisError": "Soil analysis error: {details}",
+  "@soilAnalysisError": {
+    "placeholders": {
+      "details": {}
+    }
+  },
+  "soilResetDefaults": "Reset Defaults",
+  "soilHealthyPreset": "Healthy sample",
+  "soilSalinityPreset": "Salinity case",
+  "soilStartWithSample": "Start with a sample or enter your own soil readings.",
+  "soilChemistrySection": "Nutrients & soil chemistry",
+  "soilChemistryDescription": "Core soil readings used to assess fertility and salinity.",
+  "soilMicronutrientsDescription": "Enter measured concentrations in ppm.",
+  "soilSpectralDescription": "Sensor-derived indicators used by the soil model.",
+  "soilAnalyzing": "Evaluating soil health…",
+  "soilAnalyze": "Analyze soil health",
+  "soilAssessment": "Soil health assessment",
+  "soilAssessmentDescription": "Enter all 19 readings. The model checks nutrients, soil chemistry, and spectral indices.",
+  "soilStatusLabel": "Soil status: {status}",
+  "@soilStatusLabel": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "soilCropHealthyProbability": "Crop: {crop}  •  Healthy probability: {probability}%",
+  "@soilCropHealthyProbability": {
+    "placeholders": {
+      "crop": {},
+      "probability": {}
+    }
+  },
+  "soilShapExplanation": "Impact of individual sensor readings on XGBoost soil health classification:",
+  "soilNoShapFeatures": "No SHAP features generated.",
+  "soilAmendments": "View Prescribed Soil Amendments",
+  "integratedError": "Multimodal synthesis error: {details}",
+  "@integratedError": {
+    "placeholders": {
+      "details": {}
+    }
+  },
+  "integratedStepCrop": "Choose your crop",
+  "integratedSameField": "Same-field sample",
+  "integratedSameFieldHint": "Enable when the leaf and soil readings come from the same plot.",
+  "integratedStepLeaf": "Add a leaf photo",
+  "integratedStepSoil": "Soil sensor readings",
+  "integratedReadingsHint": "A representative set of 19 soil and spectral readings is included with this advisory.",
+  "integratedMoreReadings": "+ 14 more readings",
+  "integratedCombining": "Combining crop and soil data…",
+  "integratedGenerate": "Generate integrated advisory",
+  "integratedIntroTitle": "Integrated farm advisory",
+  "integratedIntroDescription": "Combine leaf disease vision with soil intelligence for a single field-specific assessment.",
+  "integratedSampleLabel": "Sample: {sampleId}",
+  "@integratedSampleLabel": {
+    "placeholders": {
+      "sampleId": {}
+    }
+  },
+  "integratedCropPaired": "Crop: {crop}  •  Paired: {paired}",
+  "@integratedCropPaired": {
+    "placeholders": {
+      "crop": {},
+      "paired": {}
+    }
+  },
+  "integratedRiskLabel": "{risk} Risk",
+  "@integratedRiskLabel": {
+    "placeholders": {
+      "risk": {}
+    }
+  },
+  "integratedGuardrailAlerts": "Agronomic Guardrail Alerts",
+  "integratedFertilizerList": "Prescribed Fertilizers & Soil Amendments",
+  "integratedRateAdvisory": "Rate: {dosage}\nAdvisory: {advisory}",
+  "@integratedRateAdvisory": {
+    "placeholders": {
+      "dosage": {},
+      "advisory": {}
+    }
+  },
+  "imagePickerError": "Could not open image picker. {details}",
+  "@imagePickerError": {
+    "placeholders": {
+      "details": {}
+    }
+  },
+  "imageRemove": "Remove photo",
+  "imageChooseAnother": "Choose another",
+  "imageTakePhoto": "Take photo",
+  "imageChooseGallery": "Choose from gallery",
+  "imageOpening": "Opening photos…",
+  "imageSelected": "Selected leaf image",
+  "gradcamUnavailable": "Grad-CAM heatmap not available for this prediction.",
+  "gradcamRenderFailed": "Failed to render heatmap image.",
+  "gradcamLoadFailed": "Unable to load heatmap image.",
+  "gradcamCompare": "Compare",
+  "gradcamOnly": "Heatmap only",
+  "gradcamIntensity": "Heatmap intensity:",
+  "gradcamHighInfluence": "High pathological influence (lesion)",
+  "gradcamHealthyBackground": "Healthy / leaf background",
+  "historyRefreshRecords": "Refresh records",
+  "historyFilterCropLabel": "Filter crop:",
+  "historyEmptyTitle": "No diagnosis records found.",
+  "historyEmptyDescription": "Perform a leaf or soil diagnosis to archive results.",
+  "historyDeleteTitle": "Delete record",
+  "historyDeleteMessage": "Delete diagnosis record {sampleId}?",
+  "@historyDeleteMessage": {
+    "placeholders": {
+      "sampleId": {}
+    }
+  },
+  "historyDateLabel": "Date: {date}",
+  "@historyDateLabel": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "historyRiskLabel": "Risk: {risk}",
+  "@historyRiskLabel": {
+    "placeholders": {
+      "risk": {}
+    }
+  },
+  "historyConfidenceLabel": "Confidence: {confidence}%",
+  "@historyConfidenceLabel": {
+    "placeholders": {
+      "confidence": {}
+    }
+  },
+  "historySampleLabel": "Sample ID: {sampleId}",
+  "@historySampleLabel": {
+    "placeholders": {
+      "sampleId": {}
+    }
+  },
+  "historyLeafDiagnosis": "Leaf diagnosis: {diagnosis}",
+  "@historyLeafDiagnosis": {
+    "placeholders": {
+      "diagnosis": {}
+    }
+  },
+  "historySoilHealth": "Soil health: {status}",
+  "@historySoilHealth": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "historyAgronomicSynthesis": "Agronomic synthesis",
+  "historyViewPdf": "View PDF report",
+  "historyViewOfficialPdf": "View Official Diagnostic PDF",
+  "pdfShareReport": "Share report",
+  "pdfCopiedUrl": "Report URL copied: {url}",
+  "@pdfCopiedUrl": {
+    "placeholders": {
+      "url": {}
+    }
+  },
+  "pdfReportTitle": "AgriAI Diagnostic Report: {sampleId}",
+  "@pdfReportTitle": {
+    "placeholders": {
+      "sampleId": {}
+    }
+  },
+  "pdfCropRisk": "Target crop: {crop}  •  Risk: {risk}",
+  "@pdfCropRisk": {
+    "placeholders": {
+      "crop": {},
+      "risk": {}
+    }
+  },
+  "pdfSummaryTitle": "Agronomic Diagnostic Summary",
+  "pdfFallbackSummary": "Comprehensive multimodal report generated by EfficientNetB0 CNN and XGBoost Soil models.",
+  "pdfEndpoint": "Official Report Endpoint:",
+  "pdfBackendAvailable": "Report available on backend database",
+  "pdfOpening": "Opening PDF document: {url}",
+  "@pdfOpening": {
+    "placeholders": {
+      "url": {}
+    }
+  },
+  "pdfDownloadOpen": "Download / Open Official PDF",
+  "prescriptionTitle": "Prescription Details",
+  "prescriptionDefaultTitle": "Intervention Remedy",
+  "prescriptionDefaultDosage": "Standard dose",
+  "prescriptionDefaultAction": "Prescribed Action",
+  "prescriptionDefaultAdvisory": "Follow label recommendations.",
+  "prescriptionCropCategory": "Crop: {crop}  •  Category: {category}",
+  "@prescriptionCropCategory": {
+    "placeholders": {
+      "crop": {},
+      "category": {}
+    }
+  },
+  "prescriptionDosageTitle": "Prescribed Dosage & Application Rate",
+  "prescriptionAdvisoryTitle": "Agronomic Field Advisory",
+  "prescriptionRationaleTitle": "Etiological Rationale",
+  "prescriptionPrecaution": "Agronomist precaution: Always wear protective masks during application. Spray during early morning (6:00 - 9:00 AM) or late afternoon to avoid leaf scorching.",
+  "cropLibraryTitle": "Crop Pathology Library",
+  "cropOptimalPh": "Optimal pH",
+  "cropOptimalEc": "Optimal EC",
+  "cropRecognizedConditions": "Recognized Pathologies & Conditions:",
+  "languageChooseTitle": "Choose Language",
+  "languagePreferred": "Select Preferred Language",
+  "languageDescription": "AgriAI provides native multilingual crop diagnostic reports, prescriptions, and voice-ready text.",
+  "languageEnglishSubtitle": "Default international format",
+  "languageHindiSubtitle": "Comprehensive agricultural guidance in Hindi",
+  "languageGujaratiSubtitle": "Farmer-friendly regional guidance in Gujarati",
+  "languageConfirm": "Confirm & Continue",
+  "settingsTestSuccess": "Successfully connected to AgriAI backend server!",
+  "settingsTestFailed": "Connection failed. Verify server is running at {url}",
+  "@settingsTestFailed": {
+    "placeholders": {
+      "url": {}
+    }
+  },
+  "settingsBackendConfig": "Backend Server Configuration",
+  "settingsQuickPresets": "Quick Presets:",
+  "settingsTestingLink": "Testing link…",
+  "settingsSaveTest": "Save & Test Connection",
+  "settingsDarkModeHint": "Optimize contrast for direct field sunlight",
+  "settingsVersion": "AgriAI App Version",
+  "settingsVersionDescription": "v1.0.0 (EfficientNetB0 + XGBoost Multimodal)",
+  "helpTitle": "Agronomy & AI Guidelines",
+  "helpMultimodalEngine": "Multimodal AI Decision Engine",
+  "helpEngineDescription": "AgriAI combines leaf image classification with soil fertility analytics. Cross-modal rules check agronomic plausibility before providing recommendations.",
+  "helpLeafPhoto": "Leaf Photography Protocols",
+  "helpLeafTip1": "Capture in bright, indirect sunlight to prevent glare and deep shadows.",
+  "helpLeafTip2": "Frame the primary leaf lesion in the center of the image.",
+  "helpLeafTip3": "Review Grad-CAM heatmaps to see which leaf areas influenced the prediction.",
+  "helpSoilSampling": "Soil Sampling & Sensor Rules",
+  "helpSoilTip1": "Collect 5–10 core samples in a zigzag pattern across the root zone (15–20 cm deep).",
+  "helpSoilTip2": "Air-dry and sieve samples before laboratory or probe testing.",
+  "helpSoilTip3": "Review SHAP feature contributions to identify limiting nutrients.",
+  "helpSalinityHazard": "Salinity & Alkalinity Hazard Alert",
+  "helpSalinityDescription": "High electrical conductivity or pH can limit water and nutrient uptake. Follow local agronomic advice before applying amendments.",
+  "helpSupportedCrops": "Supported Crops & Pathogens",
+  "soilShapTitleResult": "Local SHAP Feature Attributions",
+  "diseaseResultTitleScreen": "Leaf Vision Diagnosis",
+  "diseaseVisionTitle": "Leaf Disease Vision",
+  "diseaseSelectPhotoFirst": "Please select or capture a leaf photo first.",
+  "integratedResultTitle": "Integrated Multimodal Advisory",
+  "resultRecordTitle": "Record: {sampleId}",
+  "@resultRecordTitle": {
+    "placeholders": {
+      "sampleId": {}
+    }
+  },
+  "resultRiskLabel": "{risk} Risk",
+  "@resultRiskLabel": {
+    "placeholders": {
+      "risk": {}
+    }
+  },
+  "resultFeatureValue": "{feature} (Value: {value})",
+  "@resultFeatureValue": {
+    "placeholders": {
+      "feature": {},
+      "value": {}
+    }
+  },
+  "@resultValueLabel": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "@resultCropLabel": {
+    "placeholders": {
+      "crop": {}
+    }
+  },
+  "imageAddPrompt": "Add a crop leaf photo",
+  "imagePhotoInstructions": "Choose a clear JPG or PNG from your phone or take a photo.",
+  "prescriptionTargetDosage": "Target: {target}\nDosage: {dosage}",
+  "@prescriptionTargetDosage": {
+    "placeholders": {
+      "target": {},
+      "dosage": {}
+    }
+  },
+  "displaySoilAmendment": "Soil amendment",
+  "displayNoChemical": "No chemical fertilizer",
+  "displaySupplement": "Nutrient supplement",
+  "displayImmediateApplication": "Immediate application",
+  "displayStandardUrgency": "Standard",
+  "integratedPlantProtectionTitle": "Plant Protection & Bio-Control Prescriptions",
+  "integratedWarningCropMismatch": "Crop mismatch: selected {crop}, while the image shows {disease}. Recommendations may be inaccurate.",
+  "@integratedWarningCropMismatch": {
+    "placeholders": {
+      "crop": {},
+      "disease": {}
+    }
+  },
+  "integratedWarningLowConfidence": "Low vision confidence ({confidence}%). Capture a clear leaf photo in natural light.",
+  "@integratedWarningLowConfidence": {
+    "placeholders": {
+      "confidence": {}
+    }
+  },
+  "integratedWarningUnpaired": "The leaf image and soil test may come from different plots; combined recommendations are not verified.",
+  "integratedWarningSalinity": "High salinity or alkalinity (EC {ec} µS/cm, pH {ph}). Stop chemical fertilizers and seek local agronomic advice.",
+  "@integratedWarningSalinity": {
+    "placeholders": {
+      "ec": {},
+      "ph": {}
+    }
+  },
+  "integratedSummaryOptimal": "{crop} shows healthy foliage and balanced soil. Continue routine crop care and irrigation.",
+  "@integratedSummaryOptimal": {
+    "placeholders": {
+      "crop": {}
+    }
+  },
+  "integratedSummaryBiotic": "A leaf pathogen was identified ({disease}). Soil nutrients are stable. Apply targeted plant protection; do not add extra fertilizer.",
+  "@integratedSummaryBiotic": {
+    "placeholders": {
+      "disease": {}
+    }
+  },
+  "integratedSummarySoilDeficit": "{crop} shows nutrient deficiencies. Apply the prescribed soil-informed amendments.",
+  "@integratedSummarySoilDeficit": {
+    "placeholders": {
+      "crop": {}
+    }
+  },
+  "integratedSummaryCompleted": "The multimodal assessment for {crop} is complete. Review the plant-protection and soil-health guidance.",
+  "displayPositiveImpact": "Supports healthy classification",
+  "displayNegativeImpact": "Reduces healthy classification",
+  "commonFarmer": "Farmer",
+  "displayRiskLow": "Low",
+  "displayRiskModerate": "Moderate",
+  "displayRiskHigh": "High",
+  "displayRiskSevere": "Severe",
+  "displayDiseaseHealthy": "Healthy",
+  "displayDiseaseEarlyLeafSpot": "Early leaf spot",
+  "displayDiseaseWilt": "Wilt",
+  "displayDiseaseLeafCurl": "Leaf curl",
+  "displayDiseaseLittleLeaf": "Little leaf",
+  "displayDiseaseMagnesiumDeficiency": "Magnesium deficiency",
+  "displayDiseaseMosaic": "Mosaic",
+  "displayDiseaseNitrogenDeficiency": "Nitrogen deficiency",
+  "displayDiseasePestDamage": "Pest damage",
+  "displayDiseasePotassiumDeficiency": "Potassium deficiency",
+  "displayDiseaseAlternariaBlight": "Alternaria leaf blight",
+  "displayDiseaseBacterialBlight": "Bacterial leaf blight",
+  "displayDiseaseCercosporaSpot": "Cercospora leaf spot",
+  "displayDiseaseInsectInfection": "Insect infection",
+  "displayDiseasePowderyMildew": "Powdery mildew",
+  "displayDiseaseAlgalSpot": "Algal leaf spot",
+  "displayDiseaseAnthracnose": "Anthracnose",
+  "displayDiseaseFungalInfection": "Fungal infection",
+  "displayDiseasePhosphorusDeficiency": "Phosphorus deficiency",
+  "displayDiseaseBacterialSpot": "Bacterial leaf spot",
+  "displayDiseaseBlackSpot": "Black spot",
+  "displayDiseaseRust": "Rust",
+  "displayDiseasePeast": "Pest-related disease",
+  "displayDiseaseAnthracnoseCercospora": "Anthracnose / Cercospora",
+  "@integratedSummaryCompleted": {
+    "placeholders": {
+      "crop": {}
+    }
+  }
 }

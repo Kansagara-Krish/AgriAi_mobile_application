@@ -1,174 +1,185 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import '../l10n/app_localizations.dart';
+import '../l10n/display_value_localizer.dart';
 import '../providers/app_provider.dart';
 import '../constants/theme.dart';
-import '../components/connection_status_badge.dart';
+import '../components/diagnostic_tool_card.dart';
+import '../components/agri_floating_bottom_bar.dart';
+import '../components/agri_adaptive_header.dart';
+import '../components/agri_app_drawer.dart';
+import 'main_navigation_shell.dart';
 import 'leaf_disease_screen.dart';
 import 'soil_form_screen.dart';
 import 'integrated_advisory_screen.dart';
 import 'history_screen.dart';
 import 'history_details_screen.dart';
 import 'crop_library_screen.dart';
-import 'profile_screen.dart';
-import 'settings_screen.dart';
-import 'help_screen.dart';
-import 'language_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({Key? key}) : super(key: key);
+  const DashboardScreen({super.key});
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends State<DashboardScreen> {
-  int _bottomNavIndex = 0;
+class _DashboardScreenState extends State<DashboardScreen>
+    with AutomaticKeepAliveClientMixin {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<AppProvider>(context, listen: false);
-      provider.fetchHistory();
+      if (provider.history.isEmpty) {
+        provider.fetchHistory();
+      }
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
+    final inShell = MainNavigationShell.maybeOf(context) != null;
+    final l10n = AppLocalizations.of(context)!;
     final provider = Provider.of<AppProvider>(context);
     final profile = provider.profile;
-    final farmerName = profile['name'] ?? 'Farmer';
-    final location = profile['location'] ?? 'Gujarat, India';
+    final user = provider.currentUser;
+    final farmerName =
+        user?['full_name'] as String? ?? profile['name'] ?? l10n.commonFarmer;
+    final location =
+        user?['village_city'] as String? ??
+        user?['state'] as String? ??
+        profile['location'] ??
+        'Gujarat, India';
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('AgriAI Farm Portal'),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 14.0),
-            child: Center(child: ConnectionStatusBadge()),
+      key: _scaffoldKey,
+      drawerEnableOpenDragGesture: true,
+      drawer: const AgriAppDrawer(),
+      body: CustomScrollView(
+        physics: const BouncingScrollPhysics(),
+        slivers: [
+          AgriAdaptiveSliverHeader(
+            title: l10n.dashboardTitle,
+            tagline: l10n.appTagline,
+            onMenuPressed: () => _scaffoldKey.currentState?.openDrawer(),
           ),
-        ],
-      ),
-      drawer: _buildDrawer(context),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 12),
+            sliver: SliverToBoxAdapter(
+              child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Farmer Welcome Banner
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppTheme.primaryDarkGreen, AppTheme.secondaryGreen],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppTheme.primaryDarkGreen.withOpacity(0.3),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 30,
-                    backgroundColor: Colors.white,
-                    child: Text(
-                      farmerName.isNotEmpty ? farmerName[0] : 'F',
-                      style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: AppTheme.primaryGreen),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Welcome, $farmerName!',
-                          style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            const Icon(Icons.location_on, color: Colors.amberAccent, size: 14),
-                            const SizedBox(width: 4),
-                            Text(
-                              location,
-                              style: const TextStyle(color: Colors.white70, fontSize: 13),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.edit, color: Colors.white70, size: 20),
-                    onPressed: () {
-                      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
-                    },
-                  ),
-                ],
-              ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final isCompact = constraints.maxWidth < 360;
+                return _buildWelcomeCard(
+                  context,
+                  l10n,
+                  farmerName,
+                  location,
+                  isCompact,
+                );
+              },
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 18),
 
             // Diagnostic Tools Section
-            const Text(
-              'Diagnostic AI Tools',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.primaryDarkGreen),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.dashboardDiagnosticTools,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 21,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF13251B),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.appTagline,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF6D776F),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                OutlinedButton(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const LeafDiseaseScreen(),
+                      ),
+                    );
+                  },
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 44),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    side: const BorderSide(color: Color(0xFFD0D8D2)),
+                    foregroundColor: const Color(0xFF145B44),
+                    shape: const StadiumBorder(),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(l10n.dashboardViewAll),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.arrow_forward_rounded, size: 18),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
-            _toolActionCard(
-              title: 'Leaf Disease Vision Detection',
-              desc: 'Deep CNN vision classification across 40 pathological classes with Grad-CAM heatmaps.',
-              icon: Icons.center_focus_strong_rounded,
-              color: AppTheme.primaryGreen,
-              onTap: () {
-                Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LeafDiseaseScreen()));
-              },
-            ),
-            const SizedBox(height: 10),
-            _toolActionCard(
-              title: 'Soil Health & SHAP Analytics',
-              desc: 'Evaluate 23 physicochemical and spectral sensor features using XGBoost decision trees.',
-              icon: Icons.terrain_rounded,
-              color: AppTheme.secondaryGreen,
-              onTap: () {
-                Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SoilFormScreen()));
-              },
-            ),
-            const SizedBox(height: 10),
-            _toolActionCard(
-              title: 'Full Multimodal Decision Advisory',
-              desc: 'Synthesize foliar disease images with soil nutrients for unified chemical remedies.',
-              icon: Icons.hub_rounded,
-              color: const Color(0xFF00796B),
-              isFeatured: true,
-              onTap: () {
-                Navigator.of(context).push(MaterialPageRoute(builder: (_) => const IntegratedAdvisoryScreen()));
-              },
-            ),
+            const SizedBox(height: 14),
+            _buildDiagnosticCards(context, l10n),
             const SizedBox(height: 24),
 
             // Supported Cash & Fruit Crops
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Supported Crop Models',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.primaryDarkGreen),
+                Expanded(
+                  child: Text(
+                    l10n.dashboardSupportedModels,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.primaryDarkGreen,
+                    ),
+                  ),
                 ),
                 TextButton(
                   onPressed: () {
-                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CropLibraryScreen()));
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const CropLibraryScreen(),
+                      ),
+                    );
                   },
-                  child: const Text('View All', style: TextStyle(color: AppTheme.secondaryGreen)),
+                  child: Text(
+                    l10n.dashboardViewAll,
+                    style: const TextStyle(color: AppTheme.secondaryGreen),
+                  ),
                 ),
               ],
             ),
@@ -177,11 +188,31 @@ class _DashboardScreenState extends State<DashboardScreen> {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  _cropChip('Guava', 'Psidium guajava', Icons.eco),
-                  _cropChip('Papaya', 'Carica papaya', Icons.spa),
-                  _cropChip('Brinjal', 'Solanum melongena', Icons.grass),
-                  _cropChip('Castor', 'Ricinus communis', Icons.energy_savings_leaf),
-                  _cropChip('Cumin', 'Cuminum cyminum', Icons.grain),
+                  _cropChip(
+                    l10n.cropGuava.split(' (').first,
+                    'Psidium guajava',
+                    Icons.eco,
+                  ),
+                  _cropChip(
+                    l10n.cropPapaya.split(' (').first,
+                    'Carica papaya',
+                    Icons.spa,
+                  ),
+                  _cropChip(
+                    l10n.cropBrinjal.split(' (').first,
+                    'Solanum melongena',
+                    Icons.grass,
+                  ),
+                  _cropChip(
+                    l10n.cropCastor.split(' (').first,
+                    'Ricinus communis',
+                    Icons.energy_savings_leaf,
+                  ),
+                  _cropChip(
+                    l10n.cropCumin.split(' (').first,
+                    'Cuminum cyminum',
+                    Icons.grain,
+                  ),
                 ],
               ),
             ),
@@ -191,15 +222,34 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Recent Field Diagnoses',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.primaryDarkGreen),
+                Expanded(
+                  child: Text(
+                    l10n.dashboardRecentFieldDiagnoses,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.primaryDarkGreen,
+                    ),
+                  ),
                 ),
                 TextButton(
                   onPressed: () {
-                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HistoryScreen()));
+                    final shell = MainNavigationShell.maybeOf(context);
+                    if (shell != null) {
+                      shell.switchTab(3);
+                    } else {
+                      provider.markHistoryAsViewed();
+                      Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const HistoryScreen()),
+                      );
+                    }
                   },
-                  child: const Text('Archives', style: TextStyle(color: AppTheme.secondaryGreen)),
+                  child: Text(
+                    l10n.dashboardArchives,
+                    style: const TextStyle(color: AppTheme.secondaryGreen),
+                  ),
                 ),
               ],
             ),
@@ -207,13 +257,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             if (provider.history.isEmpty)
               Card(
                 color: AppTheme.accentLight,
-                child: const Padding(
-                  padding: EdgeInsets.all(20.0),
+                child: Padding(
+                  padding: const EdgeInsets.all(20.0),
                   child: Center(
                     child: Text(
-                      'No diagnosis records yet. Try running Leaf Disease Vision or Multimodal Advisory!',
+                      l10n.dashboardEmptyHistory,
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 13, color: AppTheme.primaryDarkGreen),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppTheme.primaryDarkGreen,
+                      ),
                     ),
                   ),
                 ),
@@ -227,84 +280,213 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       backgroundColor: AppTheme.accentLight,
                       child: Icon(Icons.eco, color: AppTheme.primaryGreen),
                     ),
-                    title: Text('${item.crop} (${item.sampleId})', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                    subtitle: Text('${item.leafDisease ?? item.soilStatus ?? "Integrated"} • Risk: ${item.overallRiskLevel ?? "Low"}'),
+                    title: Text(
+                      '${localizedCrop(item.crop, l10n)} (${item.sampleId})',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                    subtitle: Text(
+                      '${localizedDiagnosis(item.leafDisease ?? item.soilStatus ?? l10n.integratedAdvisory, l10n)} • ${l10n.historyRiskLabel(localizedRisk(item.overallRiskLevel ?? "Low", l10n))}',
+                    ),
                     trailing: const Icon(Icons.chevron_right, size: 20),
                     onTap: () {
-                      Navigator.of(context).push(MaterialPageRoute(builder: (_) => HistoryDetailsScreen(record: item)));
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => HistoryDetailsScreen(record: item),
+                        ),
+                      );
                     },
                   ),
                 );
               }),
-          ],
-        ),
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _bottomNavIndex,
-        selectedItemColor: AppTheme.primaryGreen,
-        unselectedItemColor: Colors.grey,
-        type: BottomNavigationBarType.fixed,
-        onTap: (idx) {
-          setState(() => _bottomNavIndex = idx);
-          if (idx == 1) {
-            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LeafDiseaseScreen()));
-          } else if (idx == 2) {
-            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const IntegratedAdvisoryScreen()));
-          } else if (idx == 3) {
-            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HistoryScreen()));
-          }
-        },
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.dashboard_rounded), label: 'Dashboard'),
-          BottomNavigationBarItem(icon: Icon(Icons.center_focus_strong), label: 'Leaf Vision'),
-          BottomNavigationBarItem(icon: Icon(Icons.hub_rounded), label: 'Advisory'),
-          BottomNavigationBarItem(icon: Icon(Icons.history_rounded), label: 'Archives'),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
+      bottomNavigationBar:
+          inShell ? null : const AgriFloatingBottomBar(currentIndex: 0),
     );
   }
 
-  Widget _toolActionCard({
-    required String title,
-    required String desc,
-    required IconData icon,
-    required Color color,
-    required VoidCallback onTap,
-    bool isFeatured = false,
-  }) {
-    return Card(
-      elevation: isFeatured ? 4 : 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: isFeatured ? BorderSide(color: color, width: 1.5) : BorderSide.none,
+  Widget _buildDiagnosticCards(BuildContext context, AppLocalizations l10n) {
+    final cards = [
+      DiagnosticToolCard(
+        title: l10n.dashboardLeafTool,
+        description: l10n.dashboardLeafToolDesc,
+        cardType: DiagnosticCardType.leafVision,
+        onTap: () {
+          final shell = MainNavigationShell.maybeOf(context);
+          if (shell != null) {
+            shell.switchTab(1);
+          } else {
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const LeafDiseaseScreen()),
+            );
+          }
+        },
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 28,
-                backgroundColor: color.withOpacity(0.12),
-                child: Icon(icon, color: color, size: 28),
+      DiagnosticToolCard(
+        title: l10n.dashboardSoilTool,
+        description: l10n.dashboardSoilToolDesc,
+        cardType: DiagnosticCardType.soilAnalytics,
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const SoilFormScreen()),
+          );
+        },
+      ),
+      DiagnosticToolCard(
+        title: l10n.dashboardAdvisoryTool,
+        description: l10n.dashboardAdvisoryToolDesc,
+        cardType: DiagnosticCardType.multimodalAdvisory,
+        onTap: () {
+          final shell = MainNavigationShell.maybeOf(context);
+          if (shell != null) {
+            shell.switchTab(2);
+          } else {
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const IntegratedAdvisoryScreen()),
+            );
+          }
+        },
+      ),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= 720) {
+          final crossAxisCount = constraints.maxWidth >= 1050 ? 3 : 2;
+          final cardWidth =
+              (constraints.maxWidth - (crossAxisCount - 1) * 14) / crossAxisCount;
+          return Wrap(
+            spacing: 14,
+            runSpacing: 14,
+            children: cards
+                .map(
+                  (card) => SizedBox(
+                    width: cardWidth,
+                    child: card,
+                  ),
+                )
+                .toList(),
+          );
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            cards[0],
+            const SizedBox(height: 14),
+            cards[1],
+            const SizedBox(height: 14),
+            cards[2],
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildWelcomeCard(
+    BuildContext context,
+    AppLocalizations l10n,
+    String farmerName,
+    String location,
+    bool isCompact,
+  ) {
+    final initial = farmerName.trim().isNotEmpty
+        ? farmerName.trim().substring(0, 1).toUpperCase()
+        : 'F';
+
+    return Container(
+      constraints: BoxConstraints(minHeight: isCompact ? 118 : 138),
+      padding: EdgeInsets.fromLTRB(
+        isCompact ? 16 : 20,
+        isCompact ? 14 : 18,
+        isCompact ? 16 : 20,
+        isCompact ? 14 : 18,
+      ),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF145B44), Color(0xFF0E4A3A)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF145B44).withValues(alpha: 0.18),
+            blurRadius: 14,
+            offset: const Offset(0, 7),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: isCompact ? 68 : 82,
+            height: isCompact ? 68 : 82,
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              initial,
+              style: const TextStyle(
+                color: Color(0xFF145B44),
+                fontSize: 34,
+                fontWeight: FontWeight.w800,
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            ),
+          ),
+          SizedBox(width: isCompact ? 12 : 18),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.dashboardWelcomeFarmer(farmerName),
+                  maxLines: isCompact ? 2 : 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: isCompact ? 17 : 20,
+                    height: 1.12,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
                   children: [
-                    Text(title, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: color)),
-                    const SizedBox(height: 4),
-                    Text(desc, style: const TextStyle(fontSize: 12, color: Colors.black87, height: 1.3)),
+                    const Icon(
+                      Icons.location_on_rounded,
+                      color: Color(0xFFFFC44D),
+                      size: 18,
+                    ),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: Text(
+                        location,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
-              ),
-              const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
-            ],
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -324,118 +506,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
         children: [
           Icon(icon, color: AppTheme.primaryGreen, size: 24),
           const SizedBox(height: 8),
-          Text(name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+          Text(
+            name,
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+          ),
           const SizedBox(height: 2),
           Text(
             scientific,
-            style: const TextStyle(fontSize: 10, fontStyle: FontStyle.italic, color: Colors.black54),
+            style: const TextStyle(
+              fontSize: 10,
+              fontStyle: FontStyle.italic,
+              color: Colors.black54,
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDrawer(BuildContext context) {
-    return Drawer(
-      child: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          DrawerHeader(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [AppTheme.primaryDarkGreen, AppTheme.primaryGreen],
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: const [
-                Icon(Icons.eco_rounded, size: 48, color: Colors.white),
-                SizedBox(height: 10),
-                Text('AgriAI Precision Agriculture', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
-                Text('Decision-Support Platform', style: TextStyle(color: Colors.white70, fontSize: 12)),
-              ],
-            ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.dashboard, color: AppTheme.primaryGreen),
-            title: const Text('Dashboard'),
-            onTap: () => Navigator.of(context).pop(),
-          ),
-          ListTile(
-            leading: const Icon(Icons.center_focus_strong, color: AppTheme.primaryGreen),
-            title: const Text('Leaf Disease Vision'),
-            onTap: () {
-              Navigator.of(context).pop();
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LeafDiseaseScreen()));
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.terrain, color: AppTheme.primaryGreen),
-            title: const Text('Soil Health Form'),
-            onTap: () {
-              Navigator.of(context).pop();
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SoilFormScreen()));
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.hub, color: AppTheme.primaryGreen),
-            title: const Text('Multimodal Advisory'),
-            onTap: () {
-              Navigator.of(context).pop();
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const IntegratedAdvisoryScreen()));
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.history, color: AppTheme.primaryGreen),
-            title: const Text('Diagnostic Archives'),
-            onTap: () {
-              Navigator.of(context).pop();
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HistoryScreen()));
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.library_books, color: AppTheme.primaryGreen),
-            title: const Text('Crop Pathology Library'),
-            onTap: () {
-              Navigator.of(context).pop();
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CropLibraryScreen()));
-            },
-          ),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.person, color: AppTheme.secondaryGreen),
-            title: const Text('Farmer Profile'),
-            onTap: () {
-              Navigator.of(context).pop();
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.translate, color: AppTheme.secondaryGreen),
-            title: const Text('Language / ભાષા / भाषा'),
-            onTap: () {
-              Navigator.of(context).pop();
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LanguageScreen()));
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.settings, color: AppTheme.secondaryGreen),
-            title: const Text('System Settings'),
-            onTap: () {
-              Navigator.of(context).pop();
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.help_outline, color: AppTheme.secondaryGreen),
-            title: const Text('Help & Agronomy Rules'),
-            onTap: () {
-              Navigator.of(context).pop();
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HelpScreen()));
-            },
           ),
         ],
       ),

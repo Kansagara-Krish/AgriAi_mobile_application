@@ -12,3 +12,15 @@ from .diagnostic import (
     HealthResponse,
     ModelStatusResponse
 )
+from .document import (
+    DocumentUploadResponse,
+    DocumentItem,
+    DocumentListResponse
+)
+from .chat import (
+    ChatRequest,
+    ChatResponse,
+    SourceReference,
+    MessageItem,
+    ConversationHistoryResponse
+)

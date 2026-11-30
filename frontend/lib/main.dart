@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -43,7 +44,44 @@ class AgriAiApp extends StatelessWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
+      builder: (context, child) {
+        final backgroundColor = provider.isDarkMode
+            ? AppTheme.darkTheme.scaffoldBackgroundColor
+            : AppTheme.lightTheme.scaffoldBackgroundColor;
+        final overlayStyle = SystemUiOverlayStyle(
+          statusBarColor: backgroundColor,
+          statusBarIconBrightness: provider.isDarkMode
+              ? Brightness.light
+              : Brightness.dark,
+          systemNavigationBarColor: backgroundColor,
+          systemNavigationBarIconBrightness: provider.isDarkMode
+              ? Brightness.light
+              : Brightness.dark,
+          systemNavigationBarDividerColor: backgroundColor,
+        );
+
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: overlayStyle,
+          child: ColoredBox(
+            color: backgroundColor,
+            child: SafeArea(
+              child: ScrollConfiguration(
+                behavior: const AgriScrollBehavior(),
+                child: child ?? const SizedBox.shrink(),
+              ),
+            ),
+          ),
+        );
+      },
       home: const SplashScreen(),
     );
   }
+}
+
+class AgriScrollBehavior extends MaterialScrollBehavior {
+  const AgriScrollBehavior();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics());
 }

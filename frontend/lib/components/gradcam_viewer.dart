@@ -1,6 +1,9 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
+
 import '../constants/theme.dart';
+import '../l10n/app_localizations.dart';
 
 class GradCamViewer extends StatefulWidget {
   final String? gradcamBase64;
@@ -26,16 +29,18 @@ class _GradCamViewerState extends State<GradCamViewer> {
 
   @override
   Widget build(BuildContext context) {
-    final hasBase64 = widget.gradcamBase64 != null && widget.gradcamBase64!.isNotEmpty;
+    final l10n = AppLocalizations.of(context)!;
+    final hasBase64 =
+        widget.gradcamBase64 != null && widget.gradcamBase64!.isNotEmpty;
     final hasUrl = widget.gradcamUrl != null && widget.gradcamUrl!.isNotEmpty;
 
     if (!hasBase64 && !hasUrl) {
       return Card(
         color: AppTheme.accentLight,
-        child: const Padding(
-          padding: EdgeInsets.all(16.0),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
           child: Text(
-            'Grad-CAM heatmap not available for this prediction.',
+            l10n.gradcamUnavailable,
             style: TextStyle(fontStyle: FontStyle.italic),
           ),
         ),
@@ -53,7 +58,7 @@ class _GradCamViewerState extends State<GradCamViewer> {
           height: 240,
         );
       } catch (_) {
-        heatmapImageWidget = const Center(child: Text('Failed to render base64 heatmap'));
+        heatmapImageWidget = Center(child: Text(l10n.gradcamRenderFailed));
       }
     } else {
       heatmapImageWidget = Image.network(
@@ -61,7 +66,7 @@ class _GradCamViewerState extends State<GradCamViewer> {
         fit: BoxFit.cover,
         width: double.infinity,
         height: 240,
-        errorBuilder: (_, _, _) => const Center(child: Text('Unable to load heatmap image')),
+        errorBuilder: (_, _, _) => Center(child: Text(l10n.gradcamLoadFailed)),
       );
     }
 
@@ -77,7 +82,11 @@ class _GradCamViewerState extends State<GradCamViewer> {
             color: AppTheme.primaryDarkGreen,
             child: Row(
               children: [
-                const Icon(Icons.remove_red_eye_rounded, color: Colors.amberAccent, size: 20),
+                const Icon(
+                  Icons.remove_red_eye_rounded,
+                  color: Colors.amberAccent,
+                  size: 20,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -96,18 +105,18 @@ class _GradCamViewerState extends State<GradCamViewer> {
                     });
                   },
                   child: Text(
-                    _showComparison ? 'Heatmap Only' : 'Compare',
-                    style: const TextStyle(color: Colors.amberAccent, fontSize: 13),
+                    _showComparison ? l10n.gradcamOnly : l10n.gradcamCompare,
+                    style: const TextStyle(
+                      color: Colors.amberAccent,
+                      fontSize: 13,
+                    ),
                   ),
-                )
+                ),
               ],
             ),
           ),
           if (!_showComparison)
-            Opacity(
-              opacity: _opacity,
-              child: heatmapImageWidget,
-            )
+            Opacity(opacity: _opacity, child: heatmapImageWidget)
           else
             Row(
               children: [
@@ -119,17 +128,22 @@ class _GradCamViewerState extends State<GradCamViewer> {
                         ? Image.network(
                             widget.originalImageUrl!,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => const Center(child: Icon(Icons.image, size: 40)),
+                            errorBuilder: (_, _, _) => const Center(
+                              child: Icon(Icons.image, size: 40),
+                            ),
                           )
-                        : const Center(child: Icon(Icons.photo, size: 40, color: Colors.grey)),
+                        : const Center(
+                            child: Icon(
+                              Icons.photo,
+                              size: 40,
+                              color: Colors.grey,
+                            ),
+                          ),
                   ),
                 ),
                 const SizedBox(width: 2),
                 Expanded(
-                  child: SizedBox(
-                    height: 200,
-                    child: heatmapImageWidget,
-                  ),
+                  child: SizedBox(height: 200, child: heatmapImageWidget),
                 ),
               ],
             ),
@@ -140,7 +154,10 @@ class _GradCamViewerState extends State<GradCamViewer> {
               children: [
                 Row(
                   children: [
-                    const Text('Heatmap Intensity: ', style: TextStyle(fontSize: 12)),
+                    Text(
+                      l10n.gradcamIntensity,
+                      style: const TextStyle(fontSize: 12),
+                    ),
                     Expanded(
                       child: Slider(
                         value: _opacity,
@@ -158,9 +175,12 @@ class _GradCamViewerState extends State<GradCamViewer> {
                 ),
                 Row(
                   children: [
-                    _buildLegendItem(Colors.red, 'High Pathological Influence (Lesion)'),
+                    _buildLegendItem(Colors.red, l10n.gradcamHighInfluence),
                     const SizedBox(width: 12),
-                    _buildLegendItem(Colors.blue, 'Healthy / Leaf Background'),
+                    _buildLegendItem(
+                      Colors.blue,
+                      l10n.gradcamHealthyBackground,
+                    ),
                   ],
                 ),
               ],

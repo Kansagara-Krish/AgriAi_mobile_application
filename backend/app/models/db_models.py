@@ -1,5 +1,5 @@
 import datetime
-from sqlalchemy import Column, Integer, String, Float, DateTime, Text, Boolean
+from sqlalchemy import Column, Integer, String, Float, DateTime, Text, Boolean, ForeignKey
 from sqlalchemy.orm import declarative_base
 
 Base = declarative_base()
@@ -42,6 +42,7 @@ class DiagnosisRecord(Base):
     
     # Report Reference
     report_pdf_filename = Column(String(255), nullable=True)
+    is_viewed = Column(Boolean, default=False, nullable=False)
 
     def to_dict(self):
         import json
@@ -67,5 +68,139 @@ class DiagnosisRecord(Base):
             "plant_protection_advisory": json.loads(self.plant_protection_advisory_json) if self.plant_protection_advisory_json else [],
             "agronomic_summary": self.agronomic_summary,
             "warnings": json.loads(self.warnings_json) if self.warnings_json else [],
-            "report_pdf_filename": self.report_pdf_filename
+            "report_pdf_filename": self.report_pdf_filename,
+            "is_viewed": bool(self.is_viewed) if self.is_viewed is not None else False
+        }
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    email = Column(String(254), unique=True, index=True, nullable=False)
+    password_hash = Column(String(255), nullable=False)
+    role = Column(String(20), nullable=False, default="farmer")
+    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+    is_active = Column(Boolean, nullable=False, default=True)
+
+
+class FarmerProfile(Base):
+    __tablename__ = "farmer_profiles"
+
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    full_name = Column(String(120), nullable=False)
+    mobile_number = Column(String(20), nullable=False)
+    country = Column(String(80), nullable=False, default="India")
+    state = Column(String(100), nullable=False, default="Gujarat")
+    district = Column(String(100), nullable=True)
+    village_city = Column(String(120), nullable=True)
+    preferred_language = Column(String(2), nullable=False, default="en")
+    farm_name = Column(String(120), nullable=True)
+    crops_cultivated = Column(Text, nullable=True)
+    farm_size = Column(Float, nullable=True)
+    irrigation_method = Column(String(100), nullable=True)
+    farming_experience = Column(Integer, nullable=True)
+
+
+class RevokedToken(Base):
+    __tablename__ = "revoked_auth_tokens"
+
+    token_id = Column(String(36), primary_key=True)
+    expires_at = Column(DateTime, nullable=False)
+
+
+class DocumentRecord(Base):
+    """
+    Metadata record for uploaded agricultural reference documents and PDFs.
+    Tracks ingestion state, chunk counts, page counts, and topic tagging.
+    """
+    __tablename__ = "document_records"
+
+    document_id = Column(String(64), primary_key=True, index=True)
+    document_name = Column(String(255), nullable=False)
+    file_path = Column(String(500), nullable=False)
+    file_size_bytes = Column(Integer, nullable=False)
+    page_count = Column(Integer, default=0, nullable=False)
+    chunk_count = Column(Integer, default=0, nullable=False)
+    status = Column(String(30), default="completed", nullable=False)  # completed, failed, processing
+    error_message = Column(Text, nullable=True)
+    crop = Column(String(50), nullable=True)
+    topic = Column(String(100), nullable=True)
+    uploaded_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+
+    def to_dict(self):
+        return {
+            "document_id": self.document_id,
+            "document_name": self.document_name,
+            "file_size_bytes": self.file_size_bytes,
+            "page_count": self.page_count,
+            "chunk_count": self.chunk_count,
+            "status": self.status,
+            "error_message": self.error_message,
+            "crop": self.crop,
+            "topic": self.topic,
+            "uploaded_by_user_id": self.uploaded_by_user_id,
+            "created_at": self.created_at.isoformat() if self.created_at else None
+        }
+
+
+class ChatConversation(Base):
+    """
+    Conversation entity grouping chat turns between a user and AgriAI chatbot.
+    Enforces user isolation and multi-turn context retention.
+    """
+    __tablename__ = "chat_conversations"
+
+    conversation_id = Column(String(64), primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    title = Column(String(200), nullable=True)
+    detected_language = Column(String(10), default="en", nullable=False)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow, nullable=False)
+
+    def to_dict(self):
+        return {
+            "conversation_id": self.conversation_id,
+            "user_id": self.user_id,
+            "title": self.title,
+            "detected_language": self.detected_language,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None
+        }
+
+
+class ChatMessage(Base):
+    """
+    Individual message turn within a ChatConversation.
+    Stores user queries, grounded assistant answers, intent, and source citations.
+    """
+    __tablename__ = "chat_messages"
+
+    id = Column(Integer, primary_key=True, autoincrement=True, index=True)
+    conversation_id = Column(String(64), ForeignKey("chat_conversations.conversation_id", ondelete="CASCADE"), nullable=False, index=True)
+    sender = Column(String(20), nullable=False)  # "user" or "assistant"
+    message = Column(Text, nullable=False)
+    language = Column(String(10), default="en", nullable=False)
+    intent = Column(String(50), nullable=True)
+    diagnosis_id = Column(String(64), nullable=True)
+    sources_json = Column(Text, nullable=True)
+    warnings_json = Column(Text, nullable=True)
+    follow_up_required = Column(Boolean, default=False, nullable=False)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+
+    def to_dict(self):
+        import json
+        return {
+            "id": self.id,
+            "conversation_id": self.conversation_id,
+            "sender": self.sender,
+            "message": self.message,
+            "language": self.language,
+            "intent": self.intent,
+            "diagnosis_id": self.diagnosis_id,
+            "sources": json.loads(self.sources_json) if self.sources_json else [],
+            "warnings": json.loads(self.warnings_json) if self.warnings_json else [],
+            "follow_up_required": self.follow_up_required,
+            "created_at": self.created_at.isoformat() if self.created_at else None
         }

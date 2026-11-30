@@ -10,9 +10,11 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.database.repository import SqliteDiagnosisRepository
+from app.database.repository import BaseDiagnosisRepository, SqliteDiagnosisRepository
+from app.database.mongo import is_mongo_connected
 from app.api.deps import (
     get_db,
+    get_diagnosis_repo,
     get_cnn_service,
     get_soil_service,
     get_kb_service,
@@ -120,8 +122,11 @@ def check_models_status(
     """Returns deployment status of all machine learning models and knowledge bases."""
     db_ok = False
     try:
-        db.execute(text("SELECT 1"))
-        db_ok = True
+        if is_mongo_connected():
+            db_ok = True
+        else:
+            db.execute(text("SELECT 1"))
+            db_ok = True
     except Exception:
         db_ok = False
 
@@ -145,7 +150,8 @@ def check_models_status(
 async def predict_leaf_disease(
     image: UploadFile = File(..., description="Leaf image file (JPEG/PNG)"),
     crop: Optional[str] = Form(None, description="Optional target crop hint"),
-    cnn: CNNLeafDiseaseService = Depends(get_cnn_service)
+    cnn: CNNLeafDiseaseService = Depends(get_cnn_service),
+    repo: BaseDiagnosisRepository = Depends(get_diagnosis_repo)
 ):
     """
     Analyzes an uploaded leaf image using the EfficientNetB0 SavedModel.
@@ -193,6 +199,26 @@ async def predict_leaf_disease(
     image_url = f"/uploads/{unique_filename}"
     gradcam_url = f"/uploads/{gradcam_filename}" if gradcam_filename else None
 
+    # Persist captured testing data and images to MongoDB Atlas
+    try:
+        sample_id = f"SMP-{uuid.uuid4().hex[:8].upper()}"
+        repo.create({
+            "sample_id": sample_id,
+            "crop": crop.capitalize() if crop else detected_crop,
+            "diagnosis_type": "leaf_only",
+            "image_filename": unique_filename,
+            "image_url": image_url,
+            "leaf_disease": pred_class,
+            "leaf_confidence": result["confidence"],
+            "top_3_predictions": [t.model_dump() for t in top3_list],
+            "gradcam_filename": gradcam_filename,
+            "gradcam_url": gradcam_url,
+            "agronomic_summary": f"Leaf vision diagnosis: {pred_class} with {result['confidence']}% confidence.",
+            "overall_risk_level": "High" if "healthy" not in pred_class.lower() else "Low"
+        })
+    except Exception as e:
+        print(f"Leaf diagnosis auto-save note: {e}")
+
     return LeafDiseasePredictionResponse(
         crop=crop.capitalize() if crop else detected_crop,
         predicted_class=pred_class,
@@ -211,7 +237,8 @@ async def predict_leaf_disease(
 @router.post("/soil/predict", response_model=SoilPredictionResponse, tags=["Soil Health"])
 def predict_soil_health(
     request: SoilPredictionRequest,
-    soil: SoilHealthService = Depends(get_soil_service)
+    soil: SoilHealthService = Depends(get_soil_service),
+    repo: BaseDiagnosisRepository = Depends(get_diagnosis_repo)
 ):
     """
     Evaluates soil physicochemical and spectral sensor parameters using XGBoost.
@@ -237,6 +264,24 @@ def predict_soil_health(
         )
         for sf in result.get("top_shap_features", [])
     ]
+
+    # Persist soil testing data to MongoDB Atlas
+    try:
+        sample_id = f"SMP-{uuid.uuid4().hex[:8].upper()}"
+        repo.create({
+            "sample_id": sample_id,
+            "crop": crop_name,
+            "diagnosis_type": "soil_only",
+            "soil_status": result["status"],
+            "soil_confidence": result["confidence"],
+            "soil_p_healthy": result["p_healthy"],
+            "soil_readings": readings_dict,
+            "soil_shap_features": [sf.model_dump() for sf in shap_features],
+            "agronomic_summary": f"Soil health evaluation for {crop_name}: {result['status']} ({result['confidence']}% confidence).",
+            "overall_risk_level": "Low" if result["status"] == "Healthy" else "High"
+        })
+    except Exception as e:
+        print(f"Soil diagnosis auto-save note: {e}")
 
     return SoilPredictionResponse(
         crop=result["crop"],
@@ -342,8 +387,8 @@ async def analyze_multimodal(
     elif soil_res and not leaf_res:
         diag_type = "soil_only"
 
-    # Persist record in SQLite Database
-    repo = SqliteDiagnosisRepository(db)
+    # Persist record in MongoDB Atlas (or fallback SQLite)
+    repo = get_diagnosis_repo(db)
     record_data = {
         "sample_id": sample_id,
         "crop": crop_val.capitalize(),
@@ -475,8 +520,8 @@ def list_history(
     crop: Optional[str] = Query(None),
     db: Session = Depends(get_db)
 ):
-    """Retrieves chronological list of historical diagnosis records from SQLite."""
-    repo = SqliteDiagnosisRepository(db)
+    """Retrieves chronological list of historical diagnosis records from MongoDB Atlas / SQLite."""
+    repo = get_diagnosis_repo(db)
     records = repo.list_all(skip=skip, limit=limit, crop=crop)
     return {
         "status": "success",
@@ -493,7 +538,7 @@ def get_history_detail(
     db: Session = Depends(get_db)
 ):
     """Retrieves comprehensive details of a single diagnosis record by id or sample_id."""
-    repo = SqliteDiagnosisRepository(db)
+    repo = get_diagnosis_repo(db)
     record = None
     if record_id.isdigit():
         record = repo.get_by_id(int(record_id))
@@ -509,13 +554,39 @@ def get_history_detail(
     return record
 
 
+@router.post("/history/mark-viewed", tags=["History"])
+def mark_all_history_viewed(
+    db: Session = Depends(get_db)
+):
+    """Marks all unseen diagnosis records as viewed."""
+    repo = get_diagnosis_repo(db)
+    updated_count = repo.mark_all_viewed()
+    return {"status": "success", "marked_viewed": updated_count}
+
+
+@router.patch("/history/{record_id}/viewed", tags=["History"])
+def mark_single_history_viewed(
+    record_id: int,
+    db: Session = Depends(get_db)
+):
+    """Marks a specific diagnosis record as viewed."""
+    repo = get_diagnosis_repo(db)
+    success = repo.mark_as_viewed(record_id)
+    if not success:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Diagnosis record '{record_id}' not found."
+        )
+    return {"status": "success", "id": record_id, "is_viewed": True}
+
+
 @router.delete("/history/{record_id}", tags=["History"])
 def delete_history_record(
     record_id: int,
     db: Session = Depends(get_db)
 ):
     """Deletes a diagnosis record by ID."""
-    repo = SqliteDiagnosisRepository(db)
+    repo = get_diagnosis_repo(db)
     success = repo.delete(record_id)
     if not success:
         raise HTTPException(
@@ -539,7 +610,7 @@ def download_pdf_report(
     Downloads or streams the generated PDF report for a given diagnosis ID or sample ID.
     If the PDF does not exist on disk, it is dynamically generated from the archived record.
     """
-    repo = SqliteDiagnosisRepository(db)
+    repo = get_diagnosis_repo(db)
     record = None
     if record_id.isdigit():
         record = repo.get_by_id(int(record_id))

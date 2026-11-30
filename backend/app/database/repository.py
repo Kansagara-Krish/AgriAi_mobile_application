@@ -31,6 +31,14 @@ class BaseDiagnosisRepository(ABC):
     def delete(self, record_id: int) -> bool:
         pass
 
+    @abstractmethod
+    def mark_all_viewed(self) -> int:
+        pass
+
+    @abstractmethod
+    def mark_as_viewed(self, record_id: int) -> bool:
+        pass
+
 
 class SqliteDiagnosisRepository(BaseDiagnosisRepository):
     """
@@ -88,5 +96,20 @@ class SqliteDiagnosisRepository(BaseDiagnosisRepository):
         if not record:
             return False
         self.db.delete(record)
+        self.db.commit()
+        return True
+
+    def mark_all_viewed(self) -> int:
+        updated = self.db.query(DiagnosisRecord).filter(DiagnosisRecord.is_viewed == False).update(
+            {"is_viewed": True}, synchronize_session="fetch"
+        )
+        self.db.commit()
+        return updated
+
+    def mark_as_viewed(self, record_id: int) -> bool:
+        record = self.db.query(DiagnosisRecord).filter(DiagnosisRecord.id == record_id).first()
+        if not record:
+            return False
+        record.is_viewed = True
         self.db.commit()
         return True

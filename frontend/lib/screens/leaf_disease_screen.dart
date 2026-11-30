@@ -1,24 +1,36 @@
 import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../providers/app_provider.dart';
 import '../constants/theme.dart';
 import '../components/image_picker_component.dart';
 import '../components/crop_selector_dropdown.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/display_value_localizer.dart';
+import '../components/agri_floating_bottom_bar.dart';
+import '../components/agri_adaptive_header.dart';
+import '../components/agri_app_drawer.dart';
 import 'disease_result_screen.dart';
+import 'main_navigation_shell.dart';
 
 class LeafDiseaseScreen extends StatefulWidget {
-  const LeafDiseaseScreen({Key? key}) : super(key: key);
+  const LeafDiseaseScreen({super.key});
 
   @override
   State<LeafDiseaseScreen> createState() => _LeafDiseaseScreenState();
 }
 
-class _LeafDiseaseScreenState extends State<LeafDiseaseScreen> {
+class _LeafDiseaseScreenState extends State<LeafDiseaseScreen>
+    with AutomaticKeepAliveClientMixin {
   String _selectedCrop = 'Guava';
   Uint8List? _imageBytes;
   String? _filename;
   bool _isDiagnosing = false;
+
+  @override
+  bool get wantKeepAlive => true;
 
   void _onImageSelected(Uint8List bytes, String filename) {
     setState(() {
@@ -36,9 +48,9 @@ class _LeafDiseaseScreenState extends State<LeafDiseaseScreen> {
 
   void _runInference() async {
     if (_imageBytes == null || _filename == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select or capture a leaf photo first.')),
-      );
+      final l10n = AppLocalizations.of(context)!;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.diseaseSelectPhotoFirst)));
       return;
     }
 
@@ -54,14 +66,21 @@ class _LeafDiseaseScreenState extends State<LeafDiseaseScreen> {
 
       if (mounted) {
         Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => DiseaseResultScreen(result: result)),
+          MaterialPageRoute(
+            builder: (_) => DiseaseResultScreen(result: result),
+          ),
         );
       }
     } catch (e) {
       if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Inference Error: $e'),
+            content: Text(
+              l10n.diseaseInferenceError(
+                localizedErrorDetails(e.toString(), l10n),
+              ),
+            ),
             backgroundColor: AppTheme.alertRed,
           ),
         );
@@ -73,18 +92,31 @@ class _LeafDiseaseScreenState extends State<LeafDiseaseScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
+    final inShell = MainNavigationShell.maybeOf(context) != null;
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Leaf Disease Vision'),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Text(
-              'Target Cultivated Crop:',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppTheme.primaryDarkGreen),
+      drawer: const AgriAppDrawer(),
+      body: CustomScrollView(
+        physics: const BouncingScrollPhysics(),
+        slivers: [
+          AgriAdaptiveSliverHeader(
+            title: l10n.diseaseVisionTitle,
+            tagline: l10n.onboardingTitle1,
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.all(16),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+            Text(
+              l10n.diseaseTargetCrop,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+                color: AppTheme.primaryDarkGreen,
+              ),
             ),
             const SizedBox(height: 6),
             CropSelectorDropdown(
@@ -102,15 +134,33 @@ class _LeafDiseaseScreenState extends State<LeafDiseaseScreen> {
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
-              onPressed: (_isDiagnosing || _imageBytes == null) ? null : _runInference,
+              onPressed: (_isDiagnosing || _imageBytes == null)
+                  ? null
+                  : _runInference,
               icon: _isDiagnosing
-                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
                   : const Icon(Icons.search),
-              label: Text(_isDiagnosing ? 'Running EfficientNetB0 Inference...' : 'Diagnose Leaf Pathogen'),
+              label: Text(
+                _isDiagnosing
+                    ? l10n.diseaseRunningInference
+                    : l10n.diseaseRunInference,
+              ),
             ),
-          ],
-        ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
+      bottomNavigationBar:
+          inShell ? null : const AgriFloatingBottomBar(currentIndex: 1),
     );
   }
 }

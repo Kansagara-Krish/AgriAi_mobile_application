@@ -259,6 +259,7 @@ class DiagnosisRecordModel {
   final List<dynamic> fertilizerPrescriptions;
   final List<dynamic> plantProtectionAdvisory;
   final List<dynamic> warnings;
+  final bool isViewed;
 
   DiagnosisRecordModel({
     required this.id,
@@ -278,6 +279,7 @@ class DiagnosisRecordModel {
     this.fertilizerPrescriptions = const [],
     this.plantProtectionAdvisory = const [],
     this.warnings = const [],
+    this.isViewed = false,
   });
 
   factory DiagnosisRecordModel.fromJson(Map<String, dynamic> json) {
@@ -299,8 +301,72 @@ class DiagnosisRecordModel {
       fertilizerPrescriptions: json['fertilizer_prescriptions'] as List<dynamic>? ?? [],
       plantProtectionAdvisory: json['plant_protection_advisory'] as List<dynamic>? ?? [],
       warnings: json['warnings'] as List<dynamic>? ?? [],
+      isViewed: json['is_viewed'] == true || json['isViewed'] == true,
     );
   }
+
+  DiagnosisRecordModel copyWith({
+    int? id,
+    String? sampleId,
+    String? timestamp,
+    String? crop,
+    String diagnosisType = 'integrated',
+    bool? isPairedSample,
+    String? leafDisease,
+    double? leafConfidence,
+    String? gradcamFilename,
+    String? soilStatus,
+    double? soilConfidence,
+    String? overallRiskLevel,
+    String? agronomicSummary,
+    String? reportPdfFilename,
+    List<dynamic>? fertilizerPrescriptions,
+    List<dynamic>? plantProtectionAdvisory,
+    List<dynamic>? warnings,
+    bool? isViewed,
+  }) {
+    return DiagnosisRecordModel(
+      id: id ?? this.id,
+      sampleId: sampleId ?? this.sampleId,
+      timestamp: timestamp ?? this.timestamp,
+      crop: crop ?? this.crop,
+      diagnosisType: diagnosisType,
+      isPairedSample: isPairedSample ?? this.isPairedSample,
+      leafDisease: leafDisease ?? this.leafDisease,
+      leafConfidence: leafConfidence ?? this.leafConfidence,
+      gradcamFilename: gradcamFilename ?? this.gradcamFilename,
+      soilStatus: soilStatus ?? this.soilStatus,
+      soilConfidence: soilConfidence ?? this.soilConfidence,
+      overallRiskLevel: overallRiskLevel ?? this.overallRiskLevel,
+      agronomicSummary: agronomicSummary ?? this.agronomicSummary,
+      reportPdfFilename: reportPdfFilename ?? this.reportPdfFilename,
+      fertilizerPrescriptions: fertilizerPrescriptions ?? this.fertilizerPrescriptions,
+      plantProtectionAdvisory: plantProtectionAdvisory ?? this.plantProtectionAdvisory,
+      warnings: warnings ?? this.warnings,
+      isViewed: isViewed ?? this.isViewed,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'sample_id': sampleId,
+    'timestamp': timestamp,
+    'crop': crop,
+    'diagnosis_type': diagnosisType,
+    'is_paired_sample': isPairedSample,
+    'leaf_disease': leafDisease,
+    'leaf_confidence': leafConfidence,
+    'gradcam_filename': gradcamFilename,
+    'soil_status': soilStatus,
+    'soil_confidence': soilConfidence,
+    'overall_risk_level': overallRiskLevel,
+    'agronomic_summary': agronomicSummary,
+    'report_pdf_filename': reportPdfFilename,
+    'fertilizer_prescriptions': fertilizerPrescriptions,
+    'plant_protection_advisory': plantProtectionAdvisory,
+    'warnings': warnings,
+    'is_viewed': isViewed,
+  };
 }
 
 class CropModel {
