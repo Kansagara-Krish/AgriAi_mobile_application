@@ -160,6 +160,96 @@ abstract class AppLocalizations {
   /// **'Integrated Advisory'**
   String get navIntegrated;
 
+  /// No description provided for @chatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with AgriAI'**
+  String get chatTitle;
+
+  /// No description provided for @chatSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get practical answers about crop health and farm care.'**
+  String get chatSubtitle;
+
+  /// No description provided for @chatWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your farming assistant'**
+  String get chatWelcomeTitle;
+
+  /// No description provided for @chatWelcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a question in English, Gujarati, or Hindi. Answers are grounded in AgriAI\'s crop and soil knowledge.'**
+  String get chatWelcomeBody;
+
+  /// No description provided for @chatTryAsking.
+  ///
+  /// In en, this message translates to:
+  /// **'Try asking'**
+  String get chatTryAsking;
+
+  /// No description provided for @chatSuggestionDisease.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I identify a leaf disease?'**
+  String get chatSuggestionDisease;
+
+  /// No description provided for @chatSuggestionSoil.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I do about poor soil health?'**
+  String get chatSuggestionSoil;
+
+  /// No description provided for @chatSuggestionCropCare.
+  ///
+  /// In en, this message translates to:
+  /// **'How can I improve my crop yield?'**
+  String get chatSuggestionCropCare;
+
+  /// No description provided for @chatInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about your crop...'**
+  String get chatInputHint;
+
+  /// No description provided for @chatNewConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new chat'**
+  String get chatNewConversation;
+
+  /// No description provided for @chatConnectionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re using the offline demo. To chat, sign in with an online account or create one while connected to the AgriAI server.'**
+  String get chatConnectionRequired;
+
+  /// No description provided for @chatSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get chatSignIn;
+
+  /// No description provided for @chatCreateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get chatCreateAccount;
+
+  /// No description provided for @chatResponseFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Message couldn\'t be sent: {details}'**
+  String chatResponseFailed(Object details);
+
+  /// No description provided for @chatSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge sources'**
+  String get chatSources;
+
   /// No description provided for @navHistory.
   ///
   /// In en, this message translates to:

@@ -1,3 +1,4 @@
+from types import SimpleNamespace
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -84,6 +85,24 @@ def _as_user_response(user: Any, profile: Any) -> UserResponse:
         irrigation_method=profile.irrigation_method,
         farming_experience=profile.farming_experience,
     )
+
+
+def extract_user_identity(target: Any) -> Any:
+    """Normalizes SQLite User ORM model and MongoDB (user_dict, profile_dict) tuple."""
+    if isinstance(target, tuple) and len(target) == 2 and isinstance(target[0], dict):
+        user_dict = target[0]
+        return SimpleNamespace(
+            id=user_dict.get("id"),
+            email=user_dict.get("email"),
+            role=user_dict.get("role", "farmer"),
+        )
+    if isinstance(target, dict):
+        return SimpleNamespace(
+            id=target.get("id"),
+            email=target.get("email"),
+            role=target.get("role", "farmer"),
+        )
+    return target
 
 
 def get_current_user(

@@ -26,7 +26,7 @@ Supported crops include **Guava**, **Papaya**, **Brinjal**, **Castor**, and **Cu
 - **Local Embedding Engine:** `Horizon-Labs/multilingual-embedding-small` generates 1024-dimensional normalized vector embeddings supporting cross-lingual retrieval.
 - **Synchronized Vector Store:** Dual-tier architecture using **ChromaDB** as the canonical persistent document store and **FAISS** (`IndexFlatIP`) for ultra-fast vector retrieval with automated restart rebuilds and cache-level deduplication.
 - **Deterministic Chunking:** Document ingestion strictly enforces `chunk_overlap = 20` and `chunk_size = 500`.
-- **Grounded Explainer Layer:** Local LLM explainer (Qwen3 / Grounded Rule Engine) explaining diagnosis records, Grad-CAM, SHAP, and PDFs without hallucinations or ungrounded prescriptions.
+- **Grounded Explainer Layer:** Supports OpenAI (`gpt-4o`), local Qwen3 (`transformers` / `gguf`), and a deterministic Grounded Rule Engine fallback to explain diagnosis records, Grad-CAM, SHAP, and PDFs without hallucinations or ungrounded prescriptions.
 - **Multilingual Support:** Answers in the user's native language (**English**, **Gujarati**, **Hindi**) with automated Unicode script detection.
 
 ### 5. Authentication & Farmer Profile
@@ -38,6 +38,23 @@ Supported crops include **Guava**, **Papaya**, **Brinjal**, **Castor**, and **Cu
 - **Persistent Bottom Navigation:** Unified `MainNavigationShell` preserving page state across Dashboard, Leaf Vision, Advisory, and History with zero tab-switching reloads.
 - **Animated Active Indicator:** Smooth, moving dock indicator for active tab transitions.
 - **Adaptive Collapsible Header:** Scroll-driven responsive contraction/expansion with backend connectivity status indicator.
+
+---
+
+## RAG & AI Model Specifications
+
+All RAG and LLM parameters are configured in `backend/app/core/config.py` and overridable via `backend/.env`:
+
+| Parameter / Component | Value / Implementation | Source File |
+|---|---|---|
+| **Primary LLM** | OpenAI `gpt-4o` (`LLM_MODEL_TYPE="openai"`, `temperature=0.2`, `max_new_tokens=512`), with local Qwen3 (`transformers`/`gguf`) & deterministic Grounded Rule Engine fallback | `backend/app/services/llm_service.py` |
+| **Embedding Model** | `Horizon-Labs/multilingual-embedding-small` (1024-dimensional, L2-normalized) | `backend/app/services/embedding_service.py` |
+| **Chunk Size** | `500` characters (`CHUNK_SIZE = 500`), boundary-aware splitting (`\n\n`, `\n`, `. `, `। `, `? `, `! `) | `backend/app/services/document_service.py` |
+| **Chunk Overlap** | `20` characters (`CHUNK_OVERLAP = 20`) | `backend/app/services/document_service.py` |
+| **PDF Extraction & Guards** | PyMuPDF (`fitz`) with `pypdf` fallback; `.pdf` + `%PDF-` magic header check; `MAX_PDF_SIZE_MB = 25` | `backend/app/services/document_service.py` |
+| **Vector Stores & Sync** | Canonical persistent **ChromaDB** + fast **FAISS** (`IndexFlatIP` cosine similarity) mapped via `id_map.json`, with auto-rebuild on startup/delete | `backend/app/services/vector_store_service.py` |
+| **Retrieval Settings** | `TOP_K = 5`, `SIMILARITY_THRESHOLD = 0.35`, optional `crop_filter` | `backend/app/services/chat_service.py` |
+| **Chat Memory Window** | `CHAT_HISTORY_WINDOW = 10` turns (last 6 turns sent in LLM context) | `backend/app/services/chat_service.py` |
 
 ---
 
@@ -194,7 +211,7 @@ Set-Location backend
 The project includes production-ready Docker and Render configurations:
 - **Dockerfile**: Self-contained container setup with CPU-optimized PyTorch and TensorFlow runtimes.
 - **docker-compose.yml**: Orchestrates backend services with volume-persisted databases.
-- **render.yaml**: Render deployment blueprint (see [DEPLOYMENT_RENDER.md](DEPLOYMENT_RENDER.md) for step-by-step instructions).
+- **render.yaml**: Render deployment blueprint.
 
 ---
 

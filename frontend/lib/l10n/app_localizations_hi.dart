@@ -40,6 +40,55 @@ class AppLocalizationsHi extends AppLocalizations {
   String get navIntegrated => 'एकीकृत सलाह';
 
   @override
+  String get chatTitle => 'AgriAI से चैट करें';
+
+  @override
+  String get chatSubtitle => 'फसल के स्वास्थ्य और खेती पर उपयोगी जवाब पाएं।';
+
+  @override
+  String get chatWelcomeTitle => 'आपका कृषि सहायक';
+
+  @override
+  String get chatWelcomeBody =>
+      'अंग्रेज़ी, गुजराती या हिंदी में सवाल पूछें। जवाब AgriAI की फसल और मिट्टी संबंधी जानकारी पर आधारित हैं।';
+
+  @override
+  String get chatTryAsking => 'यह पूछकर देखें';
+
+  @override
+  String get chatSuggestionDisease => 'पत्तियों की बीमारी की पहचान कैसे करूं?';
+
+  @override
+  String get chatSuggestionSoil => 'मिट्टी का स्वास्थ्य खराब हो तो क्या करें?';
+
+  @override
+  String get chatSuggestionCropCare => 'मैं अपनी फसल की पैदावार कैसे बढ़ाऊं?';
+
+  @override
+  String get chatInputHint => 'अपनी फसल के बारे में पूछें...';
+
+  @override
+  String get chatNewConversation => 'नई बातचीत शुरू करें';
+
+  @override
+  String get chatConnectionRequired =>
+      'आप ऑफ़लाइन डेमो इस्तेमाल कर रहे हैं। चैट के लिए ऑनलाइन खाते से साइन इन करें या AgriAI सर्वर से जुड़कर नया खाता बनाएं।';
+
+  @override
+  String get chatSignIn => 'साइन इन करें';
+
+  @override
+  String get chatCreateAccount => 'खाता बनाएं';
+
+  @override
+  String chatResponseFailed(Object details) {
+    return 'संदेश नहीं भेजा जा सका: $details';
+  }
+
+  @override
+  String get chatSources => 'ज्ञान के स्रोत';
+
+  @override
   String get navHistory => 'इतिहास';
 
   @override

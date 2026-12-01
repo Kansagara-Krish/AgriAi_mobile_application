@@ -5,6 +5,7 @@ import '../constants/theme.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 import '../screens/crop_library_screen.dart';
+import '../screens/chat_screen.dart';
 import '../screens/help_screen.dart';
 import '../screens/history_screen.dart';
 import '../screens/integrated_advisory_screen.dart';
@@ -96,6 +97,18 @@ class AgriAppDrawer extends StatelessWidget {
               Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const SoilFormScreen()),
               );
+            },
+          ),
+          ListTile(
+            leading: const Icon(
+              Icons.chat_bubble_outline_rounded,
+              color: AppTheme.primaryGreen,
+            ),
+            title: Text(l10n.chatTitle),
+            onTap: () {
+              Navigator.of(context).pop();
+              Navigator.of(context)
+                  .push(MaterialPageRoute(builder: (_) => const ChatScreen()));
             },
           ),
           ListTile(

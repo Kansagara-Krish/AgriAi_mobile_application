@@ -2,11 +2,11 @@ import pytest
 
 from app.services.intent_service import IntentService
 from app.services.language_service import LanguageService
-from app.services.llm_service import LocalLLMService
+from app.services.llm_service import OpenAILLMService
 
 @pytest.fixture
 def llm():
-    return LocalLLMService()
+    return OpenAILLMService(openai_api_key="")
 
 def test_intent_classification_multilingual():
     # Grad-CAM

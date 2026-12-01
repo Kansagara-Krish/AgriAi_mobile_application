@@ -16,6 +16,7 @@ import 'integrated_advisory_screen.dart';
 import 'history_screen.dart';
 import 'history_details_screen.dart';
 import 'crop_library_screen.dart';
+import 'chat_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -74,241 +75,254 @@ class _DashboardScreenState extends State<DashboardScreen>
             padding: const EdgeInsets.fromLTRB(16, 18, 16, 12),
             sliver: SliverToBoxAdapter(
               child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final isCompact = constraints.maxWidth < 360;
-                return _buildWelcomeCard(
-                  context,
-                  l10n,
-                  farmerName,
-                  location,
-                  isCompact,
-                );
-              },
-            ),
-            const SizedBox(height: 18),
-
-            // Diagnostic Tools Section
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.dashboardDiagnosticTools,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 21,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF13251B),
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        l10n.appTagline,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF6D776F),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                OutlinedButton(
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const LeafDiseaseScreen(),
-                      ),
-                    );
-                  },
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 44),
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    side: const BorderSide(color: Color(0xFFD0D8D2)),
-                    foregroundColor: const Color(0xFF145B44),
-                    shape: const StadiumBorder(),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(l10n.dashboardViewAll),
-                      const SizedBox(width: 4),
-                      const Icon(Icons.arrow_forward_rounded, size: 18),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            _buildDiagnosticCards(context, l10n),
-            const SizedBox(height: 24),
-
-            // Supported Cash & Fruit Crops
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.dashboardSupportedModels,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.primaryDarkGreen,
-                    ),
-                  ),
-                ),
-                TextButton(
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const CropLibraryScreen(),
-                      ),
-                    );
-                  },
-                  child: Text(
-                    l10n.dashboardViewAll,
-                    style: const TextStyle(color: AppTheme.secondaryGreen),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _cropChip(
-                    l10n.cropGuava.split(' (').first,
-                    'Psidium guajava',
-                    Icons.eco,
-                  ),
-                  _cropChip(
-                    l10n.cropPapaya.split(' (').first,
-                    'Carica papaya',
-                    Icons.spa,
-                  ),
-                  _cropChip(
-                    l10n.cropBrinjal.split(' (').first,
-                    'Solanum melongena',
-                    Icons.grass,
-                  ),
-                  _cropChip(
-                    l10n.cropCastor.split(' (').first,
-                    'Ricinus communis',
-                    Icons.energy_savings_leaf,
-                  ),
-                  _cropChip(
-                    l10n.cropCumin.split(' (').first,
-                    'Cuminum cyminum',
-                    Icons.grain,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // Recent Diagnoses List
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.dashboardRecentFieldDiagnoses,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.primaryDarkGreen,
-                    ),
-                  ),
-                ),
-                TextButton(
-                  onPressed: () {
-                    final shell = MainNavigationShell.maybeOf(context);
-                    if (shell != null) {
-                      shell.switchTab(3);
-                    } else {
-                      provider.markHistoryAsViewed();
-                      Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const HistoryScreen()),
-                      );
-                    }
-                  },
-                  child: Text(
-                    l10n.dashboardArchives,
-                    style: const TextStyle(color: AppTheme.secondaryGreen),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            if (provider.history.isEmpty)
-              Card(
-                color: AppTheme.accentLight,
-                child: Padding(
-                  padding: const EdgeInsets.all(20.0),
-                  child: Center(
-                    child: Text(
-                      l10n.dashboardEmptyHistory,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: AppTheme.primaryDarkGreen,
-                      ),
-                    ),
-                  ),
-                ),
-              )
-            else
-              ...provider.history.take(3).map((item) {
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  child: ListTile(
-                    leading: const CircleAvatar(
-                      backgroundColor: AppTheme.accentLight,
-                      child: Icon(Icons.eco, color: AppTheme.primaryGreen),
-                    ),
-                    title: Text(
-                      '${localizedCrop(item.crop, l10n)} (${item.sampleId})',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                      ),
-                    ),
-                    subtitle: Text(
-                      '${localizedDiagnosis(item.leafDisease ?? item.soilStatus ?? l10n.integratedAdvisory, l10n)} • ${l10n.historyRiskLabel(localizedRisk(item.overallRiskLevel ?? "Low", l10n))}',
-                    ),
-                    trailing: const Icon(Icons.chevron_right, size: 20),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => HistoryDetailsScreen(record: item),
-                        ),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isCompact = constraints.maxWidth < 360;
+                      return _buildWelcomeCard(
+                        context,
+                        l10n,
+                        farmerName,
+                        location,
+                        isCompact,
                       );
                     },
                   ),
-                );
-              }),
+                  const SizedBox(height: 18),
+                  _buildChatCard(context, l10n),
+                  const SizedBox(height: 24),
+
+                  // Diagnostic Tools Section
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.dashboardDiagnosticTools,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 21,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFF13251B),
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              l10n.appTagline,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Color(0xFF6D776F),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      OutlinedButton(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const LeafDiseaseScreen(),
+                            ),
+                          );
+                        },
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 44),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          side: const BorderSide(color: Color(0xFFD0D8D2)),
+                          foregroundColor: const Color(0xFF145B44),
+                          shape: const StadiumBorder(),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(l10n.dashboardViewAll),
+                            const SizedBox(width: 4),
+                            const Icon(Icons.arrow_forward_rounded, size: 18),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  _buildDiagnosticCards(context, l10n),
+                  const SizedBox(height: 24),
+
+                  // Supported Cash & Fruit Crops
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.dashboardSupportedModels,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.primaryDarkGreen,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const CropLibraryScreen(),
+                            ),
+                          );
+                        },
+                        child: Text(
+                          l10n.dashboardViewAll,
+                          style: const TextStyle(
+                            color: AppTheme.secondaryGreen,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _cropChip(
+                          l10n.cropGuava.split(' (').first,
+                          'Psidium guajava',
+                          Icons.eco,
+                        ),
+                        _cropChip(
+                          l10n.cropPapaya.split(' (').first,
+                          'Carica papaya',
+                          Icons.spa,
+                        ),
+                        _cropChip(
+                          l10n.cropBrinjal.split(' (').first,
+                          'Solanum melongena',
+                          Icons.grass,
+                        ),
+                        _cropChip(
+                          l10n.cropCastor.split(' (').first,
+                          'Ricinus communis',
+                          Icons.energy_savings_leaf,
+                        ),
+                        _cropChip(
+                          l10n.cropCumin.split(' (').first,
+                          'Cuminum cyminum',
+                          Icons.grain,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Recent Diagnoses List
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.dashboardRecentFieldDiagnoses,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.primaryDarkGreen,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          final shell = MainNavigationShell.maybeOf(context);
+                          if (shell != null) {
+                            shell.switchTab(3);
+                          } else {
+                            provider.markHistoryAsViewed();
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const HistoryScreen(),
+                              ),
+                            );
+                          }
+                        },
+                        child: Text(
+                          l10n.dashboardArchives,
+                          style: const TextStyle(
+                            color: AppTheme.secondaryGreen,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  if (provider.history.isEmpty)
+                    Card(
+                      color: AppTheme.accentLight,
+                      child: Padding(
+                        padding: const EdgeInsets.all(20.0),
+                        child: Center(
+                          child: Text(
+                            l10n.dashboardEmptyHistory,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppTheme.primaryDarkGreen,
+                            ),
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    ...provider.history.take(3).map((item) {
+                      return Card(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        child: ListTile(
+                          leading: const CircleAvatar(
+                            backgroundColor: AppTheme.accentLight,
+                            child: Icon(
+                              Icons.eco,
+                              color: AppTheme.primaryGreen,
+                            ),
+                          ),
+                          title: Text(
+                            '${localizedCrop(item.crop, l10n)} (${item.sampleId})',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
+                          ),
+                          subtitle: Text(
+                            '${localizedDiagnosis(item.leafDisease ?? item.soilStatus ?? l10n.integratedAdvisory, l10n)} • ${l10n.historyRiskLabel(localizedRisk(item.overallRiskLevel ?? "Low", l10n))}',
+                          ),
+                          trailing: const Icon(Icons.chevron_right, size: 20),
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    HistoryDetailsScreen(record: item),
+                              ),
+                            );
+                          },
+                        ),
+                      );
+                    }),
                 ],
               ),
             ),
           ),
         ],
       ),
-      bottomNavigationBar:
-          inShell ? null : const AgriFloatingBottomBar(currentIndex: 0),
+      bottomNavigationBar: inShell
+          ? null
+          : const AgriFloatingBottomBar(currentIndex: 0),
     );
   }
 
@@ -334,9 +348,8 @@ class _DashboardScreenState extends State<DashboardScreen>
         description: l10n.dashboardSoilToolDesc,
         cardType: DiagnosticCardType.soilAnalytics,
         onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const SoilFormScreen()),
-          );
+          Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const SoilFormScreen()));
         },
       ),
       DiagnosticToolCard(
@@ -349,7 +362,9 @@ class _DashboardScreenState extends State<DashboardScreen>
             shell.switchTab(2);
           } else {
             Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const IntegratedAdvisoryScreen()),
+              MaterialPageRoute(
+                builder: (_) => const IntegratedAdvisoryScreen(),
+              ),
             );
           }
         },
@@ -361,17 +376,13 @@ class _DashboardScreenState extends State<DashboardScreen>
         if (constraints.maxWidth >= 720) {
           final crossAxisCount = constraints.maxWidth >= 1050 ? 3 : 2;
           final cardWidth =
-              (constraints.maxWidth - (crossAxisCount - 1) * 14) / crossAxisCount;
+              (constraints.maxWidth - (crossAxisCount - 1) * 14) /
+              crossAxisCount;
           return Wrap(
             spacing: 14,
             runSpacing: 14,
             children: cards
-                .map(
-                  (card) => SizedBox(
-                    width: cardWidth,
-                    child: card,
-                  ),
-                )
+                .map((card) => SizedBox(width: cardWidth, child: card))
                 .toList(),
           );
         }
@@ -387,6 +398,75 @@ class _DashboardScreenState extends State<DashboardScreen>
           ],
         );
       },
+    );
+  }
+
+  Widget _buildChatCard(BuildContext context, AppLocalizations l10n) {
+    return Material(
+      color: const Color(0xFFEAF3EC),
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        onTap: () {
+          Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const ChatScreen()));
+        },
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFFD8E7DB)),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFD6EBDD),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.chat_bubble_outline_rounded,
+                  color: AppTheme.primaryDarkGreen,
+                ),
+              ),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.chatTitle,
+                      style: const TextStyle(
+                        color: Color(0xFF173B2A),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      l10n.chatSubtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF53665A),
+                        fontSize: 12,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Icon(
+                Icons.arrow_forward_rounded,
+                color: AppTheme.primaryDarkGreen,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

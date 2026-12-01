@@ -25,7 +25,7 @@ class ChatOrchestrationService:
       4. Multilingual Intent Classification & Crop Extraction
       5. Existing AgriAI Diagnosis & Decision Pipeline Grounding
       6. ChromaDB + FAISS RAG Retrieval
-      7. Qwen3 Local LLM / Grounded Rule Engine Synthesis
+      7. OpenAI (gpt-4o) Grounded Synthesis
       8. Safety Response Validation & Persistence
     """
 
@@ -130,8 +130,17 @@ class ChatOrchestrationService:
                 active_warnings.extend(diag_record.get("warnings", []))
                 if not crop_mentioned:
                     crop_mentioned = diag_record.get("crop")
-        else:
-            # Check latest user diagnosis if crop matches
+        # 6. Intent Classification (preliminary check before auto-attaching unrequested diagnosis)
+        has_explicit_diag = bool(agri_context and agri_context.get("leaf_disease"))
+        has_crop = bool(crop_mentioned or (agri_context and agri_context.get("crop")))
+        prelim_intent = IntentService.classify_intent(
+            message=user_message,
+            has_diagnosis=has_explicit_diag,
+            has_crop=has_crop
+        )
+
+        if not target_diag_id and prelim_intent != "crop_faq":
+            # Check latest diagnosis if crop matches and user is asking about their diagnosis/soil/recommendation
             recent_diagnoses = repo.list_all(limit=1, crop=crop_mentioned)
             if recent_diagnoses:
                 agri_context = recent_diagnoses[0]
@@ -140,7 +149,7 @@ class ChatOrchestrationService:
         if crop_mentioned and "crop" not in agri_context:
             agri_context["crop"] = crop_mentioned
 
-        # 6. Intent Classification
+        # Final Intent Classification
         has_diagnosis = bool(agri_context and agri_context.get("leaf_disease"))
         has_crop = bool(crop_mentioned or (agri_context and agri_context.get("crop")))
         intent = IntentService.classify_intent(
@@ -153,14 +162,15 @@ class ChatOrchestrationService:
 
         # 7. RAG Knowledge Base Retrieval
         rag_results = []
-        if intent in ["crop_faq", "recommendation_explanation", "diagnosis_explanation"]:
+        if intent in ["crop_faq", "recommendation_explanation", "diagnosis_explanation", "soil_explanation"]:
             try:
                 q_emb = self.embedding_service.embed_query(user_message)
                 rag_results = self.vector_store.search(
                     query_embedding=q_emb,
                     top_k=settings.TOP_K,
                     similarity_threshold=settings.SIMILARITY_THRESHOLD,
-                    crop_filter=crop_mentioned
+                    crop_filter=crop_mentioned,
+                    query_text=user_message,
                 )
             except Exception as e:
                 logger.error(f"Error during RAG retrieval: {e}")

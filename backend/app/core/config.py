@@ -44,15 +44,15 @@ class Settings(BaseSettings):
 
     # AI Models
     EMBEDDING_MODEL: str = "Horizon-Labs/multilingual-embedding-small"
-    LLM_MODEL_PATH: str = ""
-    LLM_MODEL_TYPE: str = "qwen3"  # qwen3, transformers, gguf, grounded_rule_engine
+    OPENAI_API_KEY: str = ""
+    OPENAI_MODEL: str = "gpt-4o"
     LLM_TEMPERATURE: float = 0.2
     LLM_MAX_NEW_TOKENS: int = 512
 
     # RAG Configuration
     CHUNK_SIZE: int = 500
     CHUNK_OVERLAP: int = 20
-    TOP_K: int = 5
+    TOP_K: int = 10
     SIMILARITY_THRESHOLD: float = 0.35
     MAX_PDF_SIZE_MB: int = 25
     CHAT_HISTORY_WINDOW: int = 10

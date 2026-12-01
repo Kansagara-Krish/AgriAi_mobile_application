@@ -185,7 +185,8 @@ class VectorStoreService:
         query_embedding: np.ndarray,
         top_k: int = 5,
         similarity_threshold: float = 0.35,
-        crop_filter: Optional[str] = None
+        crop_filter: Optional[str] = None,
+        query_text: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
         """
         Searches FAISS for top-k similar chunks, maps positions to chunk IDs,
@@ -240,6 +241,12 @@ class VectorStoreService:
         retrieved_docs = chroma_res.get("documents", [])
         retrieved_metas = chroma_res.get("metadatas", [])
 
+        # Optional lightweight hybrid lexical boost on candidates passing semantic threshold
+        query_tokens = []
+        if query_text:
+            stop = {"what", "which", "when", "where", "with", "that", "this", "from", "for", "and", "the", "are", "how", "should", "mentioned", "discussed"}
+            query_tokens = [t for t in query_text.lower().split() if len(t) > 3 and t not in stop]
+
         for cid, doc, meta in zip(retrieved_ids, retrieved_docs, retrieved_metas):
             # Apply crop filter if provided and present in metadata
             if crop_filter and meta:
@@ -247,16 +254,34 @@ class VectorStoreService:
                 if doc_crop and doc_crop.lower() != crop_filter.lower():
                     continue
 
+            base_score = candidate_scores.get(cid, 0.0)
+            rank_score = base_score
+            if query_tokens and doc:
+                doc_lower = doc.lower()
+                matches = sum(1 for tok in query_tokens if tok in doc_lower)
+                rank_score += min(matches * 0.025, 0.15)
+
             results.append({
                 "chunk_id": cid,
                 "text": doc,
                 "metadata": meta or {},
-                "score": round(candidate_scores.get(cid, 0.0), 4)
+                "score": round(base_score, 4),
+                "_rank_score": rank_score,
             })
 
-        # Sort by score descending
-        results.sort(key=lambda x: x["score"], reverse=True)
-        return results[:top_k]
+        # Sort by hybrid rank score descending and deduplicate identical chunk text
+        results.sort(key=lambda x: x["_rank_score"], reverse=True)
+        deduped = []
+        seen_texts = set()
+        for item in results:
+            item.pop("_rank_score", None)
+            norm_text = (item.get("text") or "").strip()
+            if norm_text and norm_text not in seen_texts:
+                seen_texts.add(norm_text)
+                deduped.append(item)
+                if len(deduped) >= top_k:
+                    break
+        return deduped
 
     def delete_document(self, document_id: str) -> int:
         """

@@ -40,6 +40,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navIntegrated => 'Integrated Advisory';
 
   @override
+  String get chatTitle => 'Chat with AgriAI';
+
+  @override
+  String get chatSubtitle =>
+      'Get practical answers about crop health and farm care.';
+
+  @override
+  String get chatWelcomeTitle => 'Your farming assistant';
+
+  @override
+  String get chatWelcomeBody =>
+      'Ask a question in English, Gujarati, or Hindi. Answers are grounded in AgriAI\'s crop and soil knowledge.';
+
+  @override
+  String get chatTryAsking => 'Try asking';
+
+  @override
+  String get chatSuggestionDisease => 'How can I identify a leaf disease?';
+
+  @override
+  String get chatSuggestionSoil => 'What should I do about poor soil health?';
+
+  @override
+  String get chatSuggestionCropCare => 'How can I improve my crop yield?';
+
+  @override
+  String get chatInputHint => 'Ask about your crop...';
+
+  @override
+  String get chatNewConversation => 'Start a new chat';
+
+  @override
+  String get chatConnectionRequired =>
+      'You\'re using the offline demo. To chat, sign in with an online account or create one while connected to the AgriAI server.';
+
+  @override
+  String get chatSignIn => 'Sign in';
+
+  @override
+  String get chatCreateAccount => 'Create account';
+
+  @override
+  String chatResponseFailed(Object details) {
+    return 'Message couldn\'t be sent: $details';
+  }
+
+  @override
+  String get chatSources => 'Knowledge sources';
+
+  @override
   String get navHistory => 'History';
 
   @override

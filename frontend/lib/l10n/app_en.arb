@@ -12,6 +12,26 @@
   "navHome": "Dashboard",
   "navDisease": "Leaf Vision",
   "navIntegrated": "Integrated Advisory",
+  "chatTitle": "Chat with AgriAI",
+  "chatSubtitle": "Get practical answers about crop health and farm care.",
+  "chatWelcomeTitle": "Your farming assistant",
+  "chatWelcomeBody": "Ask a question in English, Gujarati, or Hindi. Answers are grounded in AgriAI's crop and soil knowledge.",
+  "chatTryAsking": "Try asking",
+  "chatSuggestionDisease": "How can I identify a leaf disease?",
+  "chatSuggestionSoil": "What should I do about poor soil health?",
+  "chatSuggestionCropCare": "How can I improve my crop yield?",
+  "chatInputHint": "Ask about your crop...",
+  "chatNewConversation": "Start a new chat",
+  "chatConnectionRequired": "You're using the offline demo. To chat, sign in with an online account or create one while connected to the AgriAI server.",
+  "chatSignIn": "Sign in",
+  "chatCreateAccount": "Create account",
+  "chatResponseFailed": "Message couldn't be sent: {details}",
+  "@chatResponseFailed": {
+    "placeholders": {
+      "details": {}
+    }
+  },
+  "chatSources": "Knowledge sources",
   "navHistory": "History",
   "navProfile": "Farmer Profile",
   "navSettings": "Settings",

@@ -297,6 +297,49 @@ class ApiService {
     );
   }
 
+  Future<Map<String, dynamic>> sendChatMessage({
+    required String message,
+    String? conversationId,
+    required String language,
+  }) async {
+    final token = authToken;
+    if (token == null || token.isEmpty) {
+      throw Exception('Authentication is required to use chat.');
+    }
+
+    final body = <String, dynamic>{
+      'message': message,
+      'language': language,
+      if (conversationId != null) 'conversation_id': conversationId,
+    };
+    final response = await http
+        .post(
+          Uri.parse('$baseUrl/chat'),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $token',
+          },
+          body: json.encode(body),
+        )
+        .timeout(const Duration(seconds: 60));
+
+    if (response.statusCode == 200) {
+      return json.decode(utf8.decode(response.bodyBytes))
+          as Map<String, dynamic>;
+    }
+
+    var detail = response.body;
+    try {
+      final decoded = json.decode(utf8.decode(response.bodyBytes));
+      if (decoded is Map<String, dynamic> && decoded['detail'] != null) {
+        detail = decoded['detail'].toString();
+      }
+    } on FormatException {
+      // Keep the response body as the error detail when it is not JSON.
+    }
+    throw Exception('Chat request failed (${response.statusCode}): $detail');
+  }
+
   Future<List<DiagnosisRecordModel>> getHistory({
     int skip = 0,
     int limit = 50,

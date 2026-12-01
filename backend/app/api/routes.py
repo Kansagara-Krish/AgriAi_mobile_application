@@ -217,7 +217,10 @@ async def predict_leaf_disease(
             "overall_risk_level": "High" if "healthy" not in pred_class.lower() else "Low"
         })
     except Exception as e:
-        print(f"Leaf diagnosis auto-save note: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Leaf diagnosis completed, but could not be saved to history."
+        ) from e
 
     return LeafDiseasePredictionResponse(
         crop=crop.capitalize() if crop else detected_crop,
@@ -281,7 +284,10 @@ def predict_soil_health(
             "overall_risk_level": "Low" if result["status"] == "Healthy" else "High"
         })
     except Exception as e:
-        print(f"Soil diagnosis auto-save note: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Soil diagnosis completed, but could not be saved to history."
+        ) from e
 
     return SoilPredictionResponse(
         crop=result["crop"],

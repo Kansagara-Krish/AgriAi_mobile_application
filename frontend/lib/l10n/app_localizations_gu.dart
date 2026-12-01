@@ -40,6 +40,55 @@ class AppLocalizationsGu extends AppLocalizations {
   String get navIntegrated => 'સંકલિત સલાહ';
 
   @override
+  String get chatTitle => 'એગ્રીએઆઈ સાથે વાત કરો';
+
+  @override
+  String get chatSubtitle => 'પાકના આરોગ્ય અને ખેતી વિશે ઉપયોગી જવાબો મેળવો.';
+
+  @override
+  String get chatWelcomeTitle => 'તમારો ખેતી સહાયક';
+
+  @override
+  String get chatWelcomeBody =>
+      'અંગ્રેજી, ગુજરાતી અથવા હિન્દીમાં પ્રશ્ન પૂછો. જવાબો એગ્રીએઆઈના પાક અને જમીનના જ્ઞાન પર આધારિત છે.';
+
+  @override
+  String get chatTryAsking => 'આવા પ્રશ્નો પૂછો';
+
+  @override
+  String get chatSuggestionDisease => 'પાનનો રોગ કેવી રીતે ઓળખી શકું?';
+
+  @override
+  String get chatSuggestionSoil => 'નબળી જમીનના આરોગ્ય માટે શું કરવું?';
+
+  @override
+  String get chatSuggestionCropCare => 'મારા પાકની ઉપજ કેવી રીતે વધારી શકું?';
+
+  @override
+  String get chatInputHint => 'તમારા પાક વિશે પૂછો...';
+
+  @override
+  String get chatNewConversation => 'નવી વાતચીત શરૂ કરો';
+
+  @override
+  String get chatConnectionRequired =>
+      'તમે ઑફલાઇન ડેમો વાપરી રહ્યા છો. વાતચીત માટે ઓનલાઇન ખાતાથી સાઇન ઇન કરો અથવા એગ્રીએઆઈ સર્વર સાથે જોડાયેલા હો ત્યારે નવું ખાતું બનાવો.';
+
+  @override
+  String get chatSignIn => 'સાઇન ઇન કરો';
+
+  @override
+  String get chatCreateAccount => 'ખાતું બનાવો';
+
+  @override
+  String chatResponseFailed(Object details) {
+    return 'સંદેશ મોકલી શકાયો નથી: $details';
+  }
+
+  @override
+  String get chatSources => 'જ્ઞાનના સ્ત્રોત';
+
+  @override
   String get navHistory => 'ઇતિહાસ';
 
   @override

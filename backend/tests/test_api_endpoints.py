@@ -14,13 +14,32 @@ def client(db_session):
             pass
 
     app.dependency_overrides[get_db] = override_get_db
-    test_client = TestClient(app)
-    yield test_client
+    with TestClient(app) as test_client:
+        yield test_client
     app.dependency_overrides.clear()
 
-def test_chat_unauthorized_fails(client):
-    res = client.post("/api/chat", json={"message": "Hello"})
-    assert res.status_code == 401
+def test_chat_invalid_token_and_protected_history_fail(client):
+    res_invalid = client.post(
+        "/api/chat",
+        headers={"Authorization": "Bearer invalid_token"},
+        json={"message": "Hello"}
+    )
+    assert res_invalid.status_code == 401
+
+    res_hist = client.get("/api/chat/history/conv_nonexistent")
+    assert res_hist.status_code == 401
+
+
+def test_chat_demo_user_without_token_succeeds(client):
+    res = client.post(
+        "/api/chat",
+        json={"message": "What is powdery mildew?", "language": "en"}
+    )
+    assert res.status_code == 200
+    data = res.json()
+    assert "conversation_id" in data
+    assert data["language"] == "en"
+    assert len(data["answer"]) > 0
 
 def test_chat_authorized_flow(client, auth_headers):
     # Send message

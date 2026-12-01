@@ -12,6 +12,26 @@
   "navHome": "ડેશબોર્ડ",
   "navDisease": "પાન વિઝન",
   "navIntegrated": "સંકલિત સલાહ",
+  "chatTitle": "એગ્રીએઆઈ સાથે વાત કરો",
+  "chatSubtitle": "પાકના આરોગ્ય અને ખેતી વિશે ઉપયોગી જવાબો મેળવો.",
+  "chatWelcomeTitle": "તમારો ખેતી સહાયક",
+  "chatWelcomeBody": "અંગ્રેજી, ગુજરાતી અથવા હિન્દીમાં પ્રશ્ન પૂછો. જવાબો એગ્રીએઆઈના પાક અને જમીનના જ્ઞાન પર આધારિત છે.",
+  "chatTryAsking": "આવા પ્રશ્નો પૂછો",
+  "chatSuggestionDisease": "પાનનો રોગ કેવી રીતે ઓળખી શકું?",
+  "chatSuggestionSoil": "નબળી જમીનના આરોગ્ય માટે શું કરવું?",
+  "chatSuggestionCropCare": "મારા પાકની ઉપજ કેવી રીતે વધારી શકું?",
+  "chatInputHint": "તમારા પાક વિશે પૂછો...",
+  "chatNewConversation": "નવી વાતચીત શરૂ કરો",
+  "chatConnectionRequired": "તમે ઑફલાઇન ડેમો વાપરી રહ્યા છો. વાતચીત માટે ઓનલાઇન ખાતાથી સાઇન ઇન કરો અથવા એગ્રીએઆઈ સર્વર સાથે જોડાયેલા હો ત્યારે નવું ખાતું બનાવો.",
+  "chatSignIn": "સાઇન ઇન કરો",
+  "chatCreateAccount": "ખાતું બનાવો",
+  "chatResponseFailed": "સંદેશ મોકલી શકાયો નથી: {details}",
+  "@chatResponseFailed": {
+    "placeholders": {
+      "details": {}
+    }
+  },
+  "chatSources": "જ્ઞાનના સ્ત્રોત",
   "navHistory": "ઇતિહાસ",
   "navProfile": "ખેડૂત પ્રોફાઇલ",
   "navSettings": "સેટિંગ્સ",

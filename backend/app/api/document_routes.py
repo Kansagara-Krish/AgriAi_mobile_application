@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, UploadFile, File, Form, HTTPException, s
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db, get_document_service
-from app.api.auth_routes import get_current_user
+from app.api.auth_routes import get_current_user, extract_user_identity
 from app.models.db_models import DocumentRecord, User
 from app.schemas.document import (
     DocumentUploadResponse,
@@ -33,7 +33,7 @@ def upload_pdf_document(
       - Indexes into canonical ChromaDB and updates synchronized FAISS index.
       - Thread-safe and returns structured status.
     """
-    user = current[0]
+    user = extract_user_identity(current[0])
     result = doc_service.process_and_index_pdf(
         file=file,
         db=db,
@@ -122,7 +122,7 @@ def delete_document(
       3. All chunks and embeddings from ChromaDB.
       4. Vector entries from FAISS (with clean index resynchronization).
     """
-    user = current[0]
+    user = extract_user_identity(current[0])
     # Check document exists
     doc = db.query(DocumentRecord).filter(DocumentRecord.document_id == document_id).first()
     if not doc:

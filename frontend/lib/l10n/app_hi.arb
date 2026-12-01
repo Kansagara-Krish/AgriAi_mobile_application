@@ -12,6 +12,26 @@
   "navHome": "डैशबोर्ड",
   "navDisease": "पत्ती विज़न",
   "navIntegrated": "एकीकृत सलाह",
+  "chatTitle": "AgriAI से चैट करें",
+  "chatSubtitle": "फसल के स्वास्थ्य और खेती पर उपयोगी जवाब पाएं।",
+  "chatWelcomeTitle": "आपका कृषि सहायक",
+  "chatWelcomeBody": "अंग्रेज़ी, गुजराती या हिंदी में सवाल पूछें। जवाब AgriAI की फसल और मिट्टी संबंधी जानकारी पर आधारित हैं।",
+  "chatTryAsking": "यह पूछकर देखें",
+  "chatSuggestionDisease": "पत्तियों की बीमारी की पहचान कैसे करूं?",
+  "chatSuggestionSoil": "मिट्टी का स्वास्थ्य खराब हो तो क्या करें?",
+  "chatSuggestionCropCare": "मैं अपनी फसल की पैदावार कैसे बढ़ाऊं?",
+  "chatInputHint": "अपनी फसल के बारे में पूछें...",
+  "chatNewConversation": "नई बातचीत शुरू करें",
+  "chatConnectionRequired": "आप ऑफ़लाइन डेमो इस्तेमाल कर रहे हैं। चैट के लिए ऑनलाइन खाते से साइन इन करें या AgriAI सर्वर से जुड़कर नया खाता बनाएं।",
+  "chatSignIn": "साइन इन करें",
+  "chatCreateAccount": "खाता बनाएं",
+  "chatResponseFailed": "संदेश नहीं भेजा जा सका: {details}",
+  "@chatResponseFailed": {
+    "placeholders": {
+      "details": {}
+    }
+  },
+  "chatSources": "ज्ञान के स्रोत",
   "navHistory": "इतिहास",
   "navProfile": "किसान प्रोफ़ाइल",
   "navSettings": "सेटिंग्स",
