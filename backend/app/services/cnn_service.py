@@ -44,7 +44,8 @@ class CNNLeafDiseaseService:
 
     def preprocess_image(self, image_input: Union[str, Path, np.ndarray, Image.Image]) -> Tuple[np.ndarray, np.ndarray]:
         """
-        Loads and resizes image to (256, 256), normalizes to [0, 1].
+        Loads and resizes image to (256, 256) in [0, 255] float32 (as expected by
+        EfficientNetB0's built-in rescaling layer).
         Returns (batch_tensor, display_rgb_image).
         """
         if isinstance(image_input, (str, Path)):
@@ -68,8 +69,8 @@ class CNNLeafDiseaseService:
             raise TypeError("Unsupported image input type")
 
         resized_img = cv2.resize(img_rgb, self.target_size)
-        norm_img = resized_img.astype(np.float32) / 255.0
-        batch_tensor = np.expand_dims(norm_img, axis=0)
+        float_img = resized_img.astype(np.float32)
+        batch_tensor = np.expand_dims(float_img, axis=0)
         return batch_tensor, resized_img
 
     def predict(self, image_input: Union[str, Path, np.ndarray, Image.Image], save_gradcam_dir: Optional[Path] = None) -> Dict[str, Any]:

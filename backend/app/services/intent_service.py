@@ -10,7 +10,7 @@ class IntentService:
     CROP_SYNONYMS = {
         "guava": ["guava", "જામફળ", "અમરૂદ", "अमरूद"],
         "papaya": ["papaya", "પપૈયા", "પપૈયું", "પપીતા", "पपीता", "पपीते"],
-        "brinjal": ["brinjal", "eggplant", "રીંગણ", "રીંગણા", "વાંગણ", "बैंगन"],
+        "brinjal": ["brinjal", "brinal", "eggplant", "રીંગણ", "રીંગણા", "વાંગણ", "बैंगन"],
         "castor": ["castor", "એરંડા", "દિવેલા", "अरंडी"],
         "cumin": ["cumin", "જીરું", "જીરૂ", "જીરા", "जीरा", "ज़ीरा"]
     }
@@ -56,11 +56,14 @@ class IntentService:
         ]):
             return "confidence_explanation"
 
-        # 4. Leaf disease prediction / Diagnosis explanation
+        # 4. Leaf disease prediction / Diagnosis / Past test explanation
         if any(w in text for w in [
             "what disease", "which disease", "diagnosed", "diagnosis", "predicted", "infection",
+            "previous", "last test", "past test", "compare", "history",
             "કયો રોગ", "કઈ બીમારી", "રોગ શું છે", "રોગ કયો", "શું થયું છે", "રોગનું નામ",
-            "कौन सी बीमारी", "कौन सा रोग", "रोग क्या है", "क्या हुआ है", "निदान"
+            "અગાઉ", "પહેલા", "સરખાવ", "ઇતિહાસ",
+            "कौन सी बीमारी", "कौन सा रोग", "रोग क्या है", "क्या हुआ है", "निदान",
+            "पिछल", "पुरान", "तुलना"
         ]):
             return "diagnosis_explanation"
 

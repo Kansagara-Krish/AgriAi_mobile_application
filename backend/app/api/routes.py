@@ -223,6 +223,7 @@ async def predict_leaf_disease(
         ) from e
 
     return LeafDiseasePredictionResponse(
+        sample_id=sample_id,
         crop=crop.capitalize() if crop else detected_crop,
         predicted_class=pred_class,
         confidence=result["confidence"],
@@ -290,6 +291,7 @@ def predict_soil_health(
         ) from e
 
     return SoilPredictionResponse(
+        sample_id=sample_id,
         crop=result["crop"],
         status=result["status"],
         p_healthy=result["p_healthy"],

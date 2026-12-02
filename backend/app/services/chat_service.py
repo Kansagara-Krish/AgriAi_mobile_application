@@ -149,8 +149,31 @@ class ChatOrchestrationService:
         if crop_mentioned and "crop" not in agri_context:
             agri_context["crop"] = crop_mentioned
 
+        # Attach compact summaries of recent tests so farmers can compare past soil/leaf scans
+        try:
+            recent_all = repo.list_all(limit=5)
+            if recent_all:
+                agri_context["recent_history_records"] = [
+                    {
+                        "sample_id": r.get("sample_id"),
+                        "timestamp": r.get("timestamp"),
+                        "crop": r.get("crop"),
+                        "diagnosis_type": r.get("diagnosis_type"),
+                        "leaf_disease": r.get("leaf_disease"),
+                        "leaf_confidence": r.get("leaf_confidence"),
+                        "soil_status": r.get("soil_status"),
+                        "soil_confidence": r.get("soil_confidence"),
+                        "overall_risk_level": r.get("overall_risk_level"),
+                    }
+                    for r in recent_all
+                ]
+        except Exception:
+            pass
+
         # Final Intent Classification
-        has_diagnosis = bool(agri_context and agri_context.get("leaf_disease"))
+        has_diagnosis = bool(
+            agri_context and (agri_context.get("leaf_disease") or agri_context.get("soil_status"))
+        )
         has_crop = bool(crop_mentioned or (agri_context and agri_context.get("crop")))
         intent = IntentService.classify_intent(
             message=user_message,
@@ -175,16 +198,28 @@ class ChatOrchestrationService:
             except Exception as e:
                 logger.error(f"Error during RAG retrieval: {e}")
 
-        # 8. Generate Grounded Multilingual Answer
-        answer = self.llm_service.generate(
-            intent=intent,
-            user_message=user_message,
-            language=detected_lang,
-            agri_context=agri_context,
-            rag_context=rag_results,
-            conversation_history=recent_history,
-            warnings=active_warnings
-        )
+        if crop_mentioned and rag_results:
+            rag_results = self._filter_rag_by_crop(rag_results, crop_mentioned)
+
+        # 7b. Crop-Type Guardrail: refuse ungrounded advice when no PDF or record exists for the requested crop
+        if (
+            crop_mentioned
+            and intent in ["crop_faq", "recommendation_explanation", "diagnosis_explanation", "soil_explanation"]
+            and not rag_results
+            and not self._has_matching_crop_record(agri_context, crop_mentioned)
+        ):
+            answer = self._no_crop_knowledge_message(crop_mentioned, detected_lang)
+        else:
+            # 8. Generate Grounded Multilingual Answer
+            answer = self.llm_service.generate(
+                intent=intent,
+                user_message=user_message,
+                language=detected_lang,
+                agri_context=agri_context,
+                rag_context=rag_results,
+                conversation_history=recent_history,
+                warnings=active_warnings
+            )
 
         # 9. Format Source References
         source_refs = []
@@ -288,3 +323,55 @@ class ChatOrchestrationService:
         db.delete(conv)
         db.commit()
         return True
+
+    @staticmethod
+    def _filter_rag_by_crop(rag_results: list, crop_mentioned: str) -> list:
+        """Keep only RAG chunks that explicitly belong to or mention the requested crop."""
+        crop_lower = crop_mentioned.strip().lower()
+        synonyms = IntentService.CROP_SYNONYMS.get(crop_lower, [crop_lower])
+        filtered = []
+        for chunk in rag_results:
+            meta = chunk.get("metadata") or {}
+            doc_crop = (meta.get("crop") or "").strip().lower()
+            if doc_crop and doc_crop != "general":
+                if doc_crop == crop_lower:
+                    filtered.append(chunk)
+                continue
+            haystack = f"{meta.get('document_name', '')} {chunk.get('text', '')}".lower()
+            if any(syn in haystack for syn in synonyms):
+                filtered.append(chunk)
+        return filtered
+
+    @staticmethod
+    def _has_matching_crop_record(agri_context: Optional[Dict[str, Any]], crop_mentioned: str) -> bool:
+        """Return True only if active diagnosis or recent history contains a record for crop_mentioned."""
+        if not agri_context:
+            return False
+        crop_lower = crop_mentioned.strip().lower()
+        if (agri_context.get("crop") or "").strip().lower() == crop_lower:
+            return True
+        for rec in agri_context.get("recent_history_records") or []:
+            if (rec.get("crop") or "").strip().lower() == crop_lower:
+                return True
+        return False
+
+    @staticmethod
+    def _no_crop_knowledge_message(crop_mentioned: str, language: str) -> str:
+        """Return a grounded refusal when neither PDF docs nor test records exist for the crop."""
+        if language == "gu":
+            return (
+                f"AgriAI જ્ઞાન ભંડારમાં હાલમાં **{crop_mentioned}** માટે કોઈ અપલોડ કરેલ PDF માર્ગદર્શિકા અથવા "
+                f"રોગ/માટી પરીક્ષણનો રેકોર્ડ ઉપલબ્ધ નથી. તેથી હું {crop_mentioned} માટે સલાહ કે ટિપ્સ આપી શકતો નથી. "
+                f"કૃપા કરીને પહેલા {crop_mentioned} માટે PDF દસ્તાવેજ અપલોડ કરો અથવા તેનું પાન/માટી પરીક્ષણ કરો."
+            )
+        if language == "hi":
+            return (
+                f"AgriAI ज्ञान भंडार में वर्तमान में **{crop_mentioned}** के लिए कोई अपलोड की गई PDF मार्गदर्शिका या "
+                f"रोग/मिट्टी परीक्षण रिकॉर्ड उपलब्ध नहीं है। इसलिए मैं {crop_mentioned} के लिए सलाह या सुझाव नहीं दे सकता। "
+                f"कृपया पहले {crop_mentioned} से संबंधित PDF दस्तावेज़ अपलोड करें या उसका पत्ती/मिट्टी परीक्षण करें।"
+            )
+        return (
+            f"I do not have any uploaded PDF guide or diagnosis/soil test record for **{crop_mentioned}** "
+            f"in the AgriAI knowledge base yet, so I cannot provide growing tips or advice for {crop_mentioned}. "
+            f"Please upload a {crop_mentioned} PDF document or run a leaf/soil test for {crop_mentioned} first."
+        )

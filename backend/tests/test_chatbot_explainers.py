@@ -175,3 +175,42 @@ def test_crop_mismatch_warning_preserved(llm):
         warnings=[mismatch_warning]
     )
     assert "CROP MISMATCH DETECTED" in ans_hi
+
+
+def test_extract_crop_handles_brinal_typo():
+    assert IntentService.extract_crop("i am planning to grow brinal give me tips") == "Brinjal"
+
+
+def test_crop_guardrail_filters_and_refuses_missing_crop():
+    from app.services.chat_service import ChatOrchestrationService
+
+    guava_chunks = [
+        {
+            "chunk_id": "c1",
+            "text": "Guava fertilizer schedule and pruning tips.",
+            "metadata": {"crop": "Guava", "document_name": "guava_guide.pdf"},
+            "score": 0.61,
+        },
+        {
+            "chunk_id": "c2",
+            "text": "General soil pH management for Guava orchards.",
+            "metadata": {"crop": "General", "document_name": "general.pdf"},
+            "score": 0.52,
+        },
+    ]
+    assert ChatOrchestrationService._filter_rag_by_crop(guava_chunks, "Brinjal") == []
+    assert len(ChatOrchestrationService._filter_rag_by_crop(guava_chunks, "Guava")) == 2
+
+    guava_only_context = {
+        "crop": "Guava",
+        "recent_history_records": [{"crop": "Guava", "leaf_disease": "Guava_Healthy"}],
+    }
+    assert ChatOrchestrationService._has_matching_crop_record(guava_only_context, "Brinjal") is False
+    assert ChatOrchestrationService._has_matching_crop_record(guava_only_context, "Guava") is True
+
+    msg_en = ChatOrchestrationService._no_crop_knowledge_message("Brinjal", "en")
+    msg_gu = ChatOrchestrationService._no_crop_knowledge_message("Brinjal", "gu")
+    msg_hi = ChatOrchestrationService._no_crop_knowledge_message("Brinjal", "hi")
+    assert "Brinjal" in msg_en and "no" in msg_en.lower()
+    assert "Brinjal" in msg_gu
+    assert "Brinjal" in msg_hi

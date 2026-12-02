@@ -1,9 +1,10 @@
 from typing import Generator, Optional
 from fastapi import Depends
 from sqlalchemy.orm import Session
+from pymongo.errors import PyMongoError
 from app.database.session import SessionLocal, get_db
 from app.database.repository import BaseDiagnosisRepository, SqliteDiagnosisRepository
-from app.database.mongo import get_mongo_db
+from app.database.mongo import get_mongo_db, reset_mongo_connection
 from app.database.mongo_repository import MongoDiagnosisRepository
 from app.services.mongo_auth_service import MongoAuthService
 from app.services.cnn_service import CNNLeafDiseaseService
@@ -32,12 +33,53 @@ _chat_service = None
 
 # Base dependencies (get_db re-exported from app.database.session)
 
+class ResilientDiagnosisRepository(BaseDiagnosisRepository):
+    """Uses MongoDB Atlas when reachable, falling back to SQLite on any PyMongoError."""
+
+    def __init__(self, primary: MongoDiagnosisRepository, fallback: SqliteDiagnosisRepository):
+        self.primary = primary
+        self.fallback = fallback
+
+    def _run(self, method_name: str, *args, **kwargs):
+        try:
+            return getattr(self.primary, method_name)(*args, **kwargs)
+        except PyMongoError as exc:
+            import logging
+            logging.getLogger("agriai.deps").warning(
+                f"MongoDB operation '{method_name}' failed ({exc}); falling back to SQLite."
+            )
+            reset_mongo_connection()
+            return getattr(self.fallback, method_name)(*args, **kwargs)
+
+    def create(self, diagnosis_data: dict) -> dict:
+        return self._run("create", diagnosis_data)
+
+    def get_by_id(self, record_id: int):
+        return self._run("get_by_id", record_id)
+
+    def get_by_sample_id(self, sample_id: str):
+        return self._run("get_by_sample_id", sample_id)
+
+    def list_all(self, skip: int = 0, limit: int = 50, crop: Optional[str] = None):
+        return self._run("list_all", skip=skip, limit=limit, crop=crop)
+
+    def delete(self, record_id: int) -> bool:
+        return self._run("delete", record_id)
+
+    def mark_all_viewed(self) -> int:
+        return self._run("mark_all_viewed")
+
+    def mark_as_viewed(self, record_id: int) -> bool:
+        return self._run("mark_as_viewed", record_id)
+
+
 def get_diagnosis_repo(db: Session = Depends(get_db)) -> BaseDiagnosisRepository:
-    """Provides MongoDB Atlas repository when configured, with SQLite fallback."""
+    """Provides MongoDB Atlas repository when configured, with automatic SQLite fallback."""
+    sqlite_repo = SqliteDiagnosisRepository(db)
     mongo_db = get_mongo_db()
     if mongo_db is not None:
-        return MongoDiagnosisRepository(mongo_db)
-    return SqliteDiagnosisRepository(db)
+        return ResilientDiagnosisRepository(MongoDiagnosisRepository(mongo_db), sqlite_repo)
+    return sqlite_repo
 
 def get_mongo_auth() -> Optional[MongoAuthService]:
     mongo_db = get_mongo_db()

@@ -1,4 +1,5 @@
 import logging
+import time
 from typing import Optional
 import pymongo
 from pymongo.database import Database
@@ -8,13 +9,15 @@ logger = logging.getLogger("agriai.mongo")
 
 _mongo_client: Optional[pymongo.MongoClient] = None
 _mongo_db: Optional[Database] = None
+_last_mongo_failure_ts: float = 0.0
+_MONGO_RETRY_COOLDOWN_SEC: float = 60.0
 
 
 def get_mongo_client() -> Optional[pymongo.MongoClient]:
-    global _mongo_client
+    global _mongo_client, _last_mongo_failure_ts
     if _mongo_client is None:
         uri = settings.MONGODB_URI
-        if uri:
+        if uri and (time.monotonic() - _last_mongo_failure_ts >= _MONGO_RETRY_COOLDOWN_SEC or _last_mongo_failure_ts == 0.0):
             try:
                 _mongo_client = pymongo.MongoClient(
                     uri,
@@ -23,10 +26,12 @@ def get_mongo_client() -> Optional[pymongo.MongoClient]:
                 )
                 # Quick verification
                 _mongo_client.admin.command("ping")
+                _last_mongo_failure_ts = 0.0
                 logger.info("[OK] Connected to MongoDB Atlas cluster.")
             except Exception as e:
                 logger.warning(f"[WARNING] MongoDB Atlas connection failed: {e}. Falling back to SQLite if needed.")
                 _mongo_client = None
+                _last_mongo_failure_ts = time.monotonic()
     return _mongo_client
 
 
@@ -37,6 +42,13 @@ def get_mongo_db() -> Optional[Database]:
         if client:
             _mongo_db = client[settings.MONGODB_DB_NAME]
     return _mongo_db
+
+
+def reset_mongo_connection() -> None:
+    """Clears cached MongoDB client/db handles after a connection failure."""
+    global _mongo_client, _mongo_db
+    _mongo_client = None
+    _mongo_db = None
 
 
 def is_mongo_connected() -> bool:

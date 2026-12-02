@@ -3,6 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from main import app
+from app.api.deps import get_embedding_service
 from app.database.session import get_db
 
 @pytest.fixture
@@ -13,6 +14,7 @@ def client(db_session):
         finally:
             pass
 
+    get_embedding_service()
     app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as test_client:
         yield test_client

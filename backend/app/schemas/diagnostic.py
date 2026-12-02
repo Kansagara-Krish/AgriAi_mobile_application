@@ -42,6 +42,7 @@ class ShapFeatureImpact(BaseModel):
 
 
 class LeafDiseasePredictionResponse(BaseModel):
+    sample_id: Optional[str] = None
     crop: str
     predicted_class: str
     confidence: float
@@ -57,6 +58,7 @@ class SoilPredictionRequest(BaseModel):
 
 
 class SoilPredictionResponse(BaseModel):
+    sample_id: Optional[str] = None
     crop: str
     status: str
     p_healthy: float

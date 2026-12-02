@@ -38,7 +38,7 @@ class RegisterRequest(BaseModel):
     @classmethod
     def validate_mobile(cls, value: str) -> str:
         mobile = re.sub(r"[\s()-]", "", value)
-        if not re.fullmatch(r"\+?[0-9]{10,13}", mobile):
+        if not re.fullmatch(r"\+?[0-9]{10,15}", mobile):
             raise ValueError("invalid mobile number")
         return mobile
 
@@ -147,7 +147,7 @@ class FarmerProfileUpdate(BaseModel):
         if value is None:
             return None
         mobile = re.sub(r"[\s()-]", "", value)
-        if not re.fullmatch(r"\+?[0-9]{10,13}", mobile):
+        if not re.fullmatch(r"\+?[0-9]{10,15}", mobile):
             raise ValueError("invalid mobile number")
         return mobile
 
