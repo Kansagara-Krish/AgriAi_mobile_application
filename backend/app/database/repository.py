@@ -39,6 +39,10 @@ class BaseDiagnosisRepository(ABC):
     def mark_as_viewed(self, record_id: int) -> bool:
         pass
 
+    @abstractmethod
+    def rename(self, record_id: str, custom_name: Optional[str]) -> Optional[Dict[str, Any]]:
+        pass
+
 
 class SqliteDiagnosisRepository(BaseDiagnosisRepository):
     """
@@ -113,3 +117,17 @@ class SqliteDiagnosisRepository(BaseDiagnosisRepository):
         record.is_viewed = True
         self.db.commit()
         return True
+
+    def rename(self, record_id: str, custom_name: Optional[str]) -> Optional[Dict[str, Any]]:
+        record = None
+        if str(record_id).isdigit():
+            record = self.db.query(DiagnosisRecord).filter(DiagnosisRecord.id == int(record_id)).first()
+        if not record:
+            record = self.db.query(DiagnosisRecord).filter(DiagnosisRecord.sample_id == str(record_id)).first()
+        if not record:
+            return None
+        cleaned = custom_name.strip()[:120] if custom_name else None
+        record.custom_name = cleaned if cleaned else None
+        self.db.commit()
+        self.db.refresh(record)
+        return record.to_dict()

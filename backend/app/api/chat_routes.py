@@ -93,15 +93,34 @@ def send_chat_message(
         db=db,
         conversation_id=payload.conversation_id,
         diagnosis_id=payload.diagnosis_id,
+        diagnosis_ids=payload.diagnosis_ids,
         language=payload.language
     )
     return ChatResponse(**result)
 
 
+@router.get("/conversations", summary="List all saved conversations for current user")
+def list_conversations(
+    limit: int = 50,
+    user: User = Depends(get_chat_user_or_demo),
+    db: Session = Depends(get_db),
+    chat_service: ChatOrchestrationService = Depends(get_chat_service)
+) -> Dict[str, Any]:
+    """
+    Lists all saved chat conversations for the authenticated farmer (or demo user).
+    """
+    conversations = chat_service.list_user_conversations(user=user, db=db, limit=limit)
+    return {
+        "status": "success",
+        "count": len(conversations),
+        "conversations": conversations
+    }
+
+
 @router.get("/history/{conversation_id}", response_model=ConversationHistoryResponse, summary="Retrieve conversation history")
 def get_conversation_history(
     conversation_id: str,
-    current: tuple[User, dict] = Depends(get_current_user),
+    user: User = Depends(get_chat_user_or_demo),
     db: Session = Depends(get_db),
     chat_service: ChatOrchestrationService = Depends(get_chat_service)
 ) -> ConversationHistoryResponse:
@@ -109,7 +128,6 @@ def get_conversation_history(
     Retrieves full chronological dialogue history for a specific conversation.
     Enforces user isolation (users cannot access other users' chat logs).
     """
-    user = extract_user_identity(current[0])
     history = chat_service.get_conversation_history(
         conversation_id=conversation_id,
         user=user,
@@ -118,10 +136,31 @@ def get_conversation_history(
     return ConversationHistoryResponse(**history)
 
 
+@router.patch("/history/{conversation_id}/rename", summary="Rename a saved conversation")
+def rename_conversation_history(
+    conversation_id: str,
+    payload: Dict[str, Any],
+    user: User = Depends(get_chat_user_or_demo),
+    db: Session = Depends(get_db),
+    chat_service: ChatOrchestrationService = Depends(get_chat_service)
+) -> Dict[str, Any]:
+    """
+    Renames a saved chat conversation title with strict user isolation.
+    """
+    title = str(payload.get("title", "")).strip()
+    updated = chat_service.rename_conversation(
+        conversation_id=conversation_id,
+        new_title=title,
+        user=user,
+        db=db
+    )
+    return {"status": "success", "conversation": updated}
+
+
 @router.delete("/history/{conversation_id}", summary="Delete a conversation history")
 def delete_conversation_history(
     conversation_id: str,
-    current: tuple[User, dict] = Depends(get_current_user),
+    user: User = Depends(get_chat_user_or_demo),
     db: Session = Depends(get_db),
     chat_service: ChatOrchestrationService = Depends(get_chat_service)
 ) -> Dict[str, Any]:
@@ -129,8 +168,7 @@ def delete_conversation_history(
     Deletes a conversation session and all its associated messages.
     Enforces user isolation.
     """
-    user = extract_user_identity(current[0])
-    success = chat_service.delete_conversation_history(
+    chat_service.delete_conversation_history(
         conversation_id=conversation_id,
         user=user,
         db=db

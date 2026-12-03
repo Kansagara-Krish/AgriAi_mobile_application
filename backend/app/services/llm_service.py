@@ -79,7 +79,8 @@ class OpenAILLMService:
         agri_context: Dict[str, Any],
         rag_context: List[Dict[str, Any]],
         conversation_history: List[Dict[str, Any]],
-        warnings: List[str]
+        warnings: List[str],
+        image_data_urls: Optional[List[Dict[str, str]]] = None,
     ) -> str:
         """
         Generates a grounded, domain-verified response in the farmer's language via OpenAI.
@@ -93,7 +94,8 @@ class OpenAILLMService:
                     agri_context=agri_context,
                     rag_context=rag_context,
                     conversation_history=conversation_history,
-                    warnings=warnings
+                    warnings=warnings,
+                    image_data_urls=image_data_urls,
                 )
                 completion = self.client.chat.completions.create(
                     model=self.openai_model,
@@ -125,8 +127,9 @@ class OpenAILLMService:
         agri_context: Dict[str, Any],
         rag_context: List[Dict[str, Any]],
         conversation_history: List[Dict[str, Any]],
-        warnings: List[str]
-    ) -> List[Dict[str, str]]:
+        warnings: List[str],
+        image_data_urls: Optional[List[Dict[str, str]]] = None,
+    ) -> List[Dict[str, Any]]:
         """Builds OpenAI chat messages enforcing grounding, language, and safety rules."""
         lang_instruction = {
             "gu": "Respond strictly in Gujarati (ગુજરાતી ભાષામાં જ જવાબ આપો).",
@@ -137,6 +140,17 @@ class OpenAILLMService:
         context_str = f"Detected Intent: {intent}\n"
         if agri_context:
             context_str += f"AgriAI Verified Diagnosis & Decision Engine Data: {agri_context}\n"
+            if isinstance(agri_context.get("compared_records"), list) and len(agri_context["compared_records"]) >= 2:
+                context_str += (
+                    "MULTI-TEST COMPARISON MODE: The farmer explicitly selected multiple test records in `compared_records`. "
+                    "Compare their timestamps, crop, leaf disease & confidence, soil status & readings, risk level, and treatments clearly.\n"
+                )
+        if image_data_urls:
+            labels = ", ".join(item.get("label", "Leaf Image") for item in image_data_urls)
+            context_str += (
+                f"Attached Leaf Vision Images ({labels}): Visually describe visible symptoms in the attached leaf image(s) "
+                "while strictly respecting the verified EfficientNetB0 CNN diagnosis and warnings above.\n"
+            )
         if warnings:
             context_str += f"MANDATORY Active Safety Warnings (must be respected & preserved): {warnings}\n"
         if rag_context:
@@ -149,7 +163,7 @@ class OpenAILLMService:
             f"{lang_instruction}\n\n"
             f"Verified Context:\n{context_str}"
         )
-        messages: List[Dict[str, str]] = [{"role": "system", "content": system_content}]
+        messages: List[Dict[str, Any]] = [{"role": "system", "content": system_content}]
 
         for msg in conversation_history[-6:]:
             sender = msg.get("sender", "user")
@@ -158,7 +172,18 @@ class OpenAILLMService:
             if content:
                 messages.append({"role": role, "content": content})
 
-        messages.append({"role": "user", "content": user_message})
+        if image_data_urls:
+            user_parts: List[Dict[str, Any]] = [{"type": "text", "text": user_message}]
+            for item in image_data_urls[:2]:
+                url = item.get("url")
+                if url:
+                    user_parts.append({
+                        "type": "image_url",
+                        "image_url": {"url": url, "detail": "low"},
+                    })
+            messages.append({"role": "user", "content": user_parts})
+        else:
+            messages.append({"role": "user", "content": user_message})
         return messages
 
     def _synthesize_grounded_response(
@@ -194,6 +219,26 @@ class OpenAILLMService:
                 warnings_text = "\n\n⚠️ महत्वपूर्ण चेतावनी:\n" + "\n".join(f"• {w}" for w in warnings)
             else:
                 warnings_text = "\n\n⚠️ Important Warnings:\n" + "\n".join(f"• {w}" for w in warnings)
+
+        # 0. MULTI-TEST COMPARISON (when 2+ records are explicitly selected)
+        compared_records = agri_context.get("compared_records")
+        if isinstance(compared_records, list) and len(compared_records) >= 2:
+            lines = []
+            for idx, rec in enumerate(compared_records, 1):
+                parts = [f"{rec.get('crop', 'Crop')} ({rec.get('sample_id', f'#{idx}')})"]
+                if rec.get("leaf_disease"):
+                    parts.append(f"Leaf: {rec['leaf_disease']} ({rec.get('leaf_confidence', 0)}%)")
+                if rec.get("soil_status"):
+                    parts.append(f"Soil: {rec['soil_status']} ({rec.get('soil_confidence', 0)}%)")
+                if rec.get("overall_risk_level"):
+                    parts.append(f"Risk: {rec['overall_risk_level']}")
+                lines.append(f"{idx}. " + " | ".join(parts))
+            joined = "\n".join(lines)
+            if language == "gu":
+                return f"પસંદ કરેલ પરીક્ષણોની તુલના:\n{joined}{warnings_text}"
+            if language == "hi":
+                return f"चयनित परीक्षणों की तुलना:\n{joined}{warnings_text}"
+            return f"Comparison of selected test records:\n{joined}{warnings_text}"
 
         # 1. DIAGNOSIS EXPLANATION
         if intent == "diagnosis_explanation":

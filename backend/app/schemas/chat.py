@@ -5,6 +5,7 @@ class ChatRequest(BaseModel):
     message: str = Field(..., min_length=1, description="Farmer question or message in English, Gujarati, or Hindi")
     conversation_id: Optional[str] = Field(None, description="Existing conversation ID for multi-turn chat")
     diagnosis_id: Optional[str] = Field(None, description="Optional diagnosis record ID or sample ID to explain")
+    diagnosis_ids: Optional[List[str]] = Field(None, description="Optional list of diagnosis/sample IDs to compare or analyze together")
     language: str = Field("auto", description="Desired response language: auto, en, gu, or hi")
 
 class SourceReference(BaseModel):

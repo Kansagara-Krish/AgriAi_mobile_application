@@ -209,8 +209,9 @@ class VectorStoreService:
             q_vec = q_vec.reshape(1, -1)
         faiss.normalize_L2(q_vec)
 
-        # Retrieve a slightly larger pool to accommodate metadata filtering
-        search_k = min(top_k * 3, self.faiss_index.ntotal)
+        # Retrieve a larger pool when crop_filter is set so target-crop chunks are not crowded out
+        pool_multiplier = 10 if crop_filter else 3
+        search_k = min(max(top_k * pool_multiplier, 50 if crop_filter else top_k * 3), self.faiss_index.ntotal)
         scores, indices = self.faiss_index.search(q_vec, search_k)
 
         matched_scores = scores[0]

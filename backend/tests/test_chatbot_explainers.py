@@ -214,3 +214,39 @@ def test_crop_guardrail_filters_and_refuses_missing_crop():
     assert "Brinjal" in msg_en and "no" in msg_en.lower()
     assert "Brinjal" in msg_gu
     assert "Brinjal" in msg_hi
+
+
+def test_multi_test_comparison_and_vision_messages(llm):
+    agri_context = {
+        "crop": "Guava",
+        "compared_records": [
+            {"sample_id": "SAMPLE_1", "crop": "Guava", "leaf_disease": "Guava_Healthy", "leaf_confidence": 92.0, "overall_risk_level": "Low"},
+            {"sample_id": "SAMPLE_2", "crop": "Guava", "leaf_disease": "Guava_Rust", "leaf_confidence": 85.5, "overall_risk_level": "Moderate"},
+        ],
+    }
+    ans = llm.generate(
+        intent="diagnosis_explanation",
+        user_message="Compare these two tests",
+        language="en",
+        agri_context=agri_context,
+        rag_context=[],
+        conversation_history=[],
+        warnings=[],
+    )
+    assert "SAMPLE_1" in ans and "SAMPLE_2" in ans
+    assert "Guava_Healthy" in ans and "Guava_Rust" in ans
+
+    msgs = llm._build_openai_messages(
+        intent="diagnosis_explanation",
+        user_message="What spots do you see?",
+        language="en",
+        agri_context=agri_context,
+        rag_context=[],
+        conversation_history=[],
+        warnings=[],
+        image_data_urls=[{"label": "Guava (SAMPLE_2)", "url": "data:image/jpeg;base64,AAAA"}],
+    )
+    user_content = msgs[-1]["content"]
+    assert isinstance(user_content, list)
+    assert user_content[0]["type"] == "text"
+    assert user_content[1]["type"] == "image_url"

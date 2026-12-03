@@ -130,3 +130,13 @@ class MongoDiagnosisRepository(BaseDiagnosisRepository):
             query = {"sample_id": str(record_id)}
         res = self.collection.update_one(query, {"$set": {"is_viewed": True}})
         return res.modified_count > 0
+
+    def rename(self, record_id: str, custom_name: Optional[str]) -> Optional[Dict[str, Any]]:
+        if isinstance(record_id, int) or (isinstance(record_id, str) and record_id.isdigit()):
+            query = {"$or": [{"id": int(record_id)}, {"sample_id": str(record_id)}]}
+        else:
+            query = {"sample_id": str(record_id)}
+        cleaned = custom_name.strip()[:120] if custom_name else None
+        self.collection.update_one(query, {"$set": {"custom_name": cleaned if cleaned else None}})
+        doc = self.collection.find_one(query)
+        return self._sanitize(doc)

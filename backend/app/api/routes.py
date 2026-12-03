@@ -588,6 +588,24 @@ def mark_single_history_viewed(
     return {"status": "success", "id": record_id, "is_viewed": True}
 
 
+@router.patch("/history/{record_id}/rename", tags=["History"])
+def rename_history_record(
+    record_id: str,
+    payload: Dict[str, Any],
+    db: Session = Depends(get_db)
+):
+    """Renames a diagnosis record (leaf, soil, or integrated) with a farmer-friendly label."""
+    custom_name = str(payload.get("custom_name", "")).strip()
+    repo = get_diagnosis_repo(db)
+    updated = repo.rename(record_id, custom_name)
+    if not updated:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Diagnosis record '{record_id}' not found."
+        )
+    return {"status": "success", "record": updated}
+
+
 @router.delete("/history/{record_id}", tags=["History"])
 def delete_history_record(
     record_id: int,

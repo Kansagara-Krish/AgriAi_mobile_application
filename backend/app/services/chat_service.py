@@ -1,6 +1,9 @@
+import datetime
 import uuid
 import json
+import base64
 import logging
+from pathlib import Path
 from typing import Dict, Any, List, Optional
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
@@ -47,6 +50,7 @@ class ChatOrchestrationService:
         db: Session,
         conversation_id: Optional[str] = None,
         diagnosis_id: Optional[str] = None,
+        diagnosis_ids: Optional[List[str]] = None,
         language: str = "auto"
     ) -> Dict[str, Any]:
         """
@@ -104,34 +108,50 @@ class ChatOrchestrationService:
                     crop_mentioned = c
                     break
 
-        # 5. Fetch Existing AgriAI Diagnosis Data
+        # 5. Fetch Existing AgriAI Diagnosis Data (supports single or multi-test comparison)
         agri_context = {}
         active_warnings = []
         repo = SqliteDiagnosisRepository(db)
 
-        target_diag_id = diagnosis_id
-        if not target_diag_id:
+        requested_ids: List[str] = []
+        for raw_id in [diagnosis_id, *(diagnosis_ids or [])]:
+            if raw_id is not None:
+                s_id = str(raw_id).strip()
+                if s_id and s_id not in requested_ids:
+                    requested_ids.append(s_id)
+
+        if not requested_ids:
             # Check if mentioned in previous turns
             for past in reversed(recent_history):
                 if past.get("diagnosis_id"):
-                    target_diag_id = past["diagnosis_id"]
+                    requested_ids.append(str(past["diagnosis_id"]))
                     break
 
-        # If still no diagnosis_id, look up user's most recent diagnosis for context
-        if target_diag_id:
+        target_diag_id = requested_ids[0] if requested_ids else None
+        selected_records: List[Dict[str, Any]] = []
+        for req_id in requested_ids[:3]:
             diag_record = None
-            if str(target_diag_id).isdigit():
-                diag_record = repo.get_by_id(int(target_diag_id))
+            if req_id.isdigit():
+                diag_record = repo.get_by_id(int(req_id))
             if not diag_record:
-                diag_record = repo.get_by_sample_id(str(target_diag_id))
-
+                diag_record = repo.get_by_sample_id(req_id)
             if diag_record:
-                agri_context = diag_record
-                active_warnings.extend(diag_record.get("warnings", []))
-                if not crop_mentioned:
-                    crop_mentioned = diag_record.get("crop")
+                selected_records.append(diag_record)
+
+        if selected_records:
+            agri_context = dict(selected_records[0])
+            if len(selected_records) >= 2:
+                agri_context["compared_records"] = selected_records
+            for rec in selected_records:
+                for w in rec.get("warnings", []):
+                    if w not in active_warnings:
+                        active_warnings.append(w)
+            if not crop_mentioned:
+                crop_mentioned = selected_records[0].get("crop")
         # 6. Intent Classification (preliminary check before auto-attaching unrequested diagnosis)
-        has_explicit_diag = bool(agri_context and agri_context.get("leaf_disease"))
+        has_explicit_diag = bool(
+            agri_context and (agri_context.get("leaf_disease") or agri_context.get("soil_status"))
+        )
         has_crop = bool(crop_mentioned or (agri_context and agri_context.get("crop")))
         prelim_intent = IntentService.classify_intent(
             message=user_message,
@@ -210,7 +230,14 @@ class ChatOrchestrationService:
         ):
             answer = self._no_crop_knowledge_message(crop_mentioned, detected_lang)
         else:
-            # 8. Generate Grounded Multilingual Answer
+            # 8. Generate Grounded Multilingual Answer (with optional leaf/Grad-CAM vision context)
+            image_data_urls = []
+            vision_records = selected_records if selected_records else ([agri_context] if agri_context else [])
+            for rec in vision_records[:2]:
+                img_item = self._load_record_image_data_url(rec)
+                if img_item:
+                    image_data_urls.append(img_item)
+
             answer = self.llm_service.generate(
                 intent=intent,
                 user_message=user_message,
@@ -218,7 +245,8 @@ class ChatOrchestrationService:
                 agri_context=agri_context,
                 rag_context=rag_results,
                 conversation_history=recent_history,
-                warnings=active_warnings
+                warnings=active_warnings,
+                image_data_urls=image_data_urls,
             )
 
         # 9. Format Source References
@@ -257,6 +285,7 @@ class ChatOrchestrationService:
         )
         db.add(user_msg_record)
         db.add(asst_msg_record)
+        conv.updated_at = datetime.datetime.utcnow()
         db.commit()
 
         # 11. Return API Response
@@ -324,6 +353,71 @@ class ChatOrchestrationService:
         db.commit()
         return True
 
+    def list_user_conversations(self, user: User, db: Session, limit: int = 50) -> List[Dict[str, Any]]:
+        """
+        Lists all saved conversations belonging to the given user, most recently updated first.
+        """
+        conversations = (
+            db.query(ChatConversation)
+            .filter(ChatConversation.user_id == user.id)
+            .order_by(ChatConversation.updated_at.desc())
+            .limit(limit)
+            .all()
+        )
+        results: List[Dict[str, Any]] = []
+        for conv in conversations:
+            msg_count = (
+                db.query(ChatMessage)
+                .filter(ChatMessage.conversation_id == conv.conversation_id)
+                .count()
+            )
+            last_msg = (
+                db.query(ChatMessage)
+                .filter(ChatMessage.conversation_id == conv.conversation_id)
+                .order_by(ChatMessage.created_at.desc())
+                .first()
+            )
+            item = conv.to_dict()
+            item["message_count"] = msg_count
+            item["last_message"] = (last_msg.message[:120] if last_msg and last_msg.message else "")
+            results.append(item)
+        return results
+
+    def rename_conversation(
+        self,
+        conversation_id: str,
+        new_title: str,
+        user: User,
+        db: Session
+    ) -> Dict[str, Any]:
+        """
+        Renames a saved conversation with strict user isolation.
+        """
+        conv = db.query(ChatConversation).filter(
+            ChatConversation.conversation_id == conversation_id
+        ).first()
+        if not conv:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Conversation '{conversation_id}' not found."
+            )
+        if conv.user_id != user.id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Access to another user's conversation is forbidden."
+            )
+
+        cleaned = new_title.strip()[:200]
+        if not cleaned:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Conversation title cannot be empty."
+            )
+        conv.title = cleaned
+        db.commit()
+        db.refresh(conv)
+        return conv.to_dict()
+
     @staticmethod
     def _filter_rag_by_crop(rag_results: list, crop_mentioned: str) -> list:
         """Keep only RAG chunks that explicitly belong to or mention the requested crop."""
@@ -375,3 +469,31 @@ class ChatOrchestrationService:
             f"in the AgriAI knowledge base yet, so I cannot provide growing tips or advice for {crop_mentioned}. "
             f"Please upload a {crop_mentioned} PDF document or run a leaf/soil test for {crop_mentioned} first."
         )
+
+    @staticmethod
+    def _load_record_image_data_url(record: Dict[str, Any]) -> Optional[Dict[str, str]]:
+        """Loads a diagnosis record's leaf or Grad-CAM image from uploads/ as a compact base64 data URI."""
+        if not record:
+            return None
+        for key in ("image_filename", "gradcam_filename"):
+            fname = record.get(key)
+            if not fname:
+                continue
+            safe_name = Path(str(fname)).name
+            file_path = settings.UPLOADS_DIR / safe_name
+            if not file_path.is_file():
+                continue
+            try:
+                raw_bytes = file_path.read_bytes()
+                if not raw_bytes or len(raw_bytes) > 5 * 1024 * 1024:
+                    continue
+                ext = file_path.suffix.lower()
+                mime = "image/png" if ext == ".png" else "image/jpeg"
+                b64 = base64.b64encode(raw_bytes).decode("ascii")
+                return {
+                    "label": f"{record.get('crop', 'Crop')} ({record.get('sample_id', '')})",
+                    "url": f"data:{mime};base64,{b64}",
+                }
+            except Exception as e:
+                logger.warning(f"Could not read diagnosis image {file_path}: {e}")
+        return None

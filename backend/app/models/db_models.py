@@ -43,12 +43,14 @@ class DiagnosisRecord(Base):
     # Report Reference
     report_pdf_filename = Column(String(255), nullable=True)
     is_viewed = Column(Boolean, default=False, nullable=False)
+    custom_name = Column(String(120), nullable=True)
 
     def to_dict(self):
         import json
         return {
             "id": self.id,
             "sample_id": self.sample_id,
+            "custom_name": self.custom_name,
             "timestamp": self.timestamp.isoformat() if self.timestamp else None,
             "crop": self.crop,
             "diagnosis_type": self.diagnosis_type,
@@ -160,13 +162,18 @@ class ChatConversation(Base):
     updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow, nullable=False)
 
     def to_dict(self):
+        def _utc_iso(dt):
+            if not dt:
+                return None
+            return dt.isoformat() if dt.tzinfo else f"{dt.isoformat()}Z"
+
         return {
             "conversation_id": self.conversation_id,
             "user_id": self.user_id,
             "title": self.title,
             "detected_language": self.detected_language,
-            "created_at": self.created_at.isoformat() if self.created_at else None,
-            "updated_at": self.updated_at.isoformat() if self.updated_at else None
+            "created_at": _utc_iso(self.created_at),
+            "updated_at": _utc_iso(self.updated_at)
         }
 
 
@@ -202,5 +209,9 @@ class ChatMessage(Base):
             "sources": json.loads(self.sources_json) if self.sources_json else [],
             "warnings": json.loads(self.warnings_json) if self.warnings_json else [],
             "follow_up_required": self.follow_up_required,
-            "created_at": self.created_at.isoformat() if self.created_at else None
+            "created_at": (
+                self.created_at.isoformat()
+                if self.created_at.tzinfo
+                else f"{self.created_at.isoformat()}Z"
+            ) if self.created_at else None
         }

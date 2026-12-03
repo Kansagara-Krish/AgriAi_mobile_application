@@ -47,13 +47,13 @@ class Settings(BaseSettings):
     OPENAI_API_KEY: str = ""
     OPENAI_MODEL: str = "gpt-4o"
     LLM_TEMPERATURE: float = 0.2
-    LLM_MAX_NEW_TOKENS: int = 512
+    LLM_MAX_NEW_TOKENS: int = 1024
 
     # RAG Configuration
-    CHUNK_SIZE: int = 500
-    CHUNK_OVERLAP: int = 20
-    TOP_K: int = 10
-    SIMILARITY_THRESHOLD: float = 0.35
+    CHUNK_SIZE: int = 750
+    CHUNK_OVERLAP: int = 90
+    TOP_K: int = 7
+    SIMILARITY_THRESHOLD: float = 0.40
     MAX_PDF_SIZE_MB: int = 25
     CHAT_HISTORY_WINDOW: int = 10
 

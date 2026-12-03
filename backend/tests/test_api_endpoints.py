@@ -28,7 +28,10 @@ def test_chat_invalid_token_and_protected_history_fail(client):
     )
     assert res_invalid.status_code == 401
 
-    res_hist = client.get("/api/chat/history/conv_nonexistent")
+    res_hist = client.get(
+        "/api/chat/history/conv_nonexistent",
+        headers={"Authorization": "Bearer invalid_token"},
+    )
     assert res_hist.status_code == 401
 
 
@@ -84,6 +87,22 @@ def test_user_isolation_forbidden(client, auth_headers, other_auth_headers):
     del_b = client.delete(f"/api/chat/history/{conv_id}", headers=other_auth_headers)
     assert del_b.status_code == 403
 
+    # User A lists, renames, and deletes their own conversation
+    list_a = client.get("/api/chat/conversations", headers=auth_headers)
+    assert list_a.status_code == 200
+    assert any(c["conversation_id"] == conv_id for c in list_a.json()["conversations"])
+
+    ren_a = client.patch(
+        f"/api/chat/history/{conv_id}/rename",
+        headers=auth_headers,
+        json={"title": "Papaya Powdery Mildew Check"},
+    )
+    assert ren_a.status_code == 200
+    assert ren_a.json()["conversation"]["title"] == "Papaya Powdery Mildew Check"
+
+    del_a = client.delete(f"/api/chat/history/{conv_id}", headers=auth_headers)
+    assert del_a.status_code == 200
+
 def test_document_upload_and_list_flow(client, auth_headers):
     # Generate a minimal valid PDF payload in memory
     import fitz
@@ -117,3 +136,30 @@ def test_document_upload_and_list_flow(client, auth_headers):
     # Delete document
     del_res = client.delete(f"/api/documents/{doc_id}", headers=auth_headers)
     assert del_res.status_code == 200
+
+
+def test_rename_history_record_flow(client, db_session):
+    from app.database.repository import SqliteDiagnosisRepository
+    repo = SqliteDiagnosisRepository(db_session)
+    created = repo.create({
+        "sample_id": "rename_test_soil_01",
+        "crop": "Guava",
+        "diagnosis_type": "soil_only",
+        "soil_status": "Healthy",
+        "soil_confidence": 91.5,
+        "overall_risk_level": "Low",
+    })
+    assert created["custom_name"] is None
+
+    rename_res = client.patch(
+        "/api/history/rename_test_soil_01/rename",
+        json={"custom_name": "North Plot Guava Soil"},
+    )
+    assert rename_res.status_code == 200
+    body = rename_res.json()
+    assert body["status"] == "success"
+    assert body["record"]["custom_name"] == "North Plot Guava Soil"
+
+    detail_res = client.get("/api/history/rename_test_soil_01")
+    assert detail_res.status_code == 200
+    assert detail_res.json()["custom_name"] == "North Plot Guava Soil"

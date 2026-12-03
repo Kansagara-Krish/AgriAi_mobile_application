@@ -79,21 +79,24 @@ class DocumentProcessingService:
 
     def extract_text_pages(self, file_path: Path) -> List[Dict[str, Any]]:
         """
-        Extracts text from each page. Records empty/unreadable pages without silently discarding them.
+        Extracts text and structured tables from each page.
+        Converts PDF tables into clean 'Key: Value' / 'Header: Cell' lines in reading order
+        and removes redundant whitespace and blank lines.
         """
         pages_data = []
 
-        # Primary extraction using PyMuPDF (fitz)
+        # Primary extraction using PyMuPDF (fitz) with table-aware layout cleanup
         try:
             import fitz
             doc = fitz.open(str(file_path))
             for page_idx in range(len(doc)):
                 page = doc[page_idx]
-                text = page.get_text("text") or ""
+                raw_text = self._extract_page_with_tables(page)
+                cleaned = self._clean_text(raw_text)
                 pages_data.append({
                     "page_number": page_idx + 1,
-                    "text": self._clean_text(text),
-                    "is_empty": len(text.strip()) == 0
+                    "text": cleaned,
+                    "is_empty": len(cleaned) == 0
                 })
             doc.close()
             return pages_data
@@ -106,10 +109,11 @@ class DocumentProcessingService:
             reader = pypdf.PdfReader(str(file_path))
             for page_idx, page in enumerate(reader.pages):
                 text = page.extract_text() or ""
+                cleaned = self._clean_text(text)
                 pages_data.append({
                     "page_number": page_idx + 1,
-                    "text": self._clean_text(text),
-                    "is_empty": len(text.strip()) == 0
+                    "text": cleaned,
+                    "is_empty": len(cleaned) == 0
                 })
             return pages_data
         except Exception as pypdf_err:
@@ -118,17 +122,91 @@ class DocumentProcessingService:
                 detail=f"Unable to read or parse PDF contents: {pypdf_err}"
             )
 
+    @staticmethod
+    def _extract_page_with_tables(page) -> str:
+        """Extracts page text with tables formatted as clean single-line rows in vertical reading order."""
+        try:
+            tabs = page.find_tables()
+            tables = list(tabs.tables) if tabs and tabs.tables else []
+        except Exception:
+            tables = []
+
+        if not tables:
+            return page.get_text("text") or ""
+
+        table_rects = [t.bbox for t in tables]
+        elements: List[Tuple[float, str]] = []
+
+        # 1. Add formatted tables
+        for tab in tables:
+            rows = tab.extract() or []
+            clean_rows = []
+            for r in rows:
+                cells = [re.sub(r"\s+", " ", str(c or "")).strip() for c in r]
+                if any(cells):
+                    clean_rows.append(cells)
+            if not clean_rows:
+                continue
+
+            headers = clean_rows[0]
+            data_rows = clean_rows[1:] if len(clean_rows) > 1 else []
+            formatted_lines = []
+            if len(headers) == 2 and data_rows:
+                for row in data_rows:
+                    left = row[0] if len(row) > 0 else ""
+                    right = row[1] if len(row) > 1 else ""
+                    if left and right:
+                        formatted_lines.append(f"- {left}: {right}")
+                    elif left or right:
+                        formatted_lines.append(f"- {left or right}")
+            elif data_rows:
+                for row in data_rows:
+                    pairs = [
+                        f"{headers[i] if i < len(headers) and headers[i] else f'Col{i+1}'}: {val}"
+                        for i, val in enumerate(row)
+                        if val
+                    ]
+                    if pairs:
+                        formatted_lines.append("- " + " | ".join(pairs))
+            else:
+                formatted_lines.append(" | ".join(c for c in headers if c))
+
+            if formatted_lines:
+                elements.append((tab.bbox[1], "\n".join(formatted_lines)))
+
+        # 2. Add non-table text blocks
+        for blk in page.get_text("blocks") or []:
+            if len(blk) < 5:
+                continue
+            bx0, by0, bx1, by1, btext = blk[0], blk[1], blk[2], blk[3], blk[4]
+            cx, cy = (bx0 + bx1) / 2.0, (by0 + by1) / 2.0
+            in_table = any(
+                tx0 - 2 <= cx <= tx1 + 2 and ty0 - 2 <= cy <= ty1 + 2
+                for (tx0, ty0, tx1, ty1) in table_rects
+            )
+            if not in_table and str(btext).strip():
+                elements.append((by0, str(btext).strip()))
+
+        elements.sort(key=lambda item: item[0])
+        return "\n\n".join(text for _, text in elements)
+
     def _clean_text(self, text: str) -> str:
-        """Cleans extracted text while preserving natural paragraph structure."""
+        """Cleans extracted text: strips control chars, blank space, and standalone page numbers."""
         if not text:
             return ""
         # Remove null bytes and non-printable control characters (except newline, tab)
         text = re.sub(r"[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]", "", text)
-        # Normalize redundant horizontal spaces
-        text = re.sub(r"[ \t]+", " ", text)
+        lines = []
+        for raw_line in text.splitlines():
+            line = re.sub(r"[ \t]+", " ", raw_line).strip()
+            # Drop standalone page number lines like "1", "Page 2", "2 / 7"
+            if re.fullmatch(r"(?:page\s*)?\d+(?:\s*/\s*\d+)?", line, flags=re.IGNORECASE):
+                continue
+            lines.append(line)
+        cleaned = "\n".join(lines)
         # Normalize excessive newlines (keep max 2 for paragraph separation)
-        text = re.sub(r"\n{3,}", "\n\n", text)
-        return text.strip()
+        cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
+        return cleaned.strip()
 
     def chunk_text(
         self,

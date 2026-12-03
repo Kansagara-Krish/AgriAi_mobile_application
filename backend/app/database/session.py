@@ -93,6 +93,8 @@ def migrate_diagnosis_schema(database_engine=engine):
         }
         if "is_viewed" not in columns:
             connection.exec_driver_sql("ALTER TABLE diagnosis_records ADD COLUMN is_viewed BOOLEAN DEFAULT 0")
+        if "custom_name" not in columns:
+            connection.exec_driver_sql("ALTER TABLE diagnosis_records ADD COLUMN custom_name VARCHAR(120)")
 
 
 def init_db():
