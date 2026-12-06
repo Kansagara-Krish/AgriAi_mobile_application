@@ -2,6 +2,9 @@ import os
 os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
 import json
 import logging
+import math
+import re
+from collections import Counter
 from pathlib import Path
 from typing import List, Dict, Any, Optional, Tuple
 import numpy as np
@@ -228,61 +231,212 @@ class VectorStoreService:
             candidate_ids.append(chunk_id)
             candidate_scores[chunk_id] = float(score)
 
-        if not candidate_ids:
-            return []
+        if candidate_ids:
+            chroma_res = self.collection.get(
+                ids=candidate_ids,
+                include=["documents", "metadatas"]
+            )
+            retrieved_ids = chroma_res.get("ids", [])
+            retrieved_docs = chroma_res.get("documents", [])
+            retrieved_metas = chroma_res.get("metadatas", [])
+        else:
+            retrieved_ids, retrieved_docs, retrieved_metas = [], [], []
 
-        # Retrieve rich data from ChromaDB
-        chroma_res = self.collection.get(
-            ids=candidate_ids,
-            include=["documents", "metadatas"]
-        )
-
-        results = []
-        retrieved_ids = chroma_res.get("ids", [])
-        retrieved_docs = chroma_res.get("documents", [])
-        retrieved_metas = chroma_res.get("metadatas", [])
-
-        # Optional lightweight hybrid lexical boost on candidates passing semantic threshold
-        query_tokens = []
+        # Tokenize query for BM25 keyword retrieval & bigram phrase matching
+        query_tokens: List[str] = []
+        query_bigrams: List[str] = []
         if query_text:
-            stop = {"what", "which", "when", "where", "with", "that", "this", "from", "for", "and", "the", "are", "how", "should", "mentioned", "discussed"}
-            query_tokens = [t for t in query_text.lower().split() if len(t) > 3 and t not in stop]
+            stop = {
+                "what", "which", "when", "where", "with", "that", "this", "from",
+                "for", "and", "the", "are", "how", "should", "mentioned", "discussed",
+                "does", "affect", "causes", "cause", "prevented", "controlled",
+                "recommended", "management", "manage", "crop", "plant", "give", "tips",
+            }
+            raw_tokens = re.findall(r"[\w\u0900-\u097F\u0A80-\u0AFF]+", query_text.lower())
+            query_tokens = [t for t in raw_tokens if len(t) >= 2 and t not in stop]
+            if len(query_tokens) >= 2:
+                query_bigrams = [
+                    f"{query_tokens[i]} {query_tokens[i + 1]}"
+                    for i in range(len(query_tokens) - 1)
+                ]
 
+        # 1. Vector branch (ranked by semantic + lexical coverage)
+        vector_items: Dict[str, Dict[str, Any]] = {}
+        vector_list: List[Tuple[str, float]] = []
         for cid, doc, meta in zip(retrieved_ids, retrieved_docs, retrieved_metas):
-            # Apply crop filter if provided and present in metadata
             if crop_filter and meta:
                 doc_crop = meta.get("crop")
                 if doc_crop and doc_crop.lower() != crop_filter.lower():
                     continue
-
             base_score = candidate_scores.get(cid, 0.0)
             rank_score = base_score
-            if query_tokens and doc:
+            if doc and (query_tokens or query_bigrams):
                 doc_lower = doc.lower()
-                matches = sum(1 for tok in query_tokens if tok in doc_lower)
-                rank_score += min(matches * 0.025, 0.15)
-
-            results.append({
+                if query_tokens:
+                    matches = sum(1 for tok in query_tokens if tok in doc_lower)
+                    rank_score += min((matches / len(query_tokens)) * 0.22, 0.22)
+                if query_bigrams:
+                    bigram_hits = sum(1 for bg in query_bigrams if bg in doc_lower)
+                    rank_score += min(bigram_hits * 0.08, 0.16)
+            vector_items[cid] = {
                 "chunk_id": cid,
                 "text": doc,
                 "metadata": meta or {},
                 "score": round(base_score, 4),
-                "_rank_score": rank_score,
-            })
+            }
+            vector_list.append((cid, rank_score))
+        vector_list.sort(key=lambda x: x[1], reverse=True)
 
-        # Sort by hybrid rank score descending and deduplicate identical chunk text
-        results.sort(key=lambda x: x["_rank_score"], reverse=True)
+        # 2. BM25 keyword branch over ChromaDB (rescues exact-term chunks missed by vector threshold)
+        bm25_list: List[Tuple[str, float]] = []
+        bm25_items: Dict[str, Dict[str, Any]] = {}
+        if query_tokens:
+            for cid, doc, meta, bm25_score in self._bm25_candidates(
+                query_tokens=query_tokens,
+                query_bigrams=query_bigrams,
+                crop_filter=crop_filter,
+                limit=top_k * 3,
+            ):
+                bm25_list.append((cid, bm25_score))
+                bm25_items[cid] = {
+                    "chunk_id": cid,
+                    "text": doc,
+                    "metadata": meta or {},
+                    "bm25_score": bm25_score,
+                }
+
+        if not vector_list and not bm25_list:
+            return []
+
+        # 3. Reciprocal Rank Fusion (RRF) combining Vector + BM25 rankings
+        rrf_k = 60.0
+        vec_ranks = {cid: rank for rank, (cid, _) in enumerate(vector_list, 1)}
+        bm25_ranks = {cid: rank for rank, (cid, _) in enumerate(bm25_list, 1)}
+        max_bm25 = max((s for _, s in bm25_list), default=1.0) or 1.0
+
+        fused: List[Dict[str, Any]] = []
+        for cid in set(vec_ranks.keys()) | set(bm25_ranks.keys()):
+            rrf = 0.0
+            if cid in vec_ranks:
+                rrf += 1.0 / (rrf_k + vec_ranks[cid])
+            if cid in bm25_ranks:
+                rrf += 0.85 / (rrf_k + bm25_ranks[cid])
+
+            if cid in vector_items:
+                entry = dict(vector_items[cid])
+            else:
+                bm = bm25_items[cid]
+                bm_norm = bm["bm25_score"] / max_bm25
+                entry = {
+                    "chunk_id": cid,
+                    "text": bm["text"],
+                    "metadata": bm["metadata"],
+                    "score": round(min(0.39 + bm_norm * 0.25, 0.75), 4),
+                }
+            entry["_rrf_score"] = rrf
+            fused.append(entry)
+
+        fused.sort(key=lambda x: x["_rrf_score"], reverse=True)
+
+        # 3b. Precision Re-ranker: boost chunks whose [Crop | Section] header or exact phrases match the query
+        if query_tokens or query_bigrams:
+            for item in fused:
+                text_val = item.get("text") or ""
+                first_line = text_val.splitlines()[0].lower() if text_val else ""
+                header_bonus = 0.0
+                if first_line.startswith("[") and "]" in first_line:
+                    header_text = first_line[: first_line.find("]") + 1]
+                    header_hits = sum(1 for tok in query_tokens if tok in header_text)
+                    header_bonus += min(header_hits * 0.004, 0.012)
+                    bg_header_hits = sum(1 for bg in query_bigrams if bg in header_text)
+                    header_bonus += min(bg_header_hits * 0.006, 0.012)
+                item["_rrf_score"] = item["_rrf_score"] + header_bonus
+            fused.sort(key=lambda x: x["_rrf_score"], reverse=True)
+
+        top_rrf = fused[0]["_rrf_score"] if fused else 0.0
+
         deduped = []
         seen_texts = set()
-        for item in results:
-            item.pop("_rank_score", None)
+        for item in fused:
+            rrf_val = item.pop("_rrf_score", 0.0)
             norm_text = (item.get("text") or "").strip()
-            if norm_text and norm_text not in seen_texts:
-                seen_texts.add(norm_text)
-                deduped.append(item)
-                if len(deduped) >= top_k:
-                    break
+            if not norm_text or norm_text in seen_texts:
+                continue
+            # Keep top 2 chunks; prune weaker tail chunks below 45% of top RRF score
+            if len(deduped) >= 2 and rrf_val < (top_rrf * 0.45):
+                continue
+            seen_texts.add(norm_text)
+            deduped.append(item)
+            if len(deduped) >= top_k:
+                break
         return deduped
+
+    def _bm25_candidates(
+        self,
+        query_tokens: List[str],
+        query_bigrams: List[str],
+        crop_filter: Optional[str] = None,
+        limit: int = 21,
+    ) -> List[Tuple[str, str, Dict[str, Any], float]]:
+        """Computes pure-Python BM25 + bigram scores over ChromaDB chunks (optionally crop-filtered)."""
+        try:
+            all_data = self.collection.get(include=["documents", "metadatas"])
+        except Exception:
+            return []
+
+        ids = all_data.get("ids") or []
+        docs = all_data.get("documents") or []
+        metas = all_data.get("metadatas") or []
+
+        filtered: List[Tuple[str, str, Dict[str, Any], List[str]]] = []
+        for cid, doc, meta in zip(ids, docs, metas):
+            if not doc:
+                continue
+            meta = meta or {}
+            if crop_filter:
+                doc_crop = meta.get("crop")
+                if doc_crop and doc_crop.lower() != crop_filter.lower():
+                    continue
+            toks = re.findall(r"[\w\u0900-\u097F\u0A80-\u0AFF]+", doc.lower())
+            filtered.append((cid, doc, meta, toks))
+
+        if not filtered:
+            return []
+
+        n_docs = len(filtered)
+        avg_dl = sum(len(t) for _, _, _, t in filtered) / max(n_docs, 1)
+        df: Counter = Counter()
+        for _, _, _, toks in filtered:
+            unique_toks = set(toks)
+            for qt in query_tokens:
+                if qt in unique_toks:
+                    df[qt] += 1
+
+        k1 = 1.5
+        b = 0.75
+        scored: List[Tuple[str, str, Dict[str, Any], float]] = []
+        for cid, doc, meta, toks in filtered:
+            tf = Counter(toks)
+            dl = len(toks) or 1
+            score = 0.0
+            for qt in query_tokens:
+                freq = tf.get(qt, 0)
+                if freq == 0:
+                    continue
+                idf = math.log((n_docs - df[qt] + 0.5) / (df[qt] + 0.5) + 1.0)
+                denom = freq + k1 * (1.0 - b + b * (dl / avg_dl))
+                score += idf * ((freq * (k1 + 1.0)) / denom)
+
+            if score > 0 and query_bigrams:
+                doc_lower = doc.lower()
+                bg_hits = sum(1 for bg in query_bigrams if bg in doc_lower)
+                score += bg_hits * 1.5
+
+            if score > 0:
+                scored.append((cid, doc, meta, score))
+
+        scored.sort(key=lambda x: x[3], reverse=True)
+        return scored[:limit]
 
     def delete_document(self, document_id: str) -> int:
         """

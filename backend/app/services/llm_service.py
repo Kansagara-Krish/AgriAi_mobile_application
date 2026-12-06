@@ -97,12 +97,19 @@ class OpenAILLMService:
                     warnings=warnings,
                     image_data_urls=image_data_urls,
                 )
-                completion = self.client.chat.completions.create(
-                    model=self.openai_model,
-                    messages=messages,
-                    temperature=settings.LLM_TEMPERATURE,
-                    max_tokens=settings.LLM_MAX_NEW_TOKENS,
-                )
+                model_lower = (self.openai_model or "").lower()
+                uses_new_params = model_lower.startswith(("gpt-5", "gpt-6", "o1", "o3", "o4"))
+                completion_kwargs: Dict[str, Any] = {
+                    "model": self.openai_model,
+                    "messages": messages,
+                }
+                if uses_new_params:
+                    completion_kwargs["max_completion_tokens"] = settings.LLM_MAX_NEW_TOKENS
+                else:
+                    completion_kwargs["temperature"] = settings.LLM_TEMPERATURE
+                    completion_kwargs["max_tokens"] = settings.LLM_MAX_NEW_TOKENS
+
+                completion = self.client.chat.completions.create(**completion_kwargs)
                 reply = (completion.choices[0].message.content or "").strip()
                 if reply:
                     return self.validate_response(reply, language, warnings)
@@ -148,8 +155,9 @@ class OpenAILLMService:
         if image_data_urls:
             labels = ", ".join(item.get("label", "Leaf Image") for item in image_data_urls)
             context_str += (
-                f"Attached Leaf Vision Images ({labels}): Visually describe visible symptoms in the attached leaf image(s) "
-                "while strictly respecting the verified EfficientNetB0 CNN diagnosis and warnings above.\n"
+                f"Attached Leaf Vision Images ({labels}): You HAVE direct visual access to the attached base64 leaf image(s) in the user message. "
+                "Visually describe what you see in the leaf image(s) (spots, yellowing, lesions, color, or healthy appearance) "
+                "while respecting the verified EfficientNetB0 CNN diagnosis and warnings above. Never say you cannot see the image.\n"
             )
         if warnings:
             context_str += f"MANDATORY Active Safety Warnings (must be respected & preserved): {warnings}\n"
@@ -174,12 +182,14 @@ class OpenAILLMService:
 
         if image_data_urls:
             user_parts: List[Dict[str, Any]] = [{"type": "text", "text": user_message}]
-            for item in image_data_urls[:2]:
+            for idx, item in enumerate(image_data_urls[:5], 1):
                 url = item.get("url")
                 if url:
+                    label = item.get("label", f"Image #{idx}")
+                    user_parts.append({"type": "text", "text": f"[Attached Image {idx}: {label}]"})
                     user_parts.append({
                         "type": "image_url",
-                        "image_url": {"url": url, "detail": "low"},
+                        "image_url": {"url": url, "detail": "auto"},
                     })
             messages.append({"role": "user", "content": user_parts})
         else:

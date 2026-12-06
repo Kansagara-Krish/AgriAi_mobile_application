@@ -8,10 +8,11 @@ import 'package:http/http.dart' as http;
 import 'api_service.dart';
 
 class AuthException implements Exception {
-  const AuthException(this.code, {this.statusCode});
+  const AuthException(this.code, {this.statusCode, this.message});
 
   final String code;
   final int? statusCode;
+  final String? message;
 }
 
 abstract interface class AuthTokenStore {
@@ -229,10 +230,7 @@ class AuthService {
 
   Map<String, dynamic> _decode(http.Response response) {
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw AuthException(
-        _errorCode(response),
-        statusCode: response.statusCode,
-      );
+      throw _buildException(response);
     }
     dynamic decoded;
     try {
@@ -244,6 +242,41 @@ class AuthService {
       throw const AuthException('invalid_response');
     }
     return decoded;
+  }
+
+  AuthException _buildException(http.Response response) {
+    if (response.statusCode == 422) {
+      try {
+        final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+        if (decoded is Map<String, dynamic> && decoded['detail'] is List) {
+          final errors = decoded['detail'] as List;
+          if (errors.isNotEmpty && errors.first is Map) {
+            final first = errors.first as Map;
+            final loc = first['loc'] is List ? (first['loc'] as List) : const [];
+            final field = loc.isNotEmpty ? loc.last.toString() : '';
+            final msg = first['msg']?.toString() ?? 'Invalid input';
+            if (field == 'mobile_number') {
+              return AuthException('invalid_mobile', statusCode: 422, message: msg);
+            }
+            if (field == 'password') {
+              return AuthException('weak_password', statusCode: 422, message: msg);
+            }
+            if (field == 'email') {
+              return AuthException('invalid_email', statusCode: 422, message: msg);
+            }
+            if (field == 'full_name') {
+              return AuthException('invalid_name', statusCode: 422, message: msg);
+            }
+            return AuthException(
+              'validation_error',
+              statusCode: 422,
+              message: field.isNotEmpty ? '$field: $msg' : msg,
+            );
+          }
+        }
+      } catch (_) {}
+    }
+    return AuthException(_errorCode(response), statusCode: response.statusCode);
   }
 
   String _errorCode(http.Response response) {

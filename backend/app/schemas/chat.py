@@ -6,6 +6,7 @@ class ChatRequest(BaseModel):
     conversation_id: Optional[str] = Field(None, description="Existing conversation ID for multi-turn chat")
     diagnosis_id: Optional[str] = Field(None, description="Optional diagnosis record ID or sample ID to explain")
     diagnosis_ids: Optional[List[str]] = Field(None, description="Optional list of diagnosis/sample IDs to compare or analyze together")
+    images_base64: Optional[List[str]] = Field(None, description="Optional base64 leaf images (raw base64 or data URI) for multimodal vision")
     language: str = Field("auto", description="Desired response language: auto, en, gu, or hi")
 
 class SourceReference(BaseModel):

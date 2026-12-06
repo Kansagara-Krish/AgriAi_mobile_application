@@ -265,6 +265,25 @@ class AppProvider extends ChangeNotifier {
     return false;
   }
 
+  Future<DiagnosisRecordModel?> renameRecord(
+    String sampleId,
+    String customName,
+  ) async {
+    try {
+      final updated = await apiService.renameHistoryRecord(sampleId, customName);
+      if (updated != null) {
+        final idx = _history.indexWhere((item) => item.sampleId == sampleId);
+        if (idx != -1) {
+          _history[idx] = updated;
+        }
+        await storageService.cacheHistory(_history);
+        notifyListeners();
+        return updated;
+      }
+    } catch (_) {}
+    return null;
+  }
+
   Future<void> updateProfile(Map<String, String> newProfile) async {
     _profile = newProfile;
     await storageService.saveProfile(newProfile);

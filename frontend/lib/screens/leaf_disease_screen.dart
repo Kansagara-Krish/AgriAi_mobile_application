@@ -65,6 +65,7 @@ class _LeafDiseaseScreenState extends State<LeafDiseaseScreen>
       );
 
       if (mounted) {
+        provider.fetchHistory();
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => DiseaseResultScreen(result: result),
@@ -96,7 +97,8 @@ class _LeafDiseaseScreenState extends State<LeafDiseaseScreen>
     final inShell = MainNavigationShell.maybeOf(context) != null;
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      drawer: const AgriAppDrawer(),
+      drawerEnableOpenDragGesture: !inShell,
+      drawer: inShell ? null : const AgriAppDrawer(),
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
@@ -115,7 +117,7 @@ class _LeafDiseaseScreenState extends State<LeafDiseaseScreen>
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 14,
-                color: AppTheme.primaryDarkGreen,
+                color: AppTheme.accentOnSurface(context),
               ),
             ),
             const SizedBox(height: 6),

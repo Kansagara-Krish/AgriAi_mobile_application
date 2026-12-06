@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../constants/theme.dart';
 import '../l10n/app_localizations.dart';
+import 'leaf_image_crop_dialog.dart';
 
 typedef ImagePickCallback = Future<XFile?> Function(ImageSource source);
 
@@ -42,7 +43,18 @@ class _ImagePickerComponentState extends State<ImagePickerComponent> {
       if (bytes.isEmpty) {
         throw const FormatException('The selected image is empty.');
       }
-      widget.onImageSelected(bytes, image.name);
+      Uint8List finalBytes = bytes;
+      if (widget.pickImage == null && mounted) {
+        final cropped = await LeafImageCropDialog.show(
+          context,
+          imageBytes: bytes,
+        );
+        if (!mounted) return;
+        if (cropped != null && cropped.isNotEmpty) {
+          finalBytes = cropped;
+        }
+      }
+      widget.onImageSelected(finalBytes, image.name);
     } on PlatformException catch (error) {
       if (mounted) {
         _showPickerError(error.message ?? error.code);
@@ -54,6 +66,18 @@ class _ImagePickerComponentState extends State<ImagePickerComponent> {
     } finally {
       if (mounted) setState(() => _isPickingImage = false);
     }
+  }
+
+  Future<void> _cropExistingImage(Uint8List bytes) async {
+    final cropped = await LeafImageCropDialog.show(
+      context,
+      imageBytes: bytes,
+    );
+    if (!mounted || cropped == null || cropped.isEmpty) return;
+    widget.onImageSelected(
+      cropped,
+      widget.selectedFilename ?? 'cropped_leaf.jpg',
+    );
   }
 
   Future<XFile?> _pickFromDevice(ImageSource source) {
@@ -114,6 +138,13 @@ class _ImagePickerComponentState extends State<ImagePickerComponent> {
               ),
               LayoutBuilder(
                 builder: (context, constraints) {
+                  final cropButton = OutlinedButton.icon(
+                    onPressed: _isPickingImage
+                        ? null
+                        : () => _cropExistingImage(imageBytes),
+                    icon: const Icon(Icons.crop, size: 18),
+                    label: const Text('Crop'),
+                  );
                   final removeButton = TextButton.icon(
                     onPressed: _isPickingImage ? null : widget.onClear,
                     icon: const Icon(Icons.delete_outline),
@@ -131,6 +162,8 @@ class _ImagePickerComponentState extends State<ImagePickerComponent> {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        cropButton,
+                        const SizedBox(height: 6),
                         if (widget.onClear != null) removeButton,
                         replaceButton,
                       ],
@@ -138,6 +171,8 @@ class _ImagePickerComponentState extends State<ImagePickerComponent> {
                   }
                   return Row(
                     children: [
+                      Expanded(child: cropButton),
+                      const SizedBox(width: 6),
                       if (widget.onClear != null) Expanded(child: removeButton),
                       Expanded(child: replaceButton),
                     ],

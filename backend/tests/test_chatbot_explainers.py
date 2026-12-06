@@ -238,15 +238,20 @@ def test_multi_test_comparison_and_vision_messages(llm):
 
     msgs = llm._build_openai_messages(
         intent="diagnosis_explanation",
-        user_message="What spots do you see?",
+        user_message="What spots do you see across all 3 images?",
         language="en",
         agri_context=agri_context,
         rag_context=[],
         conversation_history=[],
         warnings=[],
-        image_data_urls=[{"label": "Guava (SAMPLE_2)", "url": "data:image/jpeg;base64,AAAA"}],
+        image_data_urls=[
+            {"label": "Guava (SAMPLE_1)", "url": "data:image/jpeg;base64,AAAA"},
+            {"label": "Guava (SAMPLE_2)", "url": "data:image/jpeg;base64,BBBB"},
+            {"label": "Guava (SAMPLE_3)", "url": "data:image/jpeg;base64,CCCC"},
+        ],
     )
     user_content = msgs[-1]["content"]
     assert isinstance(user_content, list)
     assert user_content[0]["type"] == "text"
-    assert user_content[1]["type"] == "image_url"
+    image_parts = [p for p in user_content if p.get("type") == "image_url"]
+    assert len(image_parts) == 3

@@ -235,10 +235,12 @@ class DocumentProcessingService:
             if end >= text_len:
                 chunk_str = text[start:].strip()
                 if chunk_str:
+                    heading = self._extract_nearest_heading(text[:start] + "\n" + chunk_str)
+                    contextual_text = self._format_contextual_chunk(chunk_str, crop, heading)
                     chunk_id = f"chunk_{document_id}_p{page_number}_{chunk_idx}"
                     chunks.append({
                         "chunk_id": chunk_id,
-                        "text": chunk_str,
+                        "text": contextual_text,
                         "metadata": {
                             "document_id": document_id,
                             "document_name": document_name,
@@ -272,10 +274,12 @@ class DocumentProcessingService:
 
             chunk_str = text[start:split_pos].strip()
             if chunk_str:
+                heading = self._extract_nearest_heading(text[:start] + "\n" + chunk_str)
+                contextual_text = self._format_contextual_chunk(chunk_str, crop, heading)
                 chunk_id = f"chunk_{document_id}_p{page_number}_{chunk_idx}"
                 chunks.append({
                     "chunk_id": chunk_id,
-                    "text": chunk_str,
+                    "text": contextual_text,
                     "metadata": {
                         "document_id": document_id,
                         "document_name": document_name,
@@ -296,6 +300,30 @@ class DocumentProcessingService:
             start += step
 
         return chunks
+
+    @staticmethod
+    def _extract_nearest_heading(text_slice: str) -> str:
+        """Finds the most recent section/disease heading in text_slice."""
+        for raw_line in reversed(text_slice.splitlines()):
+            line = raw_line.strip()
+            if not line or len(line) > 85 or line.startswith("- ") or line.startswith("["):
+                continue
+            if re.match(r"^\d+(?:\.\d+)?\s+[A-Za-z]", line):
+                return line
+            if not line.endswith((".", ":", ";")) and len(line.split()) <= 10:
+                if line.isupper() or line.istitle():
+                    return line
+        return ""
+
+    @staticmethod
+    def _format_contextual_chunk(chunk_str: str, crop: Optional[str], heading: str) -> str:
+        """Prefixes chunk text with a contextual [Crop | Section] header if not already present."""
+        if chunk_str.startswith("[") and "]" in chunk_str.splitlines()[0]:
+            return chunk_str
+        parts = [p for p in [crop, heading] if p]
+        if not parts:
+            return chunk_str
+        return f"[{' | '.join(parts)}]\n{chunk_str}"
 
     def process_and_index_pdf(
         self,

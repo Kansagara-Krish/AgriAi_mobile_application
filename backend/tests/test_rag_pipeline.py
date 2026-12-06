@@ -128,3 +128,38 @@ def test_cross_lingual_retrieval(temp_vector_store):
     q_emb_irr = emb_service.embed_query(q_irrelevant)
     res_irr = temp_vector_store.search(q_emb_irr, top_k=1, similarity_threshold=0.75)
     assert len(res_irr) == 0
+
+
+def test_hybrid_bm25_rescues_exact_keyword(temp_vector_store):
+    import numpy as np
+
+    chunks = [
+        {
+            "chunk_id": "brinjal_phomopsis_1",
+            "text": "Phomopsis vexans causes stem blight and fruit rot in brinjal. Treat seeds before sowing.",
+            "metadata": {"crop": "Brinjal", "document_name": "brinjal_guide.pdf", "page_number": 2},
+        },
+        {
+            "chunk_id": "guava_rust_1",
+            "text": "Guava rust causes brownish pustules on young leaves and fruits.",
+            "metadata": {"crop": "Guava", "document_name": "guava_guide.pdf", "page_number": 1},
+        },
+    ]
+    embs = np.ones((2, 1024), dtype="float32")
+    embs[0] = embs[0] / np.linalg.norm(embs[0])
+    embs[1] = embs[1] / np.linalg.norm(embs[1])
+    temp_vector_store.add_chunks(chunks, embs)
+
+    # Set similarity_threshold=0.99 so pure vector branch returns 0 hits; BM25 must rescue it
+    q_vec = np.zeros(1024, dtype="float32")
+    q_vec[0] = 1.0
+    res = temp_vector_store.search(
+        query_embedding=q_vec,
+        top_k=3,
+        similarity_threshold=0.99,
+        crop_filter="Brinjal",
+        query_text="How to manage Phomopsis vexans?",
+    )
+    assert len(res) == 1
+    assert res[0]["chunk_id"] == "brinjal_phomopsis_1"
+    assert res[0]["metadata"]["crop"] == "Brinjal"

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../constants/theme.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
+import 'agri_confirm_dialog.dart';
 import '../screens/crop_library_screen.dart';
 import '../screens/chat_screen.dart';
 import '../screens/help_screen.dart';
@@ -207,6 +208,16 @@ class AgriAppDrawer extends StatelessWidget {
             leading: const Icon(Icons.logout, color: AppTheme.alertRed),
             title: Text(l10n.authLogout),
             onTap: () async {
+              final confirmed = await AgriConfirmDialog.show(
+                context,
+                title: l10n.authLogout,
+                message: 'Are you sure you want to log out of AgriAI?',
+                confirmLabel: l10n.authLogout,
+                cancelLabel: l10n.commonCancel,
+                icon: Icons.logout_rounded,
+                isDestructive: true,
+              );
+              if (!confirmed || !context.mounted) return;
               Navigator.of(context).pop();
               final provider = Provider.of<AppProvider>(context, listen: false);
               await provider.logout();

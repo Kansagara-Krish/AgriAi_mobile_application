@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../constants/theme.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
+import '../screens/main_navigation_shell.dart';
 
 class AgriAdaptiveSliverHeader extends StatelessWidget {
   final String title;
@@ -133,7 +134,12 @@ class AgriAdaptiveSliverHeader extends StatelessWidget {
             } else if (showBackButton) {
               Navigator.of(context).maybePop();
             } else {
-              Scaffold.maybeOf(context)?.openDrawer();
+              final shell = MainNavigationShell.maybeOf(context);
+              if (shell != null) {
+                shell.openDrawer();
+              } else {
+                Scaffold.maybeOf(context)?.openDrawer();
+              }
             }
           },
         ),

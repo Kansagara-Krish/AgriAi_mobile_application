@@ -48,6 +48,7 @@ class ShapImpact {
 }
 
 class LeafPredictionResult {
+  final String? sampleId;
   final String crop;
   final String predictedClass;
   final double confidence;
@@ -57,6 +58,7 @@ class LeafPredictionResult {
   final String? gradcamBase64;
 
   LeafPredictionResult({
+    this.sampleId,
     required this.crop,
     required this.predictedClass,
     required this.confidence,
@@ -69,6 +71,7 @@ class LeafPredictionResult {
   factory LeafPredictionResult.fromJson(Map<String, dynamic> json) {
     final list = json['top_3_predictions'] as List<dynamic>? ?? [];
     return LeafPredictionResult(
+      sampleId: json['sample_id'] as String?,
       crop: json['crop'] ?? 'Unknown',
       predictedClass: json['predicted_class'] ?? 'Healthy',
       confidence: (json['confidence'] as num?)?.toDouble() ?? 0.0,
@@ -80,6 +83,7 @@ class LeafPredictionResult {
   }
 
   Map<String, dynamic> toJson() => {
+    'sample_id': sampleId,
     'crop': crop,
     'predicted_class': predictedClass,
     'confidence': confidence,
@@ -91,6 +95,7 @@ class LeafPredictionResult {
 }
 
 class SoilPredictionResult {
+  final String? sampleId;
   final String crop;
   final String status;
   final double pHealthy;
@@ -98,6 +103,7 @@ class SoilPredictionResult {
   final List<ShapImpact> topShapFeatures;
 
   SoilPredictionResult({
+    this.sampleId,
     required this.crop,
     required this.status,
     required this.pHealthy,
@@ -108,6 +114,7 @@ class SoilPredictionResult {
   factory SoilPredictionResult.fromJson(Map<String, dynamic> json) {
     final list = json['top_shap_features'] as List<dynamic>? ?? [];
     return SoilPredictionResult(
+      sampleId: json['sample_id'] as String?,
       crop: json['crop'] ?? '',
       status: json['status'] ?? 'Unknown',
       pHealthy: (json['p_healthy'] as num?)?.toDouble() ?? 0.0,
@@ -117,6 +124,7 @@ class SoilPredictionResult {
   }
 
   Map<String, dynamic> toJson() => {
+    'sample_id': sampleId,
     'crop': crop,
     'status': status,
     'p_healthy': pHealthy,
@@ -250,6 +258,7 @@ class DiagnosisRecordModel {
   final bool isPairedSample;
   final String? leafDisease;
   final double? leafConfidence;
+  final String? imageFilename;
   final String? gradcamFilename;
   final String? soilStatus;
   final double? soilConfidence;
@@ -260,6 +269,7 @@ class DiagnosisRecordModel {
   final List<dynamic> plantProtectionAdvisory;
   final List<dynamic> warnings;
   final bool isViewed;
+  final String? customName;
 
   DiagnosisRecordModel({
     required this.id,
@@ -270,6 +280,7 @@ class DiagnosisRecordModel {
     required this.isPairedSample,
     this.leafDisease,
     this.leafConfidence,
+    this.imageFilename,
     this.gradcamFilename,
     this.soilStatus,
     this.soilConfidence,
@@ -280,6 +291,7 @@ class DiagnosisRecordModel {
     this.plantProtectionAdvisory = const [],
     this.warnings = const [],
     this.isViewed = false,
+    this.customName,
   });
 
   factory DiagnosisRecordModel.fromJson(Map<String, dynamic> json) {
@@ -292,6 +304,7 @@ class DiagnosisRecordModel {
       isPairedSample: json['is_paired_sample'] ?? true,
       leafDisease: json['leaf_disease'],
       leafConfidence: (json['leaf_confidence'] as num?)?.toDouble(),
+      imageFilename: json['image_filename'],
       gradcamFilename: json['gradcam_filename'],
       soilStatus: json['soil_status'],
       soilConfidence: (json['soil_confidence'] as num?)?.toDouble(),
@@ -302,6 +315,7 @@ class DiagnosisRecordModel {
       plantProtectionAdvisory: json['plant_protection_advisory'] as List<dynamic>? ?? [],
       warnings: json['warnings'] as List<dynamic>? ?? [],
       isViewed: json['is_viewed'] == true || json['isViewed'] == true,
+      customName: json['custom_name'] as String?,
     );
   }
 
@@ -310,7 +324,7 @@ class DiagnosisRecordModel {
     String? sampleId,
     String? timestamp,
     String? crop,
-    String diagnosisType = 'integrated',
+    String? diagnosisType,
     bool? isPairedSample,
     String? leafDisease,
     double? leafConfidence,
@@ -324,13 +338,15 @@ class DiagnosisRecordModel {
     List<dynamic>? plantProtectionAdvisory,
     List<dynamic>? warnings,
     bool? isViewed,
+    String? customName,
+    bool clearCustomName = false,
   }) {
     return DiagnosisRecordModel(
       id: id ?? this.id,
       sampleId: sampleId ?? this.sampleId,
       timestamp: timestamp ?? this.timestamp,
       crop: crop ?? this.crop,
-      diagnosisType: diagnosisType,
+      diagnosisType: diagnosisType ?? this.diagnosisType,
       isPairedSample: isPairedSample ?? this.isPairedSample,
       leafDisease: leafDisease ?? this.leafDisease,
       leafConfidence: leafConfidence ?? this.leafConfidence,
@@ -344,6 +360,7 @@ class DiagnosisRecordModel {
       plantProtectionAdvisory: plantProtectionAdvisory ?? this.plantProtectionAdvisory,
       warnings: warnings ?? this.warnings,
       isViewed: isViewed ?? this.isViewed,
+      customName: clearCustomName ? null : (customName ?? this.customName),
     );
   }
 
@@ -366,6 +383,7 @@ class DiagnosisRecordModel {
     'plant_protection_advisory': plantProtectionAdvisory,
     'warnings': warnings,
     'is_viewed': isViewed,
+    'custom_name': customName,
   };
 }
 

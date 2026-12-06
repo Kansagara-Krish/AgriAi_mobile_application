@@ -10,7 +10,7 @@ from app.database.repository import SqliteDiagnosisRepository
 @pytest.fixture
 def chat_service(temp_vector_store):
     emb = MultilingualEmbeddingService()
-    llm = LocalLLMService()
+    llm = LocalLLMService(openai_api_key="")
     return ChatOrchestrationService(
         vector_store=temp_vector_store,
         embedding_service=emb,

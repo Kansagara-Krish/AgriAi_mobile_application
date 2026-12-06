@@ -40,14 +40,15 @@ class _DiagnosticToolCardState extends State<DiagnosticToolCard> {
     }
   }
 
-  Color get _iconBgColor {
+  Color _iconBgColor(BuildContext context) {
+    final isDark = AppTheme.isDark(context);
     switch (widget.cardType) {
       case DiagnosticCardType.leafVision:
-        return const Color(0xFFE8F5EE);
+        return isDark ? const Color(0xFF213627) : const Color(0xFFE8F5EE);
       case DiagnosticCardType.soilAnalytics:
-        return const Color(0xFFFBF4E6);
+        return isDark ? const Color(0xFF332B1D) : const Color(0xFFFBF4E6);
       case DiagnosticCardType.multimodalAdvisory:
-        return const Color(0xFFE0F4F2);
+        return isDark ? const Color(0xFF1A3331) : const Color(0xFFE0F4F2);
     }
   }
 
@@ -123,9 +124,9 @@ class _DiagnosticToolCardState extends State<DiagnosticToolCard> {
       curve: Curves.easeOutCubic,
       child: Container(
         decoration: BoxDecoration(
-          color: AppTheme.cardWhite,
+          color: AppTheme.surfaceCard(context),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: AppTheme.cardBorder, width: 1.2),
+          border: Border.all(color: AppTheme.borderColor(context), width: 1.2),
           boxShadow: [
             BoxShadow(
               color: _accentColor.withValues(alpha: _isPressed ? 0.04 : 0.075),
@@ -158,7 +159,7 @@ class _DiagnosticToolCardState extends State<DiagnosticToolCard> {
                       width: 72,
                       height: 72,
                       decoration: BoxDecoration(
-                        color: _iconBgColor,
+                        color: _iconBgColor(context),
                         borderRadius: BorderRadius.circular(18),
                       ),
                       alignment: Alignment.center,
@@ -175,11 +176,11 @@ class _DiagnosticToolCardState extends State<DiagnosticToolCard> {
                             widget.title,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.w800,
                               fontSize: 16.5,
                               letterSpacing: -0.2,
-                              color: AppTheme.primaryText,
+                              color: AppTheme.textPrimary(context),
                               height: 1.18,
                             ),
                           ),
@@ -188,9 +189,9 @@ class _DiagnosticToolCardState extends State<DiagnosticToolCard> {
                             widget.description,
                             maxLines: 3,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12.8,
-                              color: AppTheme.secondaryText,
+                              color: AppTheme.textSecondary(context),
                               height: 1.34,
                               fontWeight: FontWeight.w400,
                             ),

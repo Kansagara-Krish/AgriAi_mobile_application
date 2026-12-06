@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -300,25 +299,39 @@ class ApiService {
   Future<Map<String, dynamic>> sendChatMessage({
     required String message,
     String? conversationId,
+    String? diagnosisId,
+    List<String>? diagnosisIds,
+    List<String>? imagesBase64,
     required String language,
   }) async {
     final token = authToken;
-    if (token == null || token.isEmpty) {
-      throw Exception('Authentication is required to use chat.');
+    final headers = <String, String>{'Content-Type': 'application/json'};
+    if (token != null && token.isNotEmpty) {
+      headers['Authorization'] = 'Bearer $token';
     }
+
+    final cleanIds = (diagnosisIds ?? const <String>[])
+        .where((id) => id.trim().isNotEmpty)
+        .toList();
+    final cleanImages = (imagesBase64 ?? const <String>[])
+        .where((b) => b.trim().isNotEmpty)
+        .toList();
+    final primaryId = (diagnosisId != null && diagnosisId.isNotEmpty)
+        ? diagnosisId
+        : (cleanIds.isNotEmpty ? cleanIds.first : null);
 
     final body = <String, dynamic>{
       'message': message,
       'language': language,
-      if (conversationId != null) 'conversation_id': conversationId,
+      'conversation_id': ?conversationId,
+      'diagnosis_id': ?primaryId,
+      if (cleanIds.isNotEmpty) 'diagnosis_ids': cleanIds,
+      if (cleanImages.isNotEmpty) 'images_base64': cleanImages,
     };
     final response = await http
         .post(
           Uri.parse('$baseUrl/chat'),
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token',
-          },
+          headers: headers,
           body: json.encode(body),
         )
         .timeout(const Duration(seconds: 60));
@@ -338,6 +351,81 @@ class ApiService {
       // Keep the response body as the error detail when it is not JSON.
     }
     throw Exception('Chat request failed (${response.statusCode}): $detail');
+  }
+
+  Map<String, String> _chatHeaders() {
+    final headers = <String, String>{'Content-Type': 'application/json'};
+    final token = authToken;
+    if (token != null && token.isNotEmpty) {
+      headers['Authorization'] = 'Bearer $token';
+    }
+    return headers;
+  }
+
+  Future<List<Map<String, dynamic>>> getChatConversations() async {
+    final response = await http
+        .get(Uri.parse('$baseUrl/chat/conversations'), headers: _chatHeaders())
+        .timeout(const Duration(seconds: 15));
+    if (response.statusCode == 200) {
+      final data = json.decode(utf8.decode(response.bodyBytes));
+      final list = data['conversations'] as List<dynamic>? ?? [];
+      return list
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+    }
+    throw Exception(
+      'Failed to load previous chats (${response.statusCode})',
+    );
+  }
+
+  Future<Map<String, dynamic>> getChatHistory(String conversationId) async {
+    final response = await http
+        .get(
+          Uri.parse('$baseUrl/chat/history/$conversationId'),
+          headers: _chatHeaders(),
+        )
+        .timeout(const Duration(seconds: 15));
+    if (response.statusCode == 200) {
+      return json.decode(utf8.decode(response.bodyBytes))
+          as Map<String, dynamic>;
+    }
+    throw Exception(
+      'Failed to load chat history (${response.statusCode})',
+    );
+  }
+
+  Future<Map<String, dynamic>?> renameChatConversation(
+    String conversationId,
+    String title,
+  ) async {
+    final response = await http
+        .patch(
+          Uri.parse('$baseUrl/chat/history/$conversationId/rename'),
+          headers: _chatHeaders(),
+          body: json.encode({'title': title.trim()}),
+        )
+        .timeout(const Duration(seconds: 10));
+    if (response.statusCode == 200) {
+      final data = json.decode(utf8.decode(response.bodyBytes));
+      if (data is Map<String, dynamic> &&
+          data['conversation'] is Map<String, dynamic>) {
+        return Map<String, dynamic>.from(
+          data['conversation'] as Map<String, dynamic>,
+        );
+      }
+    }
+    return null;
+  }
+
+  Future<bool> deleteChatConversation(String conversationId) async {
+    final response = await http
+        .delete(
+          Uri.parse('$baseUrl/chat/history/$conversationId'),
+          headers: _chatHeaders(),
+        )
+        .timeout(const Duration(seconds: 10));
+    return response.statusCode == 200;
   }
 
   Future<List<DiagnosisRecordModel>> getHistory({
@@ -381,6 +469,29 @@ class ApiService {
         .delete(uri)
         .timeout(const Duration(seconds: 10));
     return response.statusCode == 200;
+  }
+
+  Future<DiagnosisRecordModel?> renameHistoryRecord(
+    String recordId,
+    String customName,
+  ) async {
+    final uri = Uri.parse('$baseUrl/history/$recordId/rename');
+    final response = await http
+        .patch(
+          uri,
+          headers: {'Content-Type': 'application/json'},
+          body: json.encode({'custom_name': customName.trim()}),
+        )
+        .timeout(const Duration(seconds: 10));
+    if (response.statusCode == 200) {
+      final data = json.decode(utf8.decode(response.bodyBytes));
+      if (data is Map<String, dynamic> && data['record'] is Map<String, dynamic>) {
+        return DiagnosisRecordModel.fromJson(
+          data['record'] as Map<String, dynamic>,
+        );
+      }
+    }
+    return null;
   }
 
   Future<bool> markAllHistoryViewed() async {

@@ -45,14 +45,15 @@ class Settings(BaseSettings):
     # AI Models
     EMBEDDING_MODEL: str = "Horizon-Labs/multilingual-embedding-small"
     OPENAI_API_KEY: str = ""
-    OPENAI_MODEL: str = "gpt-4o"
+    OPENAI_MODEL: str = "gpt-6-luna"
+    JUDGE_MODEL: str = "gpt-6.2-sol"
     LLM_TEMPERATURE: float = 0.2
     LLM_MAX_NEW_TOKENS: int = 1024
 
     # RAG Configuration
     CHUNK_SIZE: int = 750
     CHUNK_OVERLAP: int = 90
-    TOP_K: int = 7
+    TOP_K: int = 5
     SIMILARITY_THRESHOLD: float = 0.40
     MAX_PDF_SIZE_MB: int = 25
     CHAT_HISTORY_WINDOW: int = 10

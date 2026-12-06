@@ -5,6 +5,7 @@ import '../models/diagnostic_models.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/display_value_localizer.dart';
 import 'pdf_viewer_screen.dart';
+import 'chat_screen.dart';
 
 class HistoryDetailsScreen extends StatelessWidget {
   final DiagnosisRecordModel record;
@@ -224,6 +225,22 @@ class HistoryDetailsScreen extends StatelessWidget {
               },
               icon: const Icon(Icons.picture_as_pdf),
               label: Text(l10n.historyViewOfficialPdf),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => ChatScreen(
+                      initialDiagnosisId: record.sampleId,
+                      initialDiagnosisLabel:
+                          '${record.crop} · ${record.sampleId}',
+                    ),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.auto_awesome_rounded),
+              label: Text(l10n.chatTitle),
             ),
           ],
         ),

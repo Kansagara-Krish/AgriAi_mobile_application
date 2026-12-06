@@ -4,10 +4,12 @@ import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../constants/theme.dart';
 import '../models/diagnostic_models.dart';
+import '../services/tts_service.dart';
 import '../components/gradcam_viewer.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/display_value_localizer.dart';
 import 'fertilizer_details_screen.dart';
+import 'chat_screen.dart';
 
 class DiseaseResultScreen extends StatelessWidget {
   final LeafPredictionResult result;
@@ -73,6 +75,24 @@ class DiseaseResultScreen extends StatelessWidget {
                         fontSize: 14,
                         color: Colors.black87,
                       ),
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton.tonalIcon(
+                      onPressed: () {
+                        final diagnosisName = localizedDiagnosis(
+                          result.predictedClass,
+                          l10n,
+                        );
+                        final cropName = localizedCrop(result.crop, l10n);
+                        final text =
+                            'Leaf diagnosis for $cropName: $diagnosisName, with ${result.confidence.toStringAsFixed(0)} percent confidence.';
+                        TtsService.speak(
+                          text,
+                          languageCode: provider.currentLocale.languageCode,
+                        );
+                      },
+                      icon: const Icon(Icons.volume_up_rounded),
+                      label: const Text('Listen to Diagnosis'),
                     ),
                   ],
                 ),
@@ -179,6 +199,22 @@ class DiseaseResultScreen extends StatelessWidget {
                 icon: const Icon(Icons.medical_services_outlined),
                 label: Text(l10n.diseaseProtectionRemedy),
               ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => ChatScreen(
+                      initialDiagnosisId: result.sampleId,
+                      initialDiagnosisLabel:
+                          '${result.crop} · ${result.predictedClass}',
+                    ),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.auto_awesome_rounded),
+              label: Text(l10n.chatTitle),
+            ),
           ],
         ),
       ),

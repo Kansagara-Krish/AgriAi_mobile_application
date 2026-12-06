@@ -28,6 +28,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   final _villageController = TextEditingController();
   bool _passwordVisible = false;
   String? _errorCode;
+  String? _errorMessage;
 
   @override
   void dispose() {
@@ -45,7 +46,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
   Future<void> _register() async {
     if (!_formKey.currentState!.validate()) return;
-    setState(() => _errorCode = null);
+    setState(() {
+      _errorCode = null;
+      _errorMessage = null;
+    });
     final provider = context.read<AppProvider>();
     final l10n = AppLocalizations.of(context)!;
     try {
@@ -69,7 +73,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
           .showSnackBar(SnackBar(content: Text(l10n.authRegistrationSuccess)));
     } on AuthException catch (error) {
       if (!mounted) return;
-      setState(() => _errorCode = error.code);
+      setState(() {
+        _errorCode = error.code;
+        _errorMessage = error.message;
+      });
     }
   }
 
@@ -77,6 +84,16 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     switch (_errorCode) {
       case 'account_exists':
         return l10n.authAccountExists;
+      case 'invalid_mobile':
+        return l10n.authMobileInvalid;
+      case 'weak_password':
+        return l10n.authPasswordWeak;
+      case 'invalid_email':
+        return l10n.authEmailInvalid;
+      case 'invalid_name':
+        return l10n.authNameRequired;
+      case 'validation_error':
+        return _errorMessage ?? l10n.authSomethingWrong;
       case 'network':
         return l10n.authNetworkError;
       case 'server':
@@ -85,7 +102,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       case 'request_failed':
         return l10n.authSomethingWrong;
       default:
-        return l10n.authSomethingWrong;
+        return _errorMessage ?? l10n.authSomethingWrong;
     }
   }
 
@@ -147,11 +164,14 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                     labelText: l10n.authMobile,
                     prefixIcon: const Icon(Icons.phone_outlined),
                   ),
-                  validator: (value) =>
-                      !RegExp(r'^\+?[0-9\s()-]{10,18}$')
-                          .hasMatch(value?.trim() ?? '')
-                      ? l10n.authMobileInvalid
-                      : null,
+                  validator: (value) {
+                    final cleaned =
+                        (value ?? '').trim().replaceAll(RegExp(r'[\s()-]'), '');
+                    if (!RegExp(r'^\+?[0-9]{10,15}$').hasMatch(cleaned)) {
+                      return l10n.authMobileInvalid;
+                    }
+                    return null;
+                  },
                 ),
                 const SizedBox(height: 14),
                 TextFormField(

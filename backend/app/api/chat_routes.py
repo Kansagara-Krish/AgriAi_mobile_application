@@ -94,6 +94,7 @@ def send_chat_message(
         conversation_id=payload.conversation_id,
         diagnosis_id=payload.diagnosis_id,
         diagnosis_ids=payload.diagnosis_ids,
+        images_base64=payload.images_base64,
         language=payload.language
     )
     return ChatResponse(**result)

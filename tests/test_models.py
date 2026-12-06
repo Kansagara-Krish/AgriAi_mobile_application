@@ -35,7 +35,7 @@ def test_soil_service_loading_and_shap():
     """Verifies that XGBoost soil health model loads and calculates SHAP values."""
     soil_svc = SoilHealthService()
     assert soil_svc.is_loaded is True
-    assert len(soil_svc.feature_columns) == 23
+    assert len(soil_svc.feature_columns) == 8
 
     sample_readings = {
         "pH": 7.0,
@@ -43,20 +43,9 @@ def test_soil_service_loading_and_shap():
         "Nitrogen": 350.0,
         "Phosphorus": 30.0,
         "Potassium": 290.0,
-        "Copper": 1.5,
-        "Ferrous": 14.0,
-        "Manganese": 9.0,
         "Sulphur": 20.0,
         "Zinc": 2.0,
-        "LAI": 2.6,
-        "TII": 34.0,
-        "ARI": 0.15,
-        "RBI": 0.88,
-        "CRI": 1.5,
-        "FAI": 0.70,
-        "MRI": 1.2,
-        "HCI": 1.6,
-        "C/N_Ratio": 12.0
+        "Ferrous": 14.0,
     }
 
     pred = soil_svc.predict("Guava", sample_readings)

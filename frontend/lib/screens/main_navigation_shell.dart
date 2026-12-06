@@ -27,25 +27,45 @@ class MainNavigationShell extends StatefulWidget {
     return state!;
   }
 
+  static MainNavigationShellState? _activeInstance;
+
+  static bool switchGlobalTab(int index) {
+    final instance = _activeInstance;
+    if (instance != null && instance.mounted) {
+      instance.switchTab(index);
+      return true;
+    }
+    return false;
+  }
+
   @override
   State<MainNavigationShell> createState() => MainNavigationShellState();
 }
 
 class MainNavigationShellState extends State<MainNavigationShell> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   late int _currentIndex;
   late final PageController _pageController;
 
   int get currentIndex => _currentIndex;
+
+  void openDrawer() {
+    _scaffoldKey.currentState?.openDrawer();
+  }
 
   @override
   void initState() {
     super.initState();
     _currentIndex = widget.initialIndex;
     _pageController = PageController(initialPage: _currentIndex);
+    MainNavigationShell._activeInstance = this;
   }
 
   @override
   void dispose() {
+    if (identical(MainNavigationShell._activeInstance, this)) {
+      MainNavigationShell._activeInstance = null;
+    }
     _pageController.dispose();
     super.dispose();
   }
@@ -75,6 +95,7 @@ class MainNavigationShellState extends State<MainNavigationShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: _scaffoldKey,
       drawer: const AgriAppDrawer(),
       body: PageView(
         controller: _pageController,

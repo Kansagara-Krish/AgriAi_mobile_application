@@ -83,10 +83,13 @@ def test_leaf_and_soil_results_are_available_in_history(
     history_response = client.get("/api/history")
     assert history_response.status_code == 200
     records = history_response.json()["records"]
-    records_by_type = {record["diagnosis_type"]: record for record in records}
+    records_by_sample_id = {record["sample_id"]: record for record in records}
 
-    assert records_by_type["leaf_only"]["leaf_disease"] == "Guava_Rust"
-    assert records_by_type["soil_only"]["soil_status"] == "Unhealthy"
+    leaf_sample_id = leaf_response.json()["sample_id"]
+    soil_sample_id = soil_response.json()["sample_id"]
+
+    assert records_by_sample_id[leaf_sample_id]["leaf_disease"] == "Guava_Rust"
+    assert records_by_sample_id[soil_sample_id]["soil_status"] == "Unhealthy"
 
 
 def test_soil_result_reports_failure_when_history_cannot_be_saved(

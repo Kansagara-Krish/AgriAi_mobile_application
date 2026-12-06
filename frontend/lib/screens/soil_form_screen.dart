@@ -32,20 +32,9 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
     'Nitrogen',
     'Phosphorus',
     'Potassium',
-    'Copper',
-    'Ferrous',
-    'Manganese',
     'Sulphur',
     'Zinc',
-    'LAI',
-    'TII',
-    'ARI',
-    'RBI',
-    'CRI',
-    'FAI',
-    'MRI',
-    'HCI',
-    'C/N_Ratio',
+    'Ferrous',
   ];
 
   @override
@@ -68,24 +57,13 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
   void _loadTypicalDefaults({bool refresh = false}) {
     final defaults = {
       'pH': '7.2',
-      'Conductivity': '1200.0',
+      'Conductivity': '1.20',
       'Nitrogen': '320.0',
       'Phosphorus': '28.0',
       'Potassium': '280.0',
-      'Copper': '1.2',
-      'Ferrous': '12.0',
-      'Manganese': '8.5',
       'Sulphur': '18.0',
       'Zinc': '1.8',
-      'LAI': '2.4',
-      'TII': '35.0',
-      'ARI': '0.12',
-      'RBI': '0.85',
-      'CRI': '1.4',
-      'FAI': '0.65',
-      'MRI': '1.1',
-      'HCI': '1.5',
-      'C/N_Ratio': '12.5',
+      'Ferrous': '12.0',
     };
     defaults.forEach((k, v) {
       _controllers[k]?.text = v;
@@ -95,12 +73,66 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
   }
 
   void _loadSalinityLockoutPreset() {
-    _controllers['Conductivity']?.text = '2650.0';
+    _controllers['Conductivity']?.text = '2.65';
     _controllers['pH']?.text = '8.6';
     _controllers['Nitrogen']?.text = '180.0';
     _controllers['Phosphorus']?.text = '12.0';
     _controllers['Potassium']?.text = '150.0';
+    _controllers['Sulphur']?.text = '10.0';
+    _controllers['Zinc']?.text = '0.5';
+    _controllers['Ferrous']?.text = '4.0';
     setState(() => _selectedPreset = 'salinity');
+  }
+
+  void _loadDeficientPreset() {
+    _controllers['Conductivity']?.text = '0.65';
+    _controllers['pH']?.text = '6.2';
+    _controllers['Nitrogen']?.text = '120.0';
+    _controllers['Phosphorus']?.text = '8.0';
+    _controllers['Potassium']?.text = '110.0';
+    _controllers['Sulphur']?.text = '8.0';
+    _controllers['Zinc']?.text = '0.4';
+    _controllers['Ferrous']?.text = '3.5';
+    setState(() => _selectedPreset = 'deficient');
+  }
+
+  void _applyQuickLevel(String level) {
+    final values = switch (level) {
+      'low' => {
+          'pH': '5.8',
+          'Conductivity': '0.55',
+          'Nitrogen': '140.0',
+          'Phosphorus': '12.0',
+          'Potassium': '120.0',
+          'Sulphur': '8.0',
+          'Zinc': '0.5',
+          'Ferrous': '4.0',
+        },
+      'high' => {
+          'pH': '8.4',
+          'Conductivity': '2.65',
+          'Nitrogen': '520.0',
+          'Phosphorus': '55.0',
+          'Potassium': '340.0',
+          'Sulphur': '42.0',
+          'Zinc': '3.0',
+          'Ferrous': '16.0',
+        },
+      _ => {
+          'pH': '7.2',
+          'Conductivity': '1.20',
+          'Nitrogen': '320.0',
+          'Phosphorus': '28.0',
+          'Potassium': '280.0',
+          'Sulphur': '18.0',
+          'Zinc': '1.8',
+          'Ferrous': '12.0',
+        },
+    };
+    values.forEach((k, v) {
+      _controllers[k]?.text = v;
+    });
+    setState(() => _selectedPreset = 'level_$level');
   }
 
   void _submitAnalysis() async {
@@ -111,7 +143,9 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
 
     final Map<String, dynamic> readings = {};
     _controllers.forEach((k, c) {
-      readings[k] = double.tryParse(c.text.trim()) ?? 0.0;
+      final val = double.tryParse(c.text.trim()) ?? 0.0;
+      // UI accepts EC in dS/m; backend XGBoost model expects µS/cm (1 dS/m = 1000 µS/cm).
+      readings[k] = k == 'Conductivity' ? val * 1000.0 : val;
     });
 
     try {
@@ -121,6 +155,7 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
       );
 
       if (mounted) {
+        provider.fetchHistory();
         Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => SoilResultScreen(result: result)),
         );
@@ -228,6 +263,42 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
                               selected: _selectedPreset == 'salinity',
                               onSelected: (_) => _loadSalinityLockoutPreset(),
                             ),
+                            ChoiceChip(
+                              avatar: const Icon(
+                                Icons.trending_down_rounded,
+                                size: 18,
+                                color: AppTheme.alertRed,
+                              ),
+                              label: const Text('Nutrient Deficient'),
+                              selected: _selectedPreset == 'deficient',
+                              onSelected: (_) => _loadDeficientPreset(),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Quick Fill (if no exact decimals):',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 8,
+                          children: [
+                            ChoiceChip(
+                              label: const Text('Low'),
+                              selected: _selectedPreset == 'level_low',
+                              onSelected: (_) => _applyQuickLevel('low'),
+                            ),
+                            ChoiceChip(
+                              label: const Text('Medium (Ideal)'),
+                              selected: _selectedPreset == 'level_medium',
+                              onSelected: (_) => _applyQuickLevel('medium'),
+                            ),
+                            ChoiceChip(
+                              label: const Text('High'),
+                              selected: _selectedPreset == 'level_high',
+                              onSelected: (_) => _applyQuickLevel('high'),
+                            ),
                           ],
                         ),
                       ],
@@ -245,20 +316,13 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
                     'Nitrogen',
                     'Phosphorus',
                     'Potassium',
-                    'C/N_Ratio',
                   ],
                 ),
                 _buildFieldSection(
                   l10n.soilSectionMicro,
                   l10n.soilMicronutrientsDescription,
                   Icons.grain,
-                  ['Copper', 'Ferrous', 'Manganese', 'Sulphur', 'Zinc'],
-                ),
-                _buildFieldSection(
-                  l10n.soilSectionSpectral,
-                  l10n.soilSpectralDescription,
-                  Icons.satellite_alt,
-                  ['LAI', 'TII', 'ARI', 'RBI', 'CRI', 'FAI', 'MRI', 'HCI'],
+                  ['Sulphur', 'Zinc', 'Ferrous'],
                 ),
                 const SizedBox(height: 12),
                 SizedBox(
@@ -354,10 +418,10 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
         Expanded(
           child: Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 16,
-              color: AppTheme.primaryDarkGreen,
+              color: AppTheme.accentOnSurface(context),
             ),
           ),
         ),
@@ -404,6 +468,9 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
                         ),
                         decoration: InputDecoration(
                           labelText: _localizedParameterName(key, l10n),
+                          suffixText: _unitForParameter(key),
+                          helperText: _idealRangeForParameter(key),
+                          helperMaxLines: 2,
                           isDense: true,
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 12,
@@ -429,6 +496,30 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
         ),
       ),
     );
+  }
+
+  String _unitForParameter(String key) {
+    return switch (key) {
+      'pH' => '0–14',
+      'Conductivity' => 'dS/m',
+      'Nitrogen' || 'Phosphorus' || 'Potassium' => 'kg/ha',
+      'Sulphur' || 'Zinc' || 'Ferrous' => 'ppm',
+      _ => '',
+    };
+  }
+
+  String _idealRangeForParameter(String key) {
+    return switch (key) {
+      'pH' => 'Ideal: 6.5–7.5 (Unitless)',
+      'Conductivity' => 'Ideal: 0.5–2.0 dS/m',
+      'Nitrogen' => 'Ideal: 280–560 kg/ha',
+      'Phosphorus' => 'Ideal: 25–50 kg/ha',
+      'Potassium' => 'Ideal: 140–280 kg/ha',
+      'Sulphur' => 'Ideal: 10–45 ppm',
+      'Zinc' => 'Ideal: 0.6–2.0 ppm',
+      'Ferrous' => 'Ideal: 4.5–15.0 ppm',
+      _ => '',
+    };
   }
 
   String _localizedParameterName(String key, AppLocalizations l10n) {

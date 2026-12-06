@@ -7,23 +7,13 @@ class SoilReadingsSchema(BaseModel):
     Nitrogen: Optional[float] = Field(default=320.0, description="Available Nitrogen in kg/ha")
     Phosphorus: Optional[float] = Field(default=28.0, description="Available Phosphorus in kg/ha")
     Potassium: Optional[float] = Field(default=280.0, description="Available Potassium in kg/ha")
-    Copper: Optional[float] = Field(default=1.2, description="Copper in ppm")
-    Ferrous: Optional[float] = Field(default=12.0, description="Ferrous/Iron in ppm")
-    Manganese: Optional[float] = Field(default=8.5, description="Manganese in ppm")
     Sulphur: Optional[float] = Field(default=18.0, description="Sulphur in ppm")
     Zinc: Optional[float] = Field(default=1.8, description="Zinc in ppm")
-    LAI: Optional[float] = Field(default=2.4, description="Leaf Area Index")
-    TII: Optional[float] = Field(default=35.0, description="Thermal Infrared Index")
-    ARI: Optional[float] = Field(default=0.12, description="Anthocyanin Reflectance Index")
-    RBI: Optional[float] = Field(default=0.85, description="Red-Blue Index")
-    CRI: Optional[float] = Field(default=1.4, description="Carotenoid Reflectance Index")
-    FAI: Optional[float] = Field(default=0.65, description="Foliar Absorption Index")
-    MRI: Optional[float] = Field(default=1.1, description="Moisture Reflectance Index")
-    HCI: Optional[float] = Field(default=1.5, description="Humic Composition Index")
-    C_N_Ratio: Optional[float] = Field(default=12.5, alias="C/N_Ratio", description="Carbon-to-Nitrogen ratio")
+    Ferrous: Optional[float] = Field(default=12.0, description="Ferrous/Iron in ppm")
 
     class Config:
         populate_by_name = True
+        extra = "ignore"
 
 
 class TopPrediction(BaseModel):

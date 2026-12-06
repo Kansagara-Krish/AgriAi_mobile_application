@@ -33,33 +33,75 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
   Uint8List? _imageBytes;
   String? _filename;
   bool _isSynthesizing = false;
+  bool _includeSoilData = true;
   IntegratedAnalysisResult? _analysisResult;
+
+  final Map<String, TextEditingController> _soilControllers = {};
 
   @override
   bool get wantKeepAlive => true;
 
-  // Typical soil sensor values
-  final Map<String, double> _soilReadings = {
+  static const Map<String, double> _defaultSoilReadings = {
     'pH': 7.2,
-    'Conductivity': 1200.0,
+    'Conductivity': 1.20,
     'Nitrogen': 320.0,
     'Phosphorus': 28.0,
     'Potassium': 280.0,
-    'Copper': 1.2,
-    'Ferrous': 12.0,
-    'Manganese': 8.5,
     'Sulphur': 18.0,
     'Zinc': 1.8,
-    'LAI': 2.4,
-    'TII': 35.0,
-    'ARI': 0.12,
-    'RBI': 0.85,
-    'CRI': 1.4,
-    'FAI': 0.65,
-    'MRI': 1.1,
-    'HCI': 1.5,
-    'C/N_Ratio': 12.5,
+    'Ferrous': 12.0,
   };
+
+  @override
+  void initState() {
+    super.initState();
+    for (final entry in _defaultSoilReadings.entries) {
+      _soilControllers[entry.key] = TextEditingController(
+        text: entry.value.toString(),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final c in _soilControllers.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void _applySoilPreset(String preset) {
+    final values = Map<String, double>.from(_defaultSoilReadings);
+    if (preset == 'saline') {
+      values['pH'] = 8.5;
+      values['Conductivity'] = 2.65;
+      values['Nitrogen'] = 140.0;
+      values['Phosphorus'] = 10.0;
+    } else if (preset == 'deficient') {
+      values['pH'] = 6.3;
+      values['Conductivity'] = 0.65;
+      values['Nitrogen'] = 120.0;
+      values['Phosphorus'] = 8.0;
+      values['Potassium'] = 110.0;
+      values['Zinc'] = 0.4;
+    }
+    setState(() {
+      for (final entry in values.entries) {
+        _soilControllers[entry.key]?.text = entry.value.toString();
+      }
+    });
+  }
+
+  Map<String, double> _collectSoilReadings() {
+    final out = <String, double>{};
+    for (final entry in _defaultSoilReadings.entries) {
+      final raw = _soilControllers[entry.key]?.text.trim() ?? '';
+      final val = double.tryParse(raw) ?? entry.value;
+      // UI displays EC in dS/m; backend model expects µS/cm (1 dS/m = 1000 µS/cm).
+      out[entry.key] = entry.key == 'Conductivity' ? val * 1000.0 : val;
+    }
+    return out;
+  }
 
   void _runMultimodalSynthesis() async {
     setState(() => _isSynthesizing = true);
@@ -71,7 +113,7 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
         isPairedSample: _isPairedSample,
         imageBytes: _imageBytes,
         filename: _filename,
-        soilReadings: _soilReadings,
+        soilReadings: _includeSoilData ? _collectSoilReadings() : null,
       );
 
       if (!mounted) return;
@@ -102,7 +144,8 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
     final inShell = MainNavigationShell.maybeOf(context) != null;
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      drawer: const AgriAppDrawer(),
+      drawerEnableOpenDragGesture: !inShell,
+      drawer: inShell ? null : const AgriAppDrawer(),
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
@@ -185,41 +228,84 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _sectionHeading(
-                        '3',
-                        l10n.integratedStepSoil,
-                        Icons.terrain_outlined,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _sectionHeading(
+                              '3',
+                              l10n.integratedStepSoil,
+                              Icons.terrain_outlined,
+                            ),
+                          ),
+                          Switch(
+                            value: _includeSoilData,
+                            activeThumbColor: AppTheme.primaryGreen,
+                            onChanged: (v) =>
+                                setState(() => _includeSoilData = v),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
                       Text(
                         l10n.integratedReadingsHint,
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
-                      const SizedBox(height: 10),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        children: [
-                          _readingChip('pH', '${_soilReadings['pH']}'),
-                          _readingChip(
-                            'EC',
-                            '${_soilReadings['Conductivity']} µS/cm',
-                          ),
-                          _readingChip(
+                      if (_includeSoilData) ...[
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          children: [
+                            ActionChip(
+                              label: Text(l10n.soilHealthyPreset),
+                              onPressed: () => _applySoilPreset('healthy'),
+                            ),
+                            ActionChip(
+                              label: const Text('Saline / High EC'),
+                              onPressed: () => _applySoilPreset('saline'),
+                            ),
+                            ActionChip(
+                              label: const Text('Nutrient Deficient'),
+                              onPressed: () => _applySoilPreset('deficient'),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        _buildSoilFieldGrid(
+                          const [
+                            'pH',
+                            'Conductivity',
                             'Nitrogen',
-                            '${_soilReadings['Nitrogen']}',
-                          ),
-                          _readingChip(
                             'Phosphorus',
-                            '${_soilReadings['Phosphorus']}',
-                          ),
-                          _readingChip(
                             'Potassium',
-                            '${_soilReadings['Potassium']}',
+                          ],
+                          l10n,
+                        ),
+                        const SizedBox(height: 8),
+                        ExpansionTile(
+                          tilePadding: EdgeInsets.zero,
+                          title: Text(
+                            l10n.integratedMoreReadings,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AppTheme.accentOnSurface(context),
+                            ),
                           ),
-                          Chip(label: Text(l10n.integratedMoreReadings)),
-                        ],
-                      ),
+                          children: [
+                            const SizedBox(height: 8),
+                            _buildSoilFieldGrid(
+                              const [
+                                'Sulphur',
+                                'Zinc',
+                                'Ferrous',
+                              ],
+                              l10n,
+                            ),
+                            const SizedBox(height: 8),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -340,10 +426,10 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
         Expanded(
           child: Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 16,
-              color: AppTheme.primaryDarkGreen,
+              color: AppTheme.accentOnSurface(context),
             ),
           ),
         ),
@@ -351,13 +437,60 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
     );
   }
 
-  Widget _readingChip(String label, String value) {
-    final l10n = AppLocalizations.of(context)!;
-    return Chip(
-      avatar: const Icon(Icons.check, size: 16, color: AppTheme.primaryGreen),
-      label: Text('${localizedSoilFeature(label, l10n)}: $value'),
-      backgroundColor: AppTheme.accentLight,
-      side: BorderSide.none,
+  String _unitForSoilFeature(String key) {
+    return switch (key) {
+      'pH' => '0–14',
+      'Conductivity' => 'dS/m',
+      'Nitrogen' || 'Phosphorus' || 'Potassium' => 'kg/ha',
+      'Sulphur' || 'Zinc' || 'Ferrous' => 'ppm',
+      _ => '',
+    };
+  }
+
+  String _idealRangeForSoilFeature(String key) {
+    return switch (key) {
+      'pH' => 'Ideal: 6.5–7.5',
+      'Conductivity' => 'Ideal: 0.5–2.0 dS/m',
+      'Nitrogen' => 'Ideal: 280–560 kg/ha',
+      'Phosphorus' => 'Ideal: 25–50 kg/ha',
+      'Potassium' => 'Ideal: 140–280 kg/ha',
+      'Sulphur' => 'Ideal: 10–45 ppm',
+      'Zinc' => 'Ideal: 0.6–2.0 ppm',
+      'Ferrous' => 'Ideal: 4.5–15.0 ppm',
+      _ => '',
+    };
+  }
+
+  Widget _buildSoilFieldGrid(List<String> keys, AppLocalizations l10n) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final twoCols = constraints.maxWidth >= 320;
+        final itemWidth = twoCols
+            ? (constraints.maxWidth - 10) / 2
+            : constraints.maxWidth;
+        return Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: keys.map((key) {
+            return SizedBox(
+              width: itemWidth,
+              child: TextFormField(
+                controller: _soilControllers[key],
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: InputDecoration(
+                  labelText: localizedSoilFeature(key, l10n),
+                  suffixText: _unitForSoilFeature(key),
+                  helperText: _idealRangeForSoilFeature(key),
+                  helperMaxLines: 2,
+                  isDense: true,
+                ),
+              ),
+            );
+          }).toList(),
+        );
+      },
     );
   }
 
@@ -471,7 +604,9 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
         // Warnings / Guardrails
         if (res.warnings.isNotEmpty) ...[
           Card(
-            color: const Color(0xFFFFF3E0),
+            color: AppTheme.isDark(context)
+                ? const Color(0xFF2D2212)
+                : const Color(0xFFFFF3E0),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
               side: const BorderSide(color: Color(0xFFFFB74D)),
@@ -483,11 +618,11 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
                 children: [
                   Row(
                     children: [
-                      Icon(
+                      const Icon(
                         Icons.warning_amber_rounded,
                         color: AppTheme.accentSalinity,
                       ),
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       Text(
                         l10n.integratedGuardrailAlerts,
                         style: const TextStyle(
@@ -504,9 +639,9 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
                       padding: const EdgeInsets.only(bottom: 6.0),
                       child: Text(
                         localizedIntegratedWarning(w, l10n),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
-                          color: Colors.black87,
+                          color: AppTheme.textPrimary(context),
                         ),
                       ),
                     ),
@@ -522,19 +657,24 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
         if (res.fertilizerPrescriptions.isNotEmpty) ...[
           Text(
             l10n.integratedFertilizerList,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 16,
-              color: AppTheme.primaryDarkGreen,
+              color: AppTheme.accentOnSurface(context),
             ),
           ),
           const SizedBox(height: 8),
           ...res.fertilizerPrescriptions.map((fp) {
             return Card(
               child: ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: AppTheme.accentLight,
-                  child: Icon(Icons.science, color: AppTheme.primaryGreen),
+                leading: CircleAvatar(
+                  backgroundColor: AppTheme.isDark(context)
+                      ? const Color(0xFF223626)
+                      : AppTheme.accentLight,
+                  child: Icon(
+                    Icons.science,
+                    color: AppTheme.accentOnSurface(context),
+                  ),
                 ),
                 title: Text(
                   '${localizedPrescriptionCategory(fp.prescriptionType, l10n)}: ${fp.recommendedChemical}',
@@ -568,19 +708,21 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
         if (res.plantProtectionAdvisory.isNotEmpty) ...[
           Text(
             l10n.integratedPlantProtectionTitle,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 16,
-              color: AppTheme.primaryDarkGreen,
+              color: AppTheme.accentOnSurface(context),
             ),
           ),
           const SizedBox(height: 8),
           ...res.plantProtectionAdvisory.map((pa) {
             return Card(
               child: ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: Color(0xFFFFEBEE),
-                  child: Icon(Icons.shield, color: AppTheme.alertRed),
+                leading: CircleAvatar(
+                  backgroundColor: AppTheme.isDark(context)
+                      ? const Color(0xFF3A1E1E)
+                      : const Color(0xFFFFEBEE),
+                  child: const Icon(Icons.shield, color: AppTheme.alertRed),
                 ),
                 title: Text(
                   pa.recommendedProtection,

@@ -1,5 +1,6 @@
 import datetime
 import uuid
+import io
 import json
 import base64
 import logging
@@ -51,6 +52,7 @@ class ChatOrchestrationService:
         conversation_id: Optional[str] = None,
         diagnosis_id: Optional[str] = None,
         diagnosis_ids: Optional[List[str]] = None,
+        images_base64: Optional[List[str]] = None,
         language: str = "auto"
     ) -> Dict[str, Any]:
         """
@@ -129,7 +131,7 @@ class ChatOrchestrationService:
 
         target_diag_id = requested_ids[0] if requested_ids else None
         selected_records: List[Dict[str, Any]] = []
-        for req_id in requested_ids[:3]:
+        for req_id in requested_ids[:5]:
             diag_record = None
             if req_id.isdigit():
                 diag_record = repo.get_by_id(int(req_id))
@@ -232,8 +234,21 @@ class ChatOrchestrationService:
         else:
             # 8. Generate Grounded Multilingual Answer (with optional leaf/Grad-CAM vision context)
             image_data_urls = []
+            for idx, raw_b64 in enumerate((images_base64 or [])[:5], 1):
+                clean_b64 = (raw_b64 or "").strip()
+                if not clean_b64:
+                    continue
+                if not clean_b64.startswith("data:image/"):
+                    clean_b64 = f"data:image/jpeg;base64,{clean_b64}"
+                image_data_urls.append({
+                    "label": f"Farmer Attached Image #{idx}",
+                    "url": clean_b64,
+                })
+
             vision_records = selected_records if selected_records else ([agri_context] if agri_context else [])
-            for rec in vision_records[:2]:
+            for rec in vision_records[:5]:
+                if len(image_data_urls) >= 5:
+                    break
                 img_item = self._load_record_image_data_url(rec)
                 if img_item:
                     image_data_urls.append(img_item)
@@ -472,7 +487,7 @@ class ChatOrchestrationService:
 
     @staticmethod
     def _load_record_image_data_url(record: Dict[str, Any]) -> Optional[Dict[str, str]]:
-        """Loads a diagnosis record's leaf or Grad-CAM image from uploads/ as a compact base64 data URI."""
+        """Loads and resizes a diagnosis record's leaf or Grad-CAM image as a compact base64 JPEG data URI."""
         if not record:
             return None
         for key in ("image_filename", "gradcam_filename"):
@@ -484,11 +499,22 @@ class ChatOrchestrationService:
             if not file_path.is_file():
                 continue
             try:
-                raw_bytes = file_path.read_bytes()
+                try:
+                    from PIL import Image
+                    with Image.open(file_path) as img:
+                        rgb_img = img.convert("RGB")
+                        rgb_img.thumbnail((768, 768))
+                        buf = io.BytesIO()
+                        rgb_img.save(buf, format="JPEG", quality=82, optimize=True)
+                        raw_bytes = buf.getvalue()
+                        mime = "image/jpeg"
+                except Exception:
+                    raw_bytes = file_path.read_bytes()
+                    ext = file_path.suffix.lower()
+                    mime = "image/png" if ext == ".png" else "image/jpeg"
+
                 if not raw_bytes or len(raw_bytes) > 5 * 1024 * 1024:
                     continue
-                ext = file_path.suffix.lower()
-                mime = "image/png" if ext == ".png" else "image/jpeg"
                 b64 = base64.b64encode(raw_bytes).decode("ascii")
                 return {
                     "label": f"{record.get('crop', 'Crop')} ({record.get('sample_id', '')})",

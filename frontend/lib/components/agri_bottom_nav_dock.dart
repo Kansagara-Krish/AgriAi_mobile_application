@@ -84,10 +84,14 @@ class _AgriBottomNavDockState extends State<AgriBottomNavDock>
     bool showRedDot = false,
   }) {
     final isSelected = widget.currentIndex == index;
+    final isDark = AppTheme.isDark(context);
 
-    final activeColor = AppTheme.forestGreen;
-    final inactiveColor = const Color(0xFF7A8880);
-    final inactiveLabelColor = const Color(0xFF6B7A72);
+    final activeColor =
+        isDark ? AppTheme.freshLeafGreen : AppTheme.forestGreen;
+    final inactiveColor =
+        isDark ? const Color(0xFF9FB0A5) : const Color(0xFF7A8880);
+    final inactiveLabelColor =
+        isDark ? const Color(0xFF9FB0A5) : const Color(0xFF6B7A72);
 
     return Expanded(
       child: Semantics(
@@ -205,14 +209,17 @@ class _AgriBottomNavDockState extends State<AgriBottomNavDock>
     final advisoryLabel = l10n?.navIntegrated ?? 'Integrated Advisory';
     final historyLabel = l10n?.navHistory ?? 'History';
 
+    final isDark = AppTheme.isDark(context);
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surfaceCard(context),
         borderRadius: BorderRadius.circular(32),
-        border: Border.all(color: AppTheme.cardBorder, width: 1.2),
+        border: Border.all(color: AppTheme.borderColor(context), width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: AppTheme.forestGreen.withValues(alpha: 0.12),
+            color: isDark
+                ? Colors.black.withValues(alpha: 0.35)
+                : AppTheme.forestGreen.withValues(alpha: 0.12),
             blurRadius: 22,
             offset: const Offset(0, 8),
           ),
@@ -245,7 +252,9 @@ class _AgriBottomNavDockState extends State<AgriBottomNavDock>
                 height: indicatorHeight,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE8F5EE),
+                    color: isDark
+                        ? const Color(0xFF26402D)
+                        : const Color(0xFFE8F5EE),
                     borderRadius: BorderRadius.circular(18),
                     boxShadow: [
                       BoxShadow(

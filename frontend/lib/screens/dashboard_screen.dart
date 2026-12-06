@@ -61,15 +61,21 @@ class _DashboardScreenState extends State<DashboardScreen>
 
     return Scaffold(
       key: _scaffoldKey,
-      drawerEnableOpenDragGesture: true,
-      drawer: const AgriAppDrawer(),
+      drawerEnableOpenDragGesture: !inShell,
+      drawer: inShell ? null : const AgriAppDrawer(),
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
           AgriAdaptiveSliverHeader(
             title: l10n.dashboardTitle,
             tagline: l10n.appTagline,
-            onMenuPressed: () => _scaffoldKey.currentState?.openDrawer(),
+            onMenuPressed: () {
+              if (inShell) {
+                MainNavigationShell.of(context).openDrawer();
+              } else {
+                _scaffoldKey.currentState?.openDrawer();
+              }
+            },
           ),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 18, 16, 12),
@@ -105,10 +111,10 @@ class _DashboardScreenState extends State<DashboardScreen>
                               l10n.dashboardDiagnosticTools,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 21,
                                 fontWeight: FontWeight.w800,
-                                color: Color(0xFF13251B),
+                                color: AppTheme.textPrimary(context),
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -116,9 +122,9 @@ class _DashboardScreenState extends State<DashboardScreen>
                               l10n.appTagline,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: Color(0xFF6D776F),
+                                color: AppTheme.textSecondary(context),
                               ),
                             ),
                           ],
@@ -136,8 +142,8 @@ class _DashboardScreenState extends State<DashboardScreen>
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(0, 44),
                           padding: const EdgeInsets.symmetric(horizontal: 12),
-                          side: const BorderSide(color: Color(0xFFD0D8D2)),
-                          foregroundColor: const Color(0xFF145B44),
+                          side: BorderSide(color: AppTheme.borderColor(context)),
+                          foregroundColor: AppTheme.accentOnSurface(context),
                           shape: const StadiumBorder(),
                         ),
                         child: Row(
@@ -167,7 +173,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: AppTheme.primaryDarkGreen,
+                            color: AppTheme.textPrimary(context),
                           ),
                         ),
                       ),
@@ -235,7 +241,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: AppTheme.primaryDarkGreen,
+                            color: AppTheme.textPrimary(context),
                           ),
                         ),
                       ),
@@ -402,8 +408,9 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   Widget _buildChatCard(BuildContext context, AppLocalizations l10n) {
+    final isDark = AppTheme.isDark(context);
     return Material(
-      color: const Color(0xFFEAF3EC),
+      color: AppTheme.surfaceTint(context),
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: () {
@@ -415,20 +422,22 @@ class _DashboardScreenState extends State<DashboardScreen>
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFD8E7DB)),
+            border: Border.all(color: AppTheme.borderColor(context)),
           ),
           child: Row(
             children: [
               Container(
                 width: 48,
                 height: 48,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFD6EBDD),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? const Color(0xFF284632)
+                      : const Color(0xFFD6EBDD),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.chat_bubble_outline_rounded,
-                  color: AppTheme.primaryDarkGreen,
+                  color: AppTheme.accentOnSurface(context),
                 ),
               ),
               const SizedBox(width: 13),
@@ -438,8 +447,8 @@ class _DashboardScreenState extends State<DashboardScreen>
                   children: [
                     Text(
                       l10n.chatTitle,
-                      style: const TextStyle(
-                        color: Color(0xFF173B2A),
+                      style: TextStyle(
+                        color: AppTheme.textPrimary(context),
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                       ),
@@ -449,8 +458,8 @@ class _DashboardScreenState extends State<DashboardScreen>
                       l10n.chatSubtitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFF53665A),
+                      style: TextStyle(
+                        color: AppTheme.textSecondary(context),
                         fontSize: 12,
                         height: 1.35,
                       ),
@@ -459,9 +468,9 @@ class _DashboardScreenState extends State<DashboardScreen>
                 ),
               ),
               const SizedBox(width: 8),
-              const Icon(
+              Icon(
                 Icons.arrow_forward_rounded,
-                color: AppTheme.primaryDarkGreen,
+                color: AppTheme.accentOnSurface(context),
               ),
             ],
           ),
@@ -577,26 +586,30 @@ class _DashboardScreenState extends State<DashboardScreen>
       margin: const EdgeInsets.only(right: 10),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.surfaceCard(context),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFC8E6C9)),
+        border: Border.all(color: AppTheme.borderColor(context)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: AppTheme.primaryGreen, size: 24),
+          Icon(icon, color: AppTheme.accentOnSurface(context), size: 24),
           const SizedBox(height: 8),
           Text(
             name,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+              color: AppTheme.textPrimary(context),
+            ),
           ),
           const SizedBox(height: 2),
           Text(
             scientific,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 10,
               fontStyle: FontStyle.italic,
-              color: Colors.black54,
+              color: AppTheme.textSecondary(context),
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

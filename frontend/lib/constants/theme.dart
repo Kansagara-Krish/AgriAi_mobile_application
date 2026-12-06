@@ -55,6 +55,30 @@ class AppTheme {
   static const Color neutralDark = Color(0xFF212121);
   static const Color neutralLight = backgroundLight;
 
+  static bool isDark(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark;
+
+  static Color surfaceCard(BuildContext context) =>
+      isDark(context) ? const Color(0xFF1C261E) : cardWhite;
+
+  static Color surfaceElevated(BuildContext context) =>
+      isDark(context) ? const Color(0xFF233025) : const Color(0xFFF4F7F4);
+
+  static Color surfaceTint(BuildContext context) =>
+      isDark(context) ? const Color(0xFF1F3225) : const Color(0xFFEAF3EC);
+
+  static Color borderColor(BuildContext context) =>
+      isDark(context) ? const Color(0xFF2E3F33) : cardBorder;
+
+  static Color textPrimary(BuildContext context) =>
+      isDark(context) ? const Color(0xFFEBF3EC) : primaryText;
+
+  static Color textSecondary(BuildContext context) =>
+      isDark(context) ? const Color(0xFFA7B8AC) : secondaryText;
+
+  static Color accentOnSurface(BuildContext context) =>
+      isDark(context) ? freshLeafGreen : forestGreen;
+
   // Light Theme
   static ThemeData get lightTheme {
     return ThemeData(
@@ -197,6 +221,27 @@ class AppTheme {
           ),
           textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: const Color(0xFF1C261E),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Color(0xFF2E3F33)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Color(0xFF2E3F33)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: freshLeafGreen, width: 1.8),
+        ),
+        labelStyle: const TextStyle(color: Color(0xFFA7B8AC)),
       ),
     );
   }

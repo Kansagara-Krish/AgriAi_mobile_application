@@ -9,6 +9,7 @@ import '../l10n/display_value_localizer.dart';
 import '../components/agri_floating_bottom_bar.dart';
 import '../components/agri_adaptive_header.dart';
 import '../components/agri_app_drawer.dart';
+import '../components/agri_confirm_dialog.dart';
 import 'history_details_screen.dart';
 import 'main_navigation_shell.dart';
 
@@ -60,7 +61,8 @@ class _HistoryScreenState extends State<HistoryScreen>
     final isLoading = provider.isLoadingHistory;
 
     return Scaffold(
-      drawer: const AgriAppDrawer(),
+      drawerEnableOpenDragGesture: !inShell,
+      drawer: inShell ? null : const AgriAppDrawer(),
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
@@ -166,54 +168,95 @@ class _HistoryScreenState extends State<HistoryScreen>
                           child: Icon(Icons.eco, color: riskColor),
                         ),
                         title: Text(
-                          '${localizedCrop(item.crop, l10n)} (${item.sampleId})',
+                          item.customName != null &&
+                                  item.customName!.trim().isNotEmpty
+                              ? item.customName!.trim()
+                              : '${localizedCrop(item.crop, l10n)} (${item.sampleId})',
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 15,
                           ),
                         ),
                         subtitle: Text(
-                          '${localizedDiagnosis(item.leafDisease ?? item.soilStatus ?? l10n.integratedAdvisory, l10n)}\n${l10n.historyDateLabel(dateStr)}  •  ${l10n.historyRiskLabel(localizedRisk(item.overallRiskLevel ?? "Low", l10n))}',
+                          '${item.customName != null && item.customName!.trim().isNotEmpty ? '${localizedCrop(item.crop, l10n)} • ' : ''}${localizedDiagnosis(item.leafDisease ?? item.soilStatus ?? l10n.integratedAdvisory, l10n)}\n${l10n.historyDateLabel(dateStr)}  •  ${l10n.historyRiskLabel(localizedRisk(item.overallRiskLevel ?? "Low", l10n))}',
                           style: const TextStyle(fontSize: 12),
                         ),
                         isThreeLine: true,
-                        trailing: IconButton(
-                          icon: const Icon(
-                            Icons.delete_outline,
-                            color: Colors.grey,
-                            size: 20,
-                          ),
-                          onPressed: () async {
-                            final confirm = await showDialog<bool>(
-                              context: context,
-                              builder: (ctx) => AlertDialog(
-                                title: Text(l10n.historyDeleteTitle),
-                                content: Text(
-                                  l10n.historyDeleteMessage(item.sampleId),
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.of(ctx).pop(false),
-                                    child: Text(l10n.commonCancel),
-                                  ),
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.of(ctx).pop(true),
-                                    child: Text(
-                                      l10n.commonDelete,
-                                      style: const TextStyle(
-                                        color: AppTheme.alertRed,
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: 'Rename test',
+                              icon: const Icon(
+                                Icons.edit_outlined,
+                                color: AppTheme.primaryGreen,
+                                size: 20,
+                              ),
+                              onPressed: () async {
+                                final controller = TextEditingController(
+                                  text: item.customName ?? '',
+                                );
+                                final newName = await showDialog<String>(
+                                  context: context,
+                                  builder: (ctx) => AlertDialog(
+                                    title: const Text('Rename Test Record'),
+                                    content: TextField(
+                                      controller: controller,
+                                      autofocus: true,
+                                      maxLength: 120,
+                                      decoration: const InputDecoration(
+                                        hintText:
+                                            'e.g. North Plot Guava Leaf / Plot 2 Soil',
+                                        border: OutlineInputBorder(),
                                       ),
                                     ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () =>
+                                            Navigator.of(ctx).pop(),
+                                        child: Text(l10n.commonCancel),
+                                      ),
+                                      FilledButton(
+                                        onPressed: () => Navigator.of(
+                                          ctx,
+                                        ).pop(controller.text.trim()),
+                                        child: const Text('Save'),
+                                      ),
+                                    ],
                                   ),
-                                ],
+                                );
+                                controller.dispose();
+                                if (newName != null && mounted) {
+                                  await provider.renameRecord(
+                                    item.sampleId,
+                                    newName,
+                                  );
+                                }
+                              },
+                            ),
+                            IconButton(
+                              icon: const Icon(
+                                Icons.delete_outline,
+                                color: Colors.grey,
+                                size: 20,
                               ),
-                            );
-                            if (confirm == true) {
-                              provider.deleteRecord(item.id);
-                            }
-                          },
+                              onPressed: () async {
+                                final confirm = await AgriConfirmDialog.show(
+                                  context,
+                                  title: l10n.historyDeleteTitle,
+                                  message:
+                                      l10n.historyDeleteMessage(item.sampleId),
+                                  confirmLabel: l10n.commonDelete,
+                                  cancelLabel: l10n.commonCancel,
+                                  icon: Icons.delete_outline_rounded,
+                                  isDestructive: true,
+                                );
+                                if (confirm) {
+                                  provider.deleteRecord(item.id);
+                                }
+                              },
+                            ),
+                          ],
                         ),
                         onTap: () {
                           Navigator.of(context).push(
