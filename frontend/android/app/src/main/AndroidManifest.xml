@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- HTTP is enabled for local LAN servers; ApiService restricts HTTP server URLs to private hosts. -->
     <application
         android:label="AgriAI"
         android:name="${applicationName}"

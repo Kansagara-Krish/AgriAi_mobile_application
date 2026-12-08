@@ -8,7 +8,6 @@ import '../screens/main_navigation_shell.dart';
 
 class AgriAdaptiveSliverHeader extends StatelessWidget {
   final String title;
-  final String? tagline;
   final VoidCallback? onMenuPressed;
   final bool showBackButton;
   final List<Widget>? actions;
@@ -18,11 +17,10 @@ class AgriAdaptiveSliverHeader extends StatelessWidget {
   const AgriAdaptiveSliverHeader({
     super.key,
     required this.title,
-    this.tagline,
     this.onMenuPressed,
     this.showBackButton = false,
     this.actions,
-    this.expandedHeight = 116.0,
+    this.expandedHeight = 96.0,
     this.collapsedHeight = 62.0,
   });
 
@@ -46,12 +44,14 @@ class AgriAdaptiveSliverHeader extends StatelessWidget {
             SnackBar(
               content: Text(
                 online
-                    ? (l10n?.settingsConnOnline ?? 'Connected to AgriAI Backend')
+                    ? (l10n?.settingsConnOnline ??
+                          'Connected to AgriAI Backend')
                     : (l10n?.settingsConnOffline ??
-                        'Backend Offline - Working via Local Cache'),
+                          'Backend Offline - Working via Local Cache'),
               ),
-              backgroundColor:
-                  online ? AppTheme.primaryGreen : AppTheme.alertRed,
+              backgroundColor: online
+                  ? AppTheme.primaryGreen
+                  : AppTheme.alertRed,
               duration: const Duration(seconds: 2),
             ),
           );
@@ -102,14 +102,16 @@ class AgriAdaptiveSliverHeader extends StatelessWidget {
     final provider = context.watch<AppProvider>();
     final isOnline = provider.isServerOnline;
     final l10n = AppLocalizations.of(context);
+    final isDark = AppTheme.isDark(context);
 
     return SliverAppBar(
       pinned: true,
       elevation: 2,
-      shadowColor: const Color(0xFF145B44).withValues(alpha: 0.22),
+      shadowColor: (isDark ? AppTheme.darkAccent : AppTheme.forestGreen)
+          .withValues(alpha: 0.22),
       expandedHeight: expandedHeight,
       toolbarHeight: collapsedHeight,
-      backgroundColor: const Color(0xFF145B44),
+      backgroundColor: isDark ? AppTheme.darkSurface : const Color(0xFF145B44),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.only(
           bottomLeft: Radius.circular(22),
@@ -122,9 +124,7 @@ class AgriAdaptiveSliverHeader extends StatelessWidget {
         child: IconButton(
           tooltip: showBackButton ? 'Back' : 'Menu',
           icon: Icon(
-            showBackButton
-                ? Icons.arrow_back_rounded
-                : Icons.menu_rounded,
+            showBackButton ? Icons.arrow_back_rounded : Icons.menu_rounded,
             color: Colors.white,
             size: 28,
           ),
@@ -143,36 +143,6 @@ class AgriAdaptiveSliverHeader extends StatelessWidget {
             }
           },
         ),
-      ),
-      titleSpacing: 0,
-      title: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(9),
-            child: Image.asset(
-              'assets/images/agriai_logo.png',
-              width: 28,
-              height: 28,
-              fit: BoxFit.contain,
-              errorBuilder: (context, error, stackTrace) => const Icon(
-                Icons.eco_rounded,
-                color: Colors.white,
-                size: 28,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          const Text(
-            'AgriAI',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.4,
-            ),
-          ),
-        ],
       ),
       actions: [
         ...?actions,
@@ -205,43 +175,20 @@ class AgriAdaptiveSliverHeader extends StatelessWidget {
               ),
             ),
             alignment: Alignment.bottomLeft,
-            padding: EdgeInsets.only(
-              left: 56,
-              right: 16,
-              bottom: 8,
-            ),
+            padding: EdgeInsets.only(left: 56, right: 16, bottom: 8),
             child: expandedOpacity > 0.01
                 ? Opacity(
                     opacity: expandedOpacity,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.2,
-                          ),
-                        ),
-                        if (tagline != null && tagline!.isNotEmpty) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            tagline!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Color(0xFFC8E6C9),
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ],
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.2,
+                      ),
                     ),
                   )
                 : const SizedBox.shrink(),

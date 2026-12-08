@@ -86,12 +86,13 @@ class _AgriBottomNavDockState extends State<AgriBottomNavDock>
     final isSelected = widget.currentIndex == index;
     final isDark = AppTheme.isDark(context);
 
-    final activeColor =
-        isDark ? AppTheme.freshLeafGreen : AppTheme.forestGreen;
-    final inactiveColor =
-        isDark ? const Color(0xFF9FB0A5) : const Color(0xFF7A8880);
-    final inactiveLabelColor =
-        isDark ? const Color(0xFF9FB0A5) : const Color(0xFF6B7A72);
+    final activeColor = isDark ? AppTheme.darkAccent : AppTheme.forestGreen;
+    final inactiveColor = isDark
+        ? const Color(0xFF9FB0A5)
+        : const Color(0xFF7A8880);
+    final inactiveLabelColor = isDark
+        ? const Color(0xFF9FB0A5)
+        : const Color(0xFF6B7A72);
 
     return Expanded(
       child: Semantics(
@@ -127,11 +128,7 @@ class _AgriBottomNavDockState extends State<AgriBottomNavDock>
                             end: isSelected ? activeColor : inactiveColor,
                           ),
                           builder: (context, color, _) {
-                            return Icon(
-                              icon,
-                              size: 24,
-                              color: color,
-                            );
+                            return Icon(icon, size: 24, color: color);
                           },
                         ),
                       ),
@@ -181,15 +178,13 @@ class _AgriBottomNavDockState extends State<AgriBottomNavDock>
                       curve: Curves.easeOutCubic,
                       style: TextStyle(
                         fontSize: 11.5,
-                        fontWeight:
-                            isSelected ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                         color: isSelected ? activeColor : inactiveLabelColor,
                         letterSpacing: -0.2,
                       ),
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                      ),
+                      child: Text(label, maxLines: 1),
                     ),
                   ),
                 ),
@@ -238,7 +233,8 @@ class _AgriBottomNavDockState extends State<AgriBottomNavDock>
           final double indicatorWidth = (itemWidth * 0.74).clamp(50.0, 72.0);
           const double indicatorHeight = 36.0;
           final double indicatorLeft =
-              widget.currentIndex * itemWidth + (itemWidth - indicatorWidth) / 2;
+              widget.currentIndex * itemWidth +
+              (itemWidth - indicatorWidth) / 2;
 
           return Stack(
             children: [

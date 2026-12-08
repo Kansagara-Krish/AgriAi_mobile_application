@@ -1,5 +1,5 @@
 import datetime
-from sqlalchemy import Column, Integer, String, Float, DateTime, Text, Boolean, ForeignKey
+from sqlalchemy import Column, Integer, String, Float, DateTime, Text, Boolean, ForeignKey, Index
 from sqlalchemy.orm import declarative_base
 
 Base = declarative_base()
@@ -42,12 +42,14 @@ class DiagnosisRecord(Base):
     
     # Report Reference
     report_pdf_filename = Column(String(255), nullable=True)
+    farmer_details_json = Column(Text, nullable=True)
+    user_id = Column(Integer, nullable=True)
     is_viewed = Column(Boolean, default=False, nullable=False)
     custom_name = Column(String(120), nullable=True)
 
-    def to_dict(self):
+    def to_dict(self, include_private: bool = False):
         import json
-        return {
+        record = {
             "id": self.id,
             "sample_id": self.sample_id,
             "custom_name": self.custom_name,
@@ -73,6 +75,12 @@ class DiagnosisRecord(Base):
             "report_pdf_filename": self.report_pdf_filename,
             "is_viewed": bool(self.is_viewed) if self.is_viewed is not None else False
         }
+        if include_private:
+            record["farmer_details"] = (
+                json.loads(self.farmer_details_json) if self.farmer_details_json else {}
+            )
+            record["user_id"] = self.user_id
+        return record
 
 
 class User(Base):
@@ -84,10 +92,28 @@ class User(Base):
     role = Column(String(20), nullable=False, default="farmer")
     created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
     is_active = Column(Boolean, nullable=False, default=True)
+    auth_version = Column(Integer, nullable=False, default=0)
+
+
+class PasswordResetToken(Base):
+    __tablename__ = "password_reset_tokens"
+
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    code_hash = Column(String(64), nullable=False)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow, nullable=False)
+    expires_at = Column(DateTime, nullable=False)
+    attempts = Column(Integer, nullable=False, default=0)
 
 
 class FarmerProfile(Base):
     __tablename__ = "farmer_profiles"
+    __table_args__ = (
+        Index("ix_farmer_profiles_mobile_number", "mobile_number", unique=True),
+    )
 
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     full_name = Column(String(120), nullable=False)

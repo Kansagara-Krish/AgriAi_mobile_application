@@ -14,6 +14,7 @@ import '../l10n/display_value_localizer.dart';
 import '../components/agri_floating_bottom_bar.dart';
 import '../components/agri_adaptive_header.dart';
 import '../components/agri_app_drawer.dart';
+import '../components/email_report_button.dart';
 import 'fertilizer_details_screen.dart';
 import 'pdf_viewer_screen.dart';
 import 'main_navigation_shell.dart';
@@ -151,7 +152,6 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
         slivers: [
           AgriAdaptiveSliverHeader(
             title: l10n.integratedResultTitle,
-            tagline: l10n.onboardingTitle3,
           ),
           SliverToBoxAdapter(
             child: AnimatedPageContent(
@@ -161,7 +161,9 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
               _buildIntroCard(),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
+              _buildProgressStepHeader(l10n),
+              const SizedBox(height: 14),
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(18),
@@ -261,11 +263,11 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
                               onPressed: () => _applySoilPreset('healthy'),
                             ),
                             ActionChip(
-                              label: const Text('Saline / High EC'),
+                              label: Text(l10n.integratedSalinePreset),
                               onPressed: () => _applySoilPreset('saline'),
                             ),
                             ActionChip(
-                              label: const Text('Nutrient Deficient'),
+                              label: Text(l10n.soilDeficientPreset),
                               onPressed: () => _applySoilPreset('deficient'),
                             ),
                           ],
@@ -406,22 +408,71 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
     );
   }
 
+  Widget _buildProgressStepHeader(AppLocalizations l10n) {
+    final completedSteps =
+        1 + (_imageBytes != null ? 1 : 0) + (_includeSoilData ? 1 : 0);
+    final progress = completedSteps / 3.0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              l10n.integratedProgressStep(completedSteps.toString(), '3'),
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.accentOnSurface(context),
+              ),
+            ),
+            Text(
+              '${(progress * 100).round()}%',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.textSecondary(context),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: progress),
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOutCubic,
+            builder: (context, value, _) => LinearProgressIndicator(
+              value: value,
+              minHeight: 7,
+              backgroundColor: AppTheme.surfaceTint(context),
+              valueColor: AlwaysStoppedAnimation<Color>(
+                AppTheme.accentOnSurface(context),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _sectionHeading(String step, String title, IconData icon) {
     return Row(
       children: [
         CircleAvatar(
           radius: 16,
-          backgroundColor: AppTheme.accentLight,
+          backgroundColor: AppTheme.surfaceTint(context),
           child: Text(
             step,
-            style: const TextStyle(
-              color: AppTheme.primaryGreen,
+            style: TextStyle(
+              color: AppTheme.accentOnSurface(context),
               fontWeight: FontWeight.bold,
             ),
           ),
         ),
         const SizedBox(width: 10),
-        Icon(icon, color: AppTheme.primaryGreen, size: 20),
+        Icon(icon, color: AppTheme.accentOnSurface(context), size: 20),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -447,18 +498,19 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
     };
   }
 
-  String _idealRangeForSoilFeature(String key) {
-    return switch (key) {
-      'pH' => 'Ideal: 6.5–7.5',
-      'Conductivity' => 'Ideal: 0.5–2.0 dS/m',
-      'Nitrogen' => 'Ideal: 280–560 kg/ha',
-      'Phosphorus' => 'Ideal: 25–50 kg/ha',
-      'Potassium' => 'Ideal: 140–280 kg/ha',
-      'Sulphur' => 'Ideal: 10–45 ppm',
-      'Zinc' => 'Ideal: 0.6–2.0 ppm',
-      'Ferrous' => 'Ideal: 4.5–15.0 ppm',
+  String _idealRangeForSoilFeature(String key, AppLocalizations l10n) {
+    final range = switch (key) {
+      'pH' => '6.5–7.5',
+      'Conductivity' => '0.5–2.0 dS/m',
+      'Nitrogen' => '280–560 kg/ha',
+      'Phosphorus' => '25–50 kg/ha',
+      'Potassium' => '140–280 kg/ha',
+      'Sulphur' => '10–45 ppm',
+      'Zinc' => '0.6–2.0 ppm',
+      'Ferrous' => '4.5–15.0 ppm',
       _ => '',
     };
+    return range.isEmpty ? '' : l10n.integratedIdealRange(range);
   }
 
   Widget _buildSoilFieldGrid(List<String> keys, AppLocalizations l10n) {
@@ -482,7 +534,7 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
                 decoration: InputDecoration(
                   labelText: localizedSoilFeature(key, l10n),
                   suffixText: _unitForSoilFeature(key),
-                  helperText: _idealRangeForSoilFeature(key),
+                  helperText: _idealRangeForSoilFeature(key, l10n),
                   helperMaxLines: 2,
                   isDense: true,
                 ),
@@ -559,98 +611,93 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
                   localizedCrop(res.crop, l10n),
                   res.isPairedSample ? l10n.commonYes : l10n.commonNo,
                 ),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: Colors.black87,
+                  color: AppTheme.textPrimary(context),
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 20),
 
         // Agronomic Summary
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
+        Row(
+          children: [
+            Icon(Icons.notes, color: AppTheme.accentOnSurface(context)),
+            const SizedBox(width: 8),
+            Text(
+              l10n.integratedSummary,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+                color: AppTheme.accentOnSurface(context),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          localizedIntegratedSummary(res.agronomicSummary, l10n),
+          style: TextStyle(
+            fontSize: 14,
+            height: 1.45,
+            color: AppTheme.textPrimary(context),
+          ),
+        ),
+        const Divider(height: 28),
+
+        // Warnings / Guardrails
+        if (res.warnings.isNotEmpty) ...[
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppTheme.isDark(context)
+                  ? const Color(0xFF2D2212)
+                  : const Color(0xFFFFF3E0),
+              borderRadius: BorderRadius.circular(12),
+              border: const Border(
+                left: BorderSide(color: AppTheme.accentSalinity, width: 4),
+              ),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Icon(Icons.notes, color: AppTheme.primaryGreen),
-                    SizedBox(width: 8),
+                    const Icon(
+                      Icons.warning_amber_rounded,
+                      color: AppTheme.accentSalinity,
+                    ),
+                    const SizedBox(width: 8),
                     Text(
-                      l10n.integratedSummary,
+                      l10n.integratedGuardrailAlerts,
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
-                        fontSize: 16,
+                        fontSize: 15,
+                        color: AppTheme.accentSalinity,
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  localizedIntegratedSummary(res.agronomicSummary, l10n),
-                  style: const TextStyle(fontSize: 14, height: 1.4),
+                ...res.warnings.map(
+                  (w) => Padding(
+                    padding: const EdgeInsets.only(bottom: 6.0),
+                    child: Text(
+                      localizedIntegratedWarning(w, l10n),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppTheme.textPrimary(context),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
-        ),
-        const SizedBox(height: 12),
-
-        // Warnings / Guardrails
-        if (res.warnings.isNotEmpty) ...[
-          Card(
-            color: AppTheme.isDark(context)
-                ? const Color(0xFF2D2212)
-                : const Color(0xFFFFF3E0),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-              side: const BorderSide(color: Color(0xFFFFB74D)),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.warning_amber_rounded,
-                        color: AppTheme.accentSalinity,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        l10n.integratedGuardrailAlerts,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15,
-                          color: AppTheme.accentSalinity,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  ...res.warnings.map(
-                    (w) => Padding(
-                      padding: const EdgeInsets.only(bottom: 6.0),
-                      child: Text(
-                        localizedIntegratedWarning(w, l10n),
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppTheme.textPrimary(context),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
+          const Divider(height: 28),
         ],
 
         // Fertilizer Prescriptions
@@ -665,43 +712,45 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
           ),
           const SizedBox(height: 8),
           ...res.fertilizerPrescriptions.map((fp) {
-            return Card(
-              child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: AppTheme.isDark(context)
-                      ? const Color(0xFF223626)
-                      : AppTheme.accentLight,
-                  child: Icon(
-                    Icons.science,
-                    color: AppTheme.accentOnSurface(context),
-                  ),
-                ),
-                title: Text(
-                  '${localizedPrescriptionCategory(fp.prescriptionType, l10n)}: ${fp.recommendedChemical}',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                  ),
-                ),
-                subtitle: Text(
-                  l10n.integratedRateAdvisory(fp.dosage, fp.advisory),
-                ),
-                isThreeLine: true,
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => FertilizerDetailsScreen(
-                        fertilizerItem: fp,
-                        crop: res.crop,
-                      ),
+            return Column(
+              children: [
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: CircleAvatar(
+                    backgroundColor: AppTheme.surfaceTint(context),
+                    child: Icon(
+                      Icons.eco_rounded,
+                      color: AppTheme.accentOnSurface(context),
                     ),
-                  );
-                },
-              ),
+                  ),
+                  title: Text(
+                    '${localizedPrescriptionCategory(fp.prescriptionType, l10n)}: ${fp.recommendedChemical}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
+                  subtitle: Text(
+                    l10n.integratedRateAdvisory(fp.dosage, fp.advisory),
+                  ),
+                  isThreeLine: true,
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => FertilizerDetailsScreen(
+                          fertilizerItem: fp,
+                          crop: res.crop,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const Divider(height: 1),
+              ],
             );
           }),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
         ],
 
         // Plant Protection Advisories
@@ -716,40 +765,44 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
           ),
           const SizedBox(height: 8),
           ...res.plantProtectionAdvisory.map((pa) {
-            return Card(
-              child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: AppTheme.isDark(context)
-                      ? const Color(0xFF3A1E1E)
-                      : const Color(0xFFFFEBEE),
-                  child: const Icon(Icons.shield, color: AppTheme.alertRed),
-                ),
-                title: Text(
-                  pa.recommendedProtection,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
+            return Column(
+              children: [
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: CircleAvatar(
+                    backgroundColor: AppTheme.isDark(context)
+                        ? const Color(0xFF3A1E1E)
+                        : const Color(0xFFFFEBEE),
+                    child: const Icon(Icons.shield_outlined, color: AppTheme.alertRed),
                   ),
-                ),
-                subtitle: Text(
-                  l10n.prescriptionTargetDosage(
-                    localizedDiagnosis(pa.targetCondition, l10n),
-                    pa.dosage,
-                  ),
-                ),
-                isThreeLine: true,
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => FertilizerDetailsScreen(
-                        protectionItem: pa,
-                        crop: res.crop,
-                      ),
+                  title: Text(
+                    pa.recommendedProtection,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
                     ),
-                  );
-                },
-              ),
+                  ),
+                  subtitle: Text(
+                    l10n.prescriptionTargetDosage(
+                      localizedDiagnosis(pa.targetCondition, l10n),
+                      pa.dosage,
+                    ),
+                  ),
+                  isThreeLine: true,
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => FertilizerDetailsScreen(
+                          protectionItem: pa,
+                          crop: res.crop,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const Divider(height: 1),
+              ],
             );
           }),
           const SizedBox(height: 16),
@@ -772,6 +825,11 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
           },
           icon: const Icon(Icons.picture_as_pdf),
           label: Text(AppLocalizations.of(context)!.commonViewReport),
+        ),
+        const SizedBox(height: 12),
+        EmailReportButton(
+          sampleId: res.sampleId,
+          crop: localizedCrop(res.crop, l10n),
         ),
       ],
     );

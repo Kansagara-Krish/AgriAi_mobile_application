@@ -130,10 +130,10 @@ class _ImagePickerComponentState extends State<ImagePickerComponent> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.primaryDarkGreen,
+                  color: AppTheme.accentOnSurface(context),
                 ),
               ),
               LayoutBuilder(
@@ -143,7 +143,7 @@ class _ImagePickerComponentState extends State<ImagePickerComponent> {
                         ? null
                         : () => _cropExistingImage(imageBytes),
                     icon: const Icon(Icons.crop, size: 18),
-                    label: const Text('Crop'),
+                    label: Text(l10n?.imageCrop ?? 'Crop'),
                   );
                   final removeButton = TextButton.icon(
                     onPressed: _isPickingImage ? null : widget.onClear,
@@ -227,7 +227,7 @@ class _ImagePickerComponentState extends State<ImagePickerComponent> {
               Text(
                 l10n?.imageOpening ?? 'Opening...',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.black54),
+                style: TextStyle(color: AppTheme.textSecondary(context)),
               ),
             ],
           ],
@@ -247,7 +247,7 @@ class _ImagePickerComponentState extends State<ImagePickerComponent> {
           child: Container(
             constraints: const BoxConstraints(minHeight: 180, maxHeight: 300),
             width: double.infinity,
-            color: AppTheme.accentLight,
+            color: AppTheme.surfaceTint(context),
             child: Image.memory(bytes, fit: BoxFit.contain),
           ),
         ),
@@ -266,12 +266,15 @@ class _ImagePickerComponentState extends State<ImagePickerComponent> {
 
   Widget _buildEmptyState() {
     final l10n = AppLocalizations.of(context);
+    final isDark = AppTheme.isDark(context);
     return Container(
       key: const ValueKey('empty-image-picker'),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFF0F8F0), AppTheme.accentLight],
+        gradient: LinearGradient(
+          colors: isDark
+              ? [AppTheme.darkSurface, AppTheme.darkTintSurface]
+              : const [Color(0xFFF0F8F0), AppTheme.accentLight],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -280,25 +283,28 @@ class _ImagePickerComponentState extends State<ImagePickerComponent> {
       ),
       child: Column(
         children: [
-          const Icon(
+          Icon(
             Icons.add_photo_alternate_outlined,
             size: 46,
-            color: AppTheme.primaryGreen,
+            color: AppTheme.accentOnSurface(context),
           ),
           const SizedBox(height: 8),
           Text(
             l10n?.imageAddPrompt ?? 'Add Leaf Image',
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 16,
-              color: AppTheme.primaryDarkGreen,
+              color: AppTheme.accentOnSurface(context),
             ),
           ),
           const SizedBox(height: 4),
           Text(
             l10n?.imagePhotoInstructions ?? 'Take or upload a clear photo of the affected plant leaf for diagnostic inference',
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12, color: Colors.black54),
+            style: TextStyle(
+              fontSize: 12,
+              color: AppTheme.textSecondary(context),
+            ),
           ),
         ],
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../components/animated_page_content.dart';
 import '../constants/theme.dart';
 import '../models/diagnostic_models.dart';
 import '../l10n/app_localizations.dart';
@@ -43,140 +44,162 @@ class FertilizerDetailsScreen extends StatelessWidget {
           localizedDiagnosis(protectionItem?.targetCondition ?? '', l10n),
         );
 
+    final isDark = AppTheme.isDark(context);
+
     return Scaffold(
       appBar: AppBar(title: Text(l10n.prescriptionTitle)),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Card(
-              color: AppTheme.accentLight,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const CircleAvatar(
-                          backgroundColor: AppTheme.primaryGreen,
-                          child: Icon(Icons.medication, color: Colors.white),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                title,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 18,
-                                  color: AppTheme.primaryDarkGreen,
-                                ),
-                              ),
-                              Text(
-                                l10n.prescriptionCropCategory(
-                                  localizedCrop(crop, l10n),
-                                  type,
-                                ),
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: Colors.black54,
-                                ),
-                              ),
-                            ],
+      body: AnimatedPageContent(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Card(
+                color: AppTheme.surfaceTint(context),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          CircleAvatar(
+                            backgroundColor: fertilizerItem != null
+                                ? AppTheme.primaryGreen
+                                : AppTheme.alertRed,
+                            child: Icon(
+                              fertilizerItem != null
+                                  ? Icons.eco_rounded
+                                  : Icons.shield_outlined,
+                              color: Colors.white,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  title,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 18,
+                                    color: AppTheme.accentOnSurface(context),
+                                  ),
+                                ),
+                                Text(
+                                  l10n.prescriptionCropCategory(
+                                    localizedCrop(crop, l10n),
+                                    type,
+                                  ),
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: AppTheme.textSecondary(context),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            _infoCard(
-              title: l10n.prescriptionDosageTitle,
-              icon: Icons.scale,
-              color: Colors.teal,
-              content: dosage,
-            ),
-            const SizedBox(height: 12),
-            _infoCard(
-              title: l10n.prescriptionAdvisoryTitle,
-              icon: Icons.agriculture,
-              color: AppTheme.secondaryGreen,
-              content: advisory,
-            ),
-            const SizedBox(height: 12),
-            _infoCard(
-              title: l10n.prescriptionRationaleTitle,
-              icon: Icons.info_outline,
-              color: Colors.blueGrey,
-              content: reason,
-            ),
-            const SizedBox(height: 16),
-            Card(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: Color(0xFFFFCC80)),
+              const SizedBox(height: 20),
+              _infoSection(
+                context: context,
+                title: l10n.prescriptionDosageTitle,
+                icon: Icons.scale,
+                color: Colors.teal,
+                content: dosage,
               ),
-              color: const Color(0xFFFFF8E1),
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
+              const Divider(height: 28),
+              _infoSection(
+                context: context,
+                title: l10n.prescriptionAdvisoryTitle,
+                icon: Icons.agriculture,
+                color: AppTheme.secondaryGreen,
+                content: advisory,
+              ),
+              const Divider(height: 28),
+              _infoSection(
+                context: context,
+                title: l10n.prescriptionRationaleTitle,
+                icon: Icons.info_outline,
+                color: AppTheme.textSecondary(context),
+                content: reason,
+              ),
+              const Divider(height: 28),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? const Color(0xFF2D2212)
+                      : const Color(0xFFFFF8E1),
+                  borderRadius: BorderRadius.circular(12),
+                  border: const Border(
+                    left: BorderSide(color: AppTheme.accentSalinity, width: 4),
+                  ),
+                ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.shield, color: AppTheme.accentSalinity),
-                    SizedBox(width: 12),
+                    const Icon(Icons.shield, color: AppTheme.accentSalinity),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         l10n.prescriptionPrecaution,
-                        style: TextStyle(fontSize: 13, color: Colors.black87),
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppTheme.textPrimary(context),
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _infoCard({
+  Widget _infoSection({
+    required BuildContext context,
     required String title,
     required IconData icon,
     required Color color,
     required String content,
   }) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           children: [
-            Row(
-              children: [
-                Icon(icon, color: color, size: 20),
-                const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                    color: color,
-                  ),
-                ),
-              ],
+            Icon(icon, color: color, size: 20),
+            const SizedBox(width: 8),
+            Text(
+              title,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 15,
+                color: color,
+              ),
             ),
-            const SizedBox(height: 8),
-            Text(content, style: const TextStyle(fontSize: 14, height: 1.4)),
           ],
         ),
-      ),
+        const SizedBox(height: 8),
+        Text(
+          content,
+          style: TextStyle(
+            fontSize: 14,
+            height: 1.45,
+            color: AppTheme.textPrimary(context),
+          ),
+        ),
+      ],
     );
   }
 }

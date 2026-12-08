@@ -51,9 +51,12 @@ class _CropLibraryScreenState extends State<CropLibraryScreen> {
                   elevation: 3,
                   margin: const EdgeInsets.symmetric(vertical: 8),
                   child: ExpansionTile(
-                    leading: const CircleAvatar(
-                      backgroundColor: AppTheme.accentLight,
-                      child: Icon(Icons.eco, color: AppTheme.primaryGreen),
+                    leading: CircleAvatar(
+                      backgroundColor: AppTheme.surfaceTint(context),
+                      child: Icon(
+                        Icons.eco,
+                        color: AppTheme.accentOnSurface(context),
+                      ),
                     ),
                     title: Text(
                       localizedCrop(crop.name, l10n),
@@ -64,10 +67,10 @@ class _CropLibraryScreenState extends State<CropLibraryScreen> {
                     ),
                     subtitle: Text(
                       crop.scientificName,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontStyle: FontStyle.italic,
                         fontSize: 13,
-                        color: Colors.black54,
+                        color: AppTheme.textSecondary(context),
                       ),
                     ),
                     children: [
@@ -102,7 +105,7 @@ class _CropLibraryScreenState extends State<CropLibraryScreen> {
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
-                                color: AppTheme.primaryDarkGreen,
+                                color: AppTheme.accentOnSurface(context),
                               ),
                             ),
                             const SizedBox(height: 6),
@@ -113,16 +116,19 @@ class _CropLibraryScreenState extends State<CropLibraryScreen> {
                                 final isHealthy = d.toLowerCase().contains(
                                   'healthy',
                                 );
+                                final isDark = AppTheme.isDark(context);
                                 return Chip(
                                   backgroundColor: isHealthy
-                                      ? AppTheme.accentLight
-                                      : const Color(0xFFFFEBEE),
+                                      ? AppTheme.surfaceTint(context)
+                                      : (isDark
+                                            ? const Color(0xFF3A1E1E)
+                                            : const Color(0xFFFFEBEE)),
                                   label: Text(
                                     localizedDiagnosis(d, l10n),
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: isHealthy
-                                          ? AppTheme.primaryDarkGreen
+                                          ? AppTheme.accentOnSurface(context)
                                           : AppTheme.alertRed,
                                       fontWeight: FontWeight.w600,
                                     ),

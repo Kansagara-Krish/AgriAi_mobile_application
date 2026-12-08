@@ -36,12 +36,15 @@ class _GradCamViewerState extends State<GradCamViewer> {
 
     if (!hasBase64 && !hasUrl) {
       return Card(
-        color: AppTheme.accentLight,
+        color: AppTheme.surfaceTint(context),
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Text(
             l10n.gradcamUnavailable,
-            style: TextStyle(fontStyle: FontStyle.italic),
+            style: TextStyle(
+              fontStyle: FontStyle.italic,
+              color: AppTheme.textPrimary(context),
+            ),
           ),
         ),
       );
@@ -202,7 +205,7 @@ class _GradCamViewerState extends State<GradCamViewer> {
         const SizedBox(width: 6),
         Text(
           label,
-          style: const TextStyle(fontSize: 11, color: Colors.black87),
+          style: TextStyle(fontSize: 11, color: AppTheme.textPrimary(context)),
         ),
       ],
     );

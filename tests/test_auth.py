@@ -6,6 +6,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, inspect, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -16,7 +17,11 @@ if str(backend_path) not in sys.path:
 from app.api.auth_routes import router as auth_router
 from app.api.deps import get_db
 from app.core.config import settings
-from app.database.session import Base, migrate_legacy_auth_schema
+from app.database.session import (
+    Base,
+    migrate_legacy_auth_schema,
+    migrate_mobile_number_uniqueness,
+)
 from app.models.db_models import FarmerProfile, User
 from app.services.auth_service import hash_password, verify_password
 
@@ -82,8 +87,114 @@ def test_register_hashes_password_and_assigns_farmer_role(auth_client):
 def test_registration_rejects_duplicate_email(auth_client):
     client, _ = auth_client
     assert client.post("/api/auth/register", json=register_payload()).status_code == 201
-    duplicate = client.post("/api/auth/register", json=register_payload(full_name="Second Farmer"))
+    duplicate = client.post(
+        "/api/auth/register",
+        json=register_payload(full_name="Second Farmer", email="FARMER@example.com"),
+    )
     assert duplicate.status_code == 409
+
+
+def test_registration_rejects_malformed_email(auth_client):
+    client, _ = auth_client
+    response = client.post(
+        "/api/auth/register",
+        json=register_payload(email="not-an-email"),
+    )
+
+    assert response.status_code == 422
+
+
+def test_registration_rejects_duplicate_mobile_number(auth_client):
+    client, _ = auth_client
+    first = client.post("/api/auth/register", json=register_payload())
+    duplicate = client.post(
+        "/api/auth/register",
+        json=register_payload(email="another@example.com", mobile_number=" +91 (987) 654-3210 "),
+    )
+
+    assert first.status_code == 201
+    assert duplicate.status_code == 409
+    assert duplicate.json()["detail"] == "mobile_number_already_exists"
+
+
+def test_profile_update_rejects_mobile_number_used_by_another_farmer(auth_client):
+    client, _ = auth_client
+    first = client.post("/api/auth/register", json=register_payload())
+    second = client.post(
+        "/api/auth/register",
+        json=register_payload(email="another@example.com", mobile_number="9876543210"),
+    )
+    assert first.status_code == 201
+    assert second.status_code == 201
+    token = client.post(
+        "/api/auth/login",
+        json={"email": "another@example.com", "password": "SecurePass123"},
+    ).json()["access_token"]
+
+    response = client.put(
+        "/api/auth/profile",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"mobile_number": "+919876543210"},
+    )
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "mobile_number_already_exists"
+
+
+def test_profile_can_update_registration_contact_details_and_email(auth_client):
+    client, _ = auth_client
+    client.post("/api/auth/register", json=register_payload())
+    token = client.post(
+        "/api/auth/login",
+        json={"email": "farmer@example.com", "password": "SecurePass123"},
+    ).json()["access_token"]
+
+    updated = client.put(
+        "/api/auth/profile",
+        headers={"Authorization": f"Bearer {token}"},
+        json={
+            "email": "updated@example.com",
+            "mobile_number": "+919876543211",
+            "district": "Vadodara",
+            "village_city": "Savli",
+        },
+    )
+
+    assert updated.status_code == 200
+    assert updated.json()["email"] == "updated@example.com"
+    assert updated.json()["mobile_number"] == "+919876543211"
+    assert updated.json()["district"] == "Vadodara"
+    assert updated.json()["village_city"] == "Savli"
+    assert client.post(
+        "/api/auth/login",
+        json={"email": "updated@example.com", "password": "SecurePass123"},
+    ).status_code == 200
+
+
+def test_profile_cannot_change_email_to_another_farmer_account(auth_client):
+    client, _ = auth_client
+    client.post("/api/auth/register", json=register_payload())
+    client.post(
+        "/api/auth/register",
+        json=register_payload(
+            full_name="Second Farmer",
+            email="second@example.com",
+            mobile_number="9876543210",
+        ),
+    )
+    token = client.post(
+        "/api/auth/login",
+        json={"email": "farmer@example.com", "password": "SecurePass123"},
+    ).json()["access_token"]
+
+    response = client.put(
+        "/api/auth/profile",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"email": "second@example.com"},
+    )
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "account_already_exists"
 
 
 def test_registration_rejects_weak_password_and_untrusted_role(auth_client):
@@ -174,14 +285,15 @@ def test_farmer_profile_can_be_completed_after_registration(auth_client):
         assert profile.irrigation_method == "Drip"
 
 
-def test_password_reset_does_not_claim_email_was_sent(auth_client):
+def test_password_reset_reports_missing_email_configuration(auth_client, monkeypatch):
+    monkeypatch.setattr(settings, "SMTP_HOST", "")
     client, _ = auth_client
     response = client.post(
         "/api/auth/forgot-password",
         json={"email": "farmer@example.com"},
     )
-    assert response.status_code == 501
-    assert response.json()["detail"] == "password_reset_not_configured"
+    assert response.status_code == 503
+    assert response.json()["detail"] == "email_service_not_configured"
 
 
 def test_password_hash_does_not_verify_wrong_password():
@@ -249,5 +361,38 @@ def test_legacy_inline_user_profile_migrates_without_losing_account():
             assert user.password_hash == "argon-hash"
             assert profile.full_name == "Legacy Farmer"
             assert profile.preferred_language == "gu"
+    finally:
+        engine.dispose()
+
+
+def test_existing_farmer_profiles_get_unique_mobile_index():
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    try:
+        Base.metadata.create_all(bind=engine)
+        with engine.begin() as connection:
+            connection.exec_driver_sql("DROP INDEX ix_farmer_profiles_mobile_number")
+
+        migrate_mobile_number_uniqueness(engine)
+
+        with engine.begin() as connection:
+            connection.exec_driver_sql(
+                """
+                INSERT INTO farmer_profiles
+                (user_id, full_name, mobile_number, country, state, preferred_language)
+                VALUES (1, 'First Farmer', '9876543210', 'India', 'Gujarat', 'en')
+                """
+            )
+            with pytest.raises(IntegrityError, match="UNIQUE constraint failed"):
+                connection.exec_driver_sql(
+                    """
+                    INSERT INTO farmer_profiles
+                    (user_id, full_name, mobile_number, country, state, preferred_language)
+                    VALUES (2, 'Second Farmer', '9876543210', 'India', 'Gujarat', 'en')
+                    """
+                )
     finally:
         engine.dispose()

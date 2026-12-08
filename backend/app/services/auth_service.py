@@ -37,9 +37,16 @@ def create_access_token(user: User) -> tuple[str, int]:
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="authentication_not_configured",
         )
-    expires = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    now = datetime.now(timezone.utc)
+    expires = now + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     token = jwt.encode(
-        {"sub": str(user.id), "jti": str(uuid.uuid4()), "iat": datetime.now(timezone.utc), "exp": expires},
+        {
+            "sub": str(user.id),
+            "jti": str(uuid.uuid4()),
+            "iat": now,
+            "exp": expires,
+            "ver": user.auth_version,
+        },
         secret,
         algorithm="HS256",
     )
@@ -58,6 +65,7 @@ def get_active_user(db: Session, token: str) -> tuple[User, dict]:
         claims = jwt.decode(token, secret, algorithms=["HS256"])
         user_id = int(claims["sub"])
         token_id = claims["jti"]
+        auth_version = int(claims.get("ver", 0))
         expires_at = datetime.fromtimestamp(claims["exp"], tz=timezone.utc).replace(tzinfo=None)
     except (jwt.InvalidTokenError, KeyError, TypeError, ValueError):
         raise HTTPException(
@@ -74,7 +82,11 @@ def get_active_user(db: Session, token: str) -> tuple[User, dict]:
         )
 
     user = db.get(User, user_id)
-    if user is None or not user.is_active:
+    if (
+        user is None
+        or not user.is_active
+        or auth_version != user.auth_version
+    ):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="invalid_or_expired_token",

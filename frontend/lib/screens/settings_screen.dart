@@ -31,25 +31,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.dispose();
   }
 
-  void _testConnection() async {
+  Future<void> _testConnection() async {
     setState(() => _isTesting = true);
     final provider = Provider.of<AppProvider>(context, listen: false);
-    await provider.setBaseUrl(_urlController.text.trim());
-    final isOnline = await provider.checkConnection();
-    setState(() => _isTesting = false);
-
-    if (mounted) {
+    try {
+      final isOnline = await provider.setBaseUrl(_urlController.text.trim());
+      if (!mounted) return;
       final l10n = AppLocalizations.of(context)!;
+      final canAuthenticate =
+          provider.apiService.isCredentialTransportSecure;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            isOnline
+            !isOnline
+                ? l10n.settingsTestFailed(_urlController.text.trim())
+                : canAuthenticate
                 ? l10n.settingsTestSuccess
-                : l10n.settingsTestFailed(_urlController.text.trim()),
+                : l10n.settingsTestInsecure,
           ),
-          backgroundColor: isOnline ? AppTheme.primaryGreen : AppTheme.alertRed,
+          backgroundColor: isOnline && canAuthenticate
+              ? AppTheme.primaryGreen
+              : AppTheme.alertRed,
         ),
       );
+    } on FormatException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.settingsInvalidUrl),
+          backgroundColor: AppTheme.alertRed,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isTesting = false);
     }
   }
 
@@ -102,13 +116,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       prefixIcon: const Icon(Icons.link),
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.settingsSecurityNotice,
+                    style: TextStyle(
+                      color: AppTheme.alertRed,
+                      fontSize: 12,
+                    ),
+                  ),
                   const SizedBox(height: 10),
                   Text(
                     l10n.settingsQuickPresets,
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Colors.black54,
+                      color: AppTheme.textSecondary(context),
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -134,18 +156,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onPressed: () {
                           setState(() {
                             _urlController.text = 'http://localhost:8000/api';
-                          });
-                        },
-                      ),
-                      ActionChip(
-                        label: const Text(
-                          'Local LAN (192.168.1.x)',
-                          style: TextStyle(fontSize: 11),
-                        ),
-                        onPressed: () {
-                          setState(() {
-                            _urlController.text =
-                                'http://192.168.1.100:8000/api';
                           });
                         },
                       ),

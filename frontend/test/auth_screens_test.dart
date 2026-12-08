@@ -3,10 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frontend/components/email_report_button.dart';
 import 'package:frontend/l10n/app_localizations.dart';
 import 'package:frontend/providers/app_provider.dart';
+import 'package:frontend/screens/forgot_password_screen.dart';
 import 'package:frontend/screens/login_screen.dart';
 import 'package:frontend/screens/registration_screen.dart';
+import 'package:frontend/screens/settings_screen.dart';
 import 'package:frontend/services/api_service.dart';
 import 'package:frontend/services/auth_service.dart';
 import 'package:frontend/services/storage_service.dart';
@@ -57,18 +60,31 @@ void main() {
     expect(find.text('Password is required.'), findsOneWidget);
   });
 
-  testWidgets('offline demo opens dashboard without backend authentication', (
+  testWidgets('login opens connection settings before authentication', (
     tester,
   ) async {
     final provider = await createProvider();
     await tester.pumpWidget(appWithProvider(provider, const LoginScreen()));
 
-    await tester.tap(find.text('Continue with offline demo'));
+    expect(find.text('Continue with offline demo'), findsNothing);
+    await tester.tap(find.byTooltip('System Settings & Connection'));
     await tester.pumpAndSettle();
 
-    expect(provider.isAuthenticated, isTrue);
-    expect(provider.isOfflineDemoSession, isTrue);
-    expect(find.text('AgriAI Farm Portal'), findsOneWidget);
+    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.text('Backend Server Base URL'), findsOneWidget);
+    expect(provider.isAuthenticated, isFalse);
+
+    await tester.enterText(find.byType(TextField).first, 'not a server URL');
+    await tester.ensureVisible(find.text('Save & Test Connection'));
+    await tester.tap(find.text('Save & Test Connection'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Enter a valid HTTP or HTTPS server URL without query parameters or credentials.',
+      ),
+      findsOneWidget,
+    );
+    expect(provider.baseUrl, 'http://10.0.2.2:8000/api');
   });
 
   testWidgets(
@@ -209,55 +225,135 @@ void main() {
     },
   );
 
-  test('offline demo session restores and logs out without backend', () async {
-    SharedPreferences.setMockInitialValues({});
-    final storage = StorageService();
-    await storage.init();
-    final provider = AppProvider(
-      storageService: storage,
-      authService: _UnexpectedNetworkAuthService(
+  test(
+    'legacy offline demo profile is removed during storage initialization',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'offline_demo_user': '{"email":"demo@example.com"}',
+      });
+      final storage = StorageService();
+      await storage.init();
+      final preferences = await SharedPreferences.getInstance();
+      expect(preferences.containsKey('offline_demo_user'), isFalse);
+    },
+  );
+
+  testWidgets(
+    'email report button requires confirmation before sending PDF',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final storage = StorageService();
+      await storage.init();
+      final fakeApi = _FakeEmailApiService(baseUrl: storage.getBaseUrl());
+      final fakeAuth = _DelayedAuthService(apiService: fakeApi);
+      final provider = AppProvider(
+        storageService: storage,
+        authService: fakeAuth,
+      );
+      final loginFuture = provider.login(
+        email: 'farmer@example.com',
+        password: 'SecurePass123',
+        rememberMe: false,
+      );
+      fakeAuth.completer.complete({
+        'id': 1,
+        'full_name': 'Test Farmer',
+        'email': 'farmer@example.com',
+      });
+      await loginFuture;
+
+      await tester.pumpWidget(
+        appWithProvider(
+          provider,
+          const Scaffold(
+            body: EmailReportButton(sampleId: 'SMP-1234', crop: 'Guava'),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Email report to my account'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.textContaining('farmer@example.com'), findsOneWidget);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(fakeApi.emailedSampleIds, isEmpty);
+
+      await tester.tap(find.text('Email report to my account'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Send Email'));
+      await tester.pumpAndSettle();
+      expect(fakeApi.emailedSampleIds, ['SMP-1234']);
+    },
+  );
+
+  testWidgets(
+    'forgot password screen verifies email code before showing new password fields',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final storage = StorageService();
+      await storage.init();
+      final fakeAuth = _FakeResetAuthService(
         apiService: ApiService(baseUrl: storage.getBaseUrl()),
-      ),
-    );
+      );
+      final provider = AppProvider(
+        storageService: storage,
+        authService: fakeAuth,
+      );
 
-    await provider.login(
-      email: AuthService.offlineDemoEmail,
-      password: AuthService.offlineDemoPassword,
-      rememberMe: true,
-    );
-    expect(provider.isAuthenticated, isTrue);
-    expect(provider.isOfflineDemoSession, isTrue);
+      await tester.pumpWidget(
+        appWithProvider(provider, const ForgotPasswordScreen()),
+      );
 
-    final restoredProvider = AppProvider(
-      storageService: storage,
-      authService: _UnexpectedNetworkAuthService(
-        apiService: ApiService(baseUrl: storage.getBaseUrl()),
-      ),
-    );
-    expect(await restoredProvider.restoreAuthSession(), isTrue);
-    expect(
-      restoredProvider.currentUser?['email'],
-      AuthService.offlineDemoEmail,
-    );
+      await tester.enterText(
+        find.byType(TextFormField).first,
+        'farmer@example.com',
+      );
+      await tester.tap(find.text('Request password reset'));
+      await tester.pumpAndSettle();
 
-    await restoredProvider.logout();
-    expect(restoredProvider.isAuthenticated, isFalse);
-    expect(storage.getOfflineDemoUser(), isNull);
-    provider.dispose();
-    restoredProvider.dispose();
-  });
+      expect(find.text('Verify Code'), findsOneWidget);
+      expect(find.text('Confirm password'), findsNothing);
+
+      await tester.enterText(find.byType(TextFormField).at(1), '12345678');
+      await tester.tap(find.text('Verify Code'));
+      await tester.pumpAndSettle();
+
+      expect(fakeAuth.verifiedCodes, ['12345678']);
+      expect(find.text('Confirm password'), findsOneWidget);
+      expect(find.text('Reset password'), findsWidgets);
+    },
+  );
 }
 
-class _UnexpectedNetworkAuthService extends AuthService {
-  _UnexpectedNetworkAuthService({required super.apiService});
+class _FakeEmailApiService extends ApiService {
+  _FakeEmailApiService({required super.baseUrl});
+
+  final List<String> emailedSampleIds = [];
 
   @override
-  Future<Map<String, dynamic>> login({
+  Future<void> emailMyReport(String recordId) async {
+    emailedSampleIds.add(recordId);
+  }
+}
+
+class _FakeResetAuthService extends AuthService {
+  _FakeResetAuthService({required super.apiService});
+
+  final List<String> verifiedCodes = [];
+
+  @override
+  Future<Map<String, dynamic>> requestPasswordReset(String email) async {
+    return {'message': 'sent'};
+  }
+
+  @override
+  Future<void> verifyResetCode({
     required String email,
-    required String password,
-    required bool rememberMe,
-  }) {
-    throw StateError('Offline demo authentication must not call the backend.');
+    required String code,
+  }) async {
+    verifiedCodes.add(code);
   }
 }
 

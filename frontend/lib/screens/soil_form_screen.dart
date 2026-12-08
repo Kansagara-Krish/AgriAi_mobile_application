@@ -197,7 +197,6 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
         slivers: [
           AgriAdaptiveSliverHeader(
             title: l10n.soilScreenTitle,
-            tagline: l10n.onboardingTitle2,
             showBackButton: true,
             actions: [
               IconButton(
@@ -269,7 +268,7 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
                                 size: 18,
                                 color: AppTheme.alertRed,
                               ),
-                              label: const Text('Nutrient Deficient'),
+                              label: Text(l10n.soilDeficientPreset),
                               selected: _selectedPreset == 'deficient',
                               onSelected: (_) => _loadDeficientPreset(),
                             ),
@@ -277,7 +276,7 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'Quick Fill (if no exact decimals):',
+                          l10n.soilQuickFillLabel,
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                         const SizedBox(height: 6),
@@ -285,17 +284,17 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
                           spacing: 8,
                           children: [
                             ChoiceChip(
-                              label: const Text('Low'),
+                              label: Text(l10n.soilLevelLow),
                               selected: _selectedPreset == 'level_low',
                               onSelected: (_) => _applyQuickLevel('low'),
                             ),
                             ChoiceChip(
-                              label: const Text('Medium (Ideal)'),
+                              label: Text(l10n.soilLevelMedium),
                               selected: _selectedPreset == 'level_medium',
                               onSelected: (_) => _applyQuickLevel('medium'),
                             ),
                             ChoiceChip(
-                              label: const Text('High'),
+                              label: Text(l10n.soilLevelHigh),
                               selected: _selectedPreset == 'level_high',
                               onSelected: (_) => _applyQuickLevel('high'),
                             ),
@@ -318,11 +317,35 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
                     'Potassium',
                   ],
                 ),
-                _buildFieldSection(
-                  l10n.soilSectionMicro,
-                  l10n.soilMicronutrientsDescription,
-                  Icons.grain,
-                  ['Sulphur', 'Zinc', 'Ferrous'],
+                const SizedBox(height: 8),
+                Card(
+                  child: ExpansionTile(
+                    initiallyExpanded: false,
+                    leading: Icon(
+                      Icons.grain,
+                      size: 20,
+                      color: AppTheme.accentOnSurface(context),
+                    ),
+                    title: Text(
+                      l10n.soilAdvancedReadings,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                        color: AppTheme.accentOnSurface(context),
+                      ),
+                    ),
+                    subtitle: Text(
+                      l10n.soilMicronutrientsDescription,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    childrenPadding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                    children: [
+                      _buildFieldGrid(
+                        const ['Sulphur', 'Zinc', 'Ferrous'],
+                        l10n,
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 12),
                 SizedBox(
@@ -413,7 +436,7 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
   Widget _sectionHeader(String title, IconData icon) {
     return Row(
       children: [
-        Icon(icon, size: 20, color: AppTheme.primaryGreen),
+        Icon(icon, size: 20, color: AppTheme.accentOnSurface(context)),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -426,6 +449,55 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildFieldGrid(List<String> keys, AppLocalizations l10n) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = (constraints.maxWidth / 155).floor().clamp(
+          1,
+          3,
+        );
+        const spacing = 10.0;
+        final fieldWidth =
+            (constraints.maxWidth - spacing * (columns - 1)) / columns;
+        return Wrap(
+          spacing: spacing,
+          runSpacing: 8,
+          children: keys.map((key) {
+            return SizedBox(
+              width: fieldWidth,
+              child: TextFormField(
+                controller: _controllers[key],
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: InputDecoration(
+                  labelText: _localizedParameterName(key, l10n),
+                  suffixText: _unitForParameter(key),
+                  helperText: _idealRangeForParameter(key, l10n),
+                  helperMaxLines: 2,
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 14,
+                  ),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return l10n.commonRequired;
+                  }
+                  if (double.tryParse(value.trim()) == null) {
+                    return l10n.commonEnterNumber;
+                  }
+                  return null;
+                },
+              ),
+            );
+          }).toList(),
+        );
+      },
     );
   }
 
@@ -446,52 +518,7 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
             const SizedBox(height: 4),
             Text(description, style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 12),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final columns = (constraints.maxWidth / 155).floor().clamp(
-                  1,
-                  3,
-                );
-                final spacing = 10.0;
-                final fieldWidth =
-                    (constraints.maxWidth - spacing * (columns - 1)) / columns;
-                return Wrap(
-                  spacing: spacing,
-                  runSpacing: 8,
-                  children: keys.map((key) {
-                    return SizedBox(
-                      width: fieldWidth,
-                      child: TextFormField(
-                        controller: _controllers[key],
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        decoration: InputDecoration(
-                          labelText: _localizedParameterName(key, l10n),
-                          suffixText: _unitForParameter(key),
-                          helperText: _idealRangeForParameter(key),
-                          helperMaxLines: 2,
-                          isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 14,
-                          ),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return l10n.commonRequired;
-                          }
-                          if (double.tryParse(value.trim()) == null) {
-                            return l10n.commonEnterNumber;
-                          }
-                          return null;
-                        },
-                      ),
-                    );
-                  }).toList(),
-                );
-              },
-            ),
+            _buildFieldGrid(keys, l10n),
           ],
         ),
       ),
@@ -508,18 +535,19 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
     };
   }
 
-  String _idealRangeForParameter(String key) {
-    return switch (key) {
-      'pH' => 'Ideal: 6.5–7.5 (Unitless)',
-      'Conductivity' => 'Ideal: 0.5–2.0 dS/m',
-      'Nitrogen' => 'Ideal: 280–560 kg/ha',
-      'Phosphorus' => 'Ideal: 25–50 kg/ha',
-      'Potassium' => 'Ideal: 140–280 kg/ha',
-      'Sulphur' => 'Ideal: 10–45 ppm',
-      'Zinc' => 'Ideal: 0.6–2.0 ppm',
-      'Ferrous' => 'Ideal: 4.5–15.0 ppm',
+  String _idealRangeForParameter(String key, AppLocalizations l10n) {
+    final range = switch (key) {
+      'pH' => '6.5–7.5',
+      'Conductivity' => '0.5–2.0 dS/m',
+      'Nitrogen' => '280–560 kg/ha',
+      'Phosphorus' => '25–50 kg/ha',
+      'Potassium' => '140–280 kg/ha',
+      'Sulphur' => '10–45 ppm',
+      'Zinc' => '0.6–2.0 ppm',
+      'Ferrous' => '4.5–15.0 ppm',
       _ => '',
     };
+    return range.isEmpty ? '' : l10n.integratedIdealRange(range);
   }
 
   String _localizedParameterName(String key, AppLocalizations l10n) {

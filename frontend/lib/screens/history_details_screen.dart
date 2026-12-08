@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../components/animated_page_content.dart';
+import '../components/email_report_button.dart';
 import '../constants/theme.dart';
 import '../models/diagnostic_models.dart';
 import '../l10n/app_localizations.dart';
@@ -49,91 +51,92 @@ class HistoryDetailsScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Metadata Card
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          localizedCrop(record.crop, l10n),
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 20,
-                            color: AppTheme.primaryDarkGreen,
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: riskColor.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: riskColor),
-                          ),
-                          child: Text(
-                            l10n.resultRiskLabel(
-                              localizedRisk(
-                                record.overallRiskLevel ?? "Normal",
-                                l10n,
-                              ),
-                            ),
+      body: AnimatedPageContent(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Metadata Card (Strong Result Card)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            localizedCrop(record.crop, l10n),
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
-                              fontSize: 12,
-                              color: riskColor,
+                              fontSize: 20,
+                              color: AppTheme.accentOnSurface(context),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          l10n.historySampleLabel(record.sampleId),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Colors.black54,
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: riskColor.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: riskColor),
+                            ),
+                            child: Text(
+                              l10n.resultRiskLabel(
+                                localizedRisk(
+                                  record.overallRiskLevel ?? "Normal",
+                                  l10n,
+                                ),
+                              ),
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                                color: riskColor,
+                              ),
+                            ),
                           ),
-                        ),
-                        Text(
-                          l10n.historyDateLabel(
-                            record.timestamp.split("T").first,
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            l10n.historySampleLabel(record.sampleId),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppTheme.textSecondary(context),
+                            ),
                           ),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Colors.black54,
+                          Text(
+                            l10n.historyDateLabel(
+                              record.timestamp.split("T").first,
+                            ),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppTheme.textSecondary(context),
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
+              const SizedBox(height: 16),
 
-            // Leaf Condition
-            if (record.leafDisease != null) ...[
-              Card(
-                child: ListTile(
-                  leading: const CircleAvatar(
-                    backgroundColor: AppTheme.accentLight,
+              // Leaf Condition
+              if (record.leafDisease != null) ...[
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: CircleAvatar(
+                    backgroundColor: AppTheme.surfaceTint(context),
                     child: Icon(
-                      Icons.center_focus_strong,
-                      color: AppTheme.primaryGreen,
+                      Icons.eco_outlined,
+                      color: AppTheme.accentOnSurface(context),
                     ),
                   ),
                   title: Text(
@@ -151,17 +154,19 @@ class HistoryDetailsScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-            ],
+                const Divider(height: 20),
+              ],
 
-            // Soil Health
-            if (record.soilStatus != null) ...[
-              Card(
-                child: ListTile(
-                  leading: const CircleAvatar(
-                    backgroundColor: AppTheme.accentLight,
-                    child: Icon(Icons.terrain, color: AppTheme.secondaryGreen),
+              // Soil Health
+              if (record.soilStatus != null) ...[
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: CircleAvatar(
+                    backgroundColor: AppTheme.surfaceTint(context),
+                    child: const Icon(
+                      Icons.terrain_outlined,
+                      color: AppTheme.secondaryGreen,
+                    ),
                   ),
                   title: Text(
                     l10n.historySoilHealth(
@@ -178,36 +183,30 @@ class HistoryDetailsScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-            ],
+                const Divider(height: 20),
+              ],
 
-            // Agronomic Summary
-            if (record.agronomicSummary != null) ...[
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.historyAgronomicSynthesis,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        record.agronomicSummary!,
-                        style: const TextStyle(fontSize: 14, height: 1.4),
-                      ),
-                    ],
+              // Agronomic Summary
+              if (record.agronomicSummary != null) ...[
+                Text(
+                  l10n.historyAgronomicSynthesis,
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: AppTheme.accentOnSurface(context),
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-            ],
+                const SizedBox(height: 8),
+                Text(
+                  record.agronomicSummary!,
+                  style: TextStyle(
+                    fontSize: 14,
+                    height: 1.45,
+                    color: AppTheme.textPrimary(context),
+                  ),
+                ),
+                const Divider(height: 28),
+              ],
 
             ElevatedButton.icon(
               onPressed: () {
@@ -225,6 +224,11 @@ class HistoryDetailsScreen extends StatelessWidget {
               },
               icon: const Icon(Icons.picture_as_pdf),
               label: Text(l10n.historyViewOfficialPdf),
+            ),
+            const SizedBox(height: 12),
+            EmailReportButton(
+              sampleId: record.sampleId,
+              crop: localizedCrop(record.crop, l10n),
             ),
             const SizedBox(height: 12),
             OutlinedButton.icon(
@@ -245,6 +249,7 @@ class HistoryDetailsScreen extends StatelessWidget {
           ],
         ),
       ),
+    ),
     );
   }
 }

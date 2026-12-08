@@ -80,6 +80,45 @@ class ForgotPasswordRequest(BaseModel):
         return email
 
 
+class VerifyResetCodeRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+    code: str = Field(pattern=r"^[0-9]{8}$")
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: str) -> str:
+        email = value.strip().lower()
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+            raise ValueError("invalid email")
+        return email
+
+
+class ResetPasswordRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+    code: str = Field(pattern=r"^[0-9]{8}$")
+    new_password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: str) -> str:
+        email = value.strip().lower()
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+            raise ValueError("invalid email")
+        return email
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_password(cls, value: str) -> str:
+        if not (
+            len(value) >= 8
+            and re.search(r"[A-Z]", value)
+            and re.search(r"[a-z]", value)
+            and re.search(r"[0-9]", value)
+        ):
+            raise ValueError("password does not meet security requirements")
+        return value
+
+
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -101,8 +140,17 @@ class UserResponse(BaseModel):
     farming_experience: int | None = None
 
 
+class RegisterResponse(UserResponse):
+    welcome_email_sent: bool
+
+
+class PasswordResetResponse(BaseModel):
+    message: str
+
+
 class FarmerProfileUpdate(BaseModel):
     full_name: str | None = Field(default=None, min_length=1, max_length=120)
+    email: str | None = Field(default=None, min_length=3, max_length=254)
     mobile_number: str | None = Field(default=None, min_length=10, max_length=20)
     country: str | None = Field(default=None, min_length=1, max_length=80)
     state: str | None = Field(default=None, min_length=1, max_length=100)
@@ -150,6 +198,16 @@ class FarmerProfileUpdate(BaseModel):
         if not re.fullmatch(r"\+?[0-9]{10,15}", mobile):
             raise ValueError("invalid mobile number")
         return mobile
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        email = value.strip().lower()
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+            raise ValueError("invalid email")
+        return email
 
 
 class TokenResponse(BaseModel):

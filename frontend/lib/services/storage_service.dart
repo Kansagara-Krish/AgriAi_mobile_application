@@ -11,8 +11,8 @@ class StorageService {
   static const String keyBaseUrl = 'pref_base_url';
   static const String keyProfile = 'pref_farmer_profile';
   static const String keyCachedHistory = 'cache_diagnoses';
-  static const String keyOfflineDemoUser = 'offline_demo_user';
   static const String keyViewedHistoryIds = 'pref_viewed_history_ids';
+  static const String _legacyOfflineDemoUserKey = 'offline_demo_user';
 
   static String get defaultBaseUrl =>
       kIsWeb ? 'http://127.0.0.1:8000/api' : 'http://10.0.2.2:8000/api';
@@ -22,9 +22,9 @@ class StorageService {
   Future<void> init() async {
     try {
       _prefs = await SharedPreferences.getInstance();
+      await _prefs?.remove(_legacyOfflineDemoUserKey);
     } catch (_) {
       // In-memory fallback if platform channel unavailable
-      _prefs = null;
     }
   }
 
@@ -48,12 +48,6 @@ class StorageService {
     final raw = _prefs?.getString(keyBaseUrl);
     if (raw == null || raw.trim().isEmpty) {
       return defaultBaseUrl;
-    }
-    // On web, 10.0.2.2 is an unroutable Android emulator IP that causes a TimeoutException
-    if (kIsWeb && raw.contains('10.0.2.2')) {
-      final sanitized = raw.replaceAll('10.0.2.2', '127.0.0.1');
-      _prefs?.setString(keyBaseUrl, sanitized);
-      return sanitized;
     }
     return raw;
   }
@@ -82,26 +76,6 @@ class StorageService {
     await _prefs?.setString(keyProfile, json.encode(profile));
   }
 
-  Map<String, dynamic>? getOfflineDemoUser() {
-    final raw = _prefs?.getString(keyOfflineDemoUser);
-    if (raw == null) return null;
-    try {
-      return json.decode(raw) as Map<String, dynamic>;
-    } on FormatException {
-      return null;
-    } on TypeError {
-      return null;
-    }
-  }
-
-  Future<void> saveOfflineDemoUser(Map<String, dynamic> user) async {
-    await _prefs?.setString(keyOfflineDemoUser, json.encode(user));
-  }
-
-  Future<void> clearOfflineDemoUser() async {
-    await _prefs?.remove(keyOfflineDemoUser);
-  }
-
   Set<String> getViewedHistoryIds() {
     final list = _prefs?.getStringList(keyViewedHistoryIds);
     return list?.toSet() ?? <String>{};
@@ -127,17 +101,16 @@ class StorageService {
     if (raw != null) {
       try {
         final list = json.decode(raw) as List<dynamic>;
-        return list
-            .map(
-              (e) {
-                final model = DiagnosisRecordModel.fromJson(e as Map<String, dynamic>);
-                final isViewed = model.isViewed ||
-                    viewedIds.contains(model.sampleId) ||
-                    viewedIds.contains(model.id.toString());
-                return model.copyWith(isViewed: isViewed);
-              },
-            )
-            .toList();
+        return list.map((e) {
+          final model = DiagnosisRecordModel.fromJson(
+            e as Map<String, dynamic>,
+          );
+          final isViewed =
+              model.isViewed ||
+              viewedIds.contains(model.sampleId) ||
+              viewedIds.contains(model.id.toString());
+          return model.copyWith(isViewed: isViewed);
+        }).toList();
       } catch (_) {}
     }
     return [];

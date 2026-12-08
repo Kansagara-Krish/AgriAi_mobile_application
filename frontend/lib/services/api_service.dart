@@ -6,30 +6,118 @@ import 'package:http_parser/http_parser.dart';
 
 import '../models/diagnostic_models.dart';
 
+class ReportEmailException implements Exception {
+  const ReportEmailException(this.code);
+
+  final String code;
+}
+
 class ApiService {
   String baseUrl;
   String? authToken;
 
   ApiService({String? baseUrl})
-      : baseUrl = baseUrl ??
-            (kIsWeb
-                ? "http://127.0.0.1:8000/api"
-                : "http://10.0.2.2:8000/api");
+    : baseUrl = _normalizeInitialBaseUrl(
+        baseUrl ??
+            (kIsWeb ? 'http://127.0.0.1:8000/api' : 'http://10.0.2.2:8000/api'),
+      );
 
   void updateBaseUrl(String newUrl) {
-    var sanitized = newUrl;
-    if (kIsWeb && sanitized.contains('10.0.2.2')) {
-      sanitized = sanitized.replaceAll('10.0.2.2', '127.0.0.1');
+    baseUrl = normalizeBaseUrl(newUrl);
+  }
+
+  static String normalizeBaseUrl(String value) {
+    final uri = Uri.tryParse(value.trim());
+    if (uri == null ||
+        !uri.hasAuthority ||
+        uri.host.isEmpty ||
+        !const {'http', 'https'}.contains(uri.scheme) ||
+        uri.userInfo.isNotEmpty ||
+        uri.hasQuery ||
+        uri.hasFragment) {
+      throw const FormatException('Enter a valid HTTP or HTTPS server URL.');
     }
-    if (sanitized.endsWith('/')) {
-      baseUrl = sanitized.substring(0, sanitized.length - 1);
-    } else {
-      baseUrl = sanitized;
+    if (uri.scheme == 'http' && !_isLocalOrPrivateHost(uri.host)) {
+      throw const FormatException(
+        'Use HTTP only for local/private servers; public servers require HTTPS.',
+      );
     }
-    if (!baseUrl.endsWith('/api')) {
-      baseUrl = '$baseUrl/api';
+
+    final path = uri.path.replaceFirst(RegExp(r'/+$'), '');
+    var normalized = uri;
+    if (kIsWeb && uri.host == '10.0.2.2') {
+      normalized = uri.replace(host: '127.0.0.1');
+    }
+    return normalized
+        .replace(path: path.endsWith('/api') ? path : '$path/api')
+        .toString();
+  }
+
+  static String _normalizeInitialBaseUrl(String value) {
+    try {
+      return normalizeBaseUrl(value);
+    } on FormatException {
+      return value.trim();
     }
   }
+
+  static bool isCredentialUrl(String value) {
+    final uri = Uri.tryParse(value);
+    if (uri == null ||
+        !uri.hasAuthority ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty) {
+      return false;
+    }
+    if (uri.scheme == 'https') return true;
+    if (uri.scheme != 'http') return false;
+    return _isLocalOrPrivateHost(uri.host);
+  }
+
+  static bool _isLocalOrPrivateHost(String value) {
+    var host = value.toLowerCase();
+    if (host.startsWith('[') && host.endsWith(']')) {
+      host = host.substring(1, host.length - 1);
+    }
+    if (host.endsWith('.')) {
+      host = host.substring(0, host.length - 1);
+    }
+    if (const {'localhost', '::1'}.contains(host) ||
+        host.endsWith('.localhost') ||
+        host.endsWith('.local')) {
+      return true;
+    }
+
+    final octetStrings = host.split('.');
+    if (octetStrings.length == 4) {
+      final octets = <int>[];
+      for (final octet in octetStrings) {
+        final parsedOctet = int.tryParse(octet);
+        if (parsedOctet == null ||
+            parsedOctet < 0 ||
+            parsedOctet > 255 ||
+            octet != parsedOctet.toString()) {
+          return false;
+        }
+        octets.add(parsedOctet);
+      }
+
+      final first = octets[0];
+      final second = octets[1];
+      return first == 10 ||
+          first == 127 ||
+          (first == 172 && second >= 16 && second <= 31) ||
+          (first == 192 && second == 168) ||
+          (first == 169 && second == 254);
+    }
+
+    final firstHextet = host.split(':').first;
+    final firstValue = int.tryParse(firstHextet, radix: 16);
+    return firstValue != null &&
+        ((firstValue & 0xfe00) == 0xfc00 || (firstValue & 0xffc0) == 0xfe80);
+  }
+
+  bool get isCredentialTransportSecure => isCredentialUrl(baseUrl);
 
   String get serverRoot {
     if (baseUrl.endsWith('/api')) {
@@ -170,6 +258,12 @@ class ApiService {
   }) async {
     final uri = Uri.parse('$baseUrl/disease/predict');
     final request = http.MultipartRequest('POST', uri);
+    request.followRedirects = false;
+    final token = authToken;
+    if (token != null && token.isNotEmpty) {
+      _requireSecureCredentialTransport();
+      request.headers['Authorization'] = 'Bearer $token';
+    }
 
     final ext = filename.split('.').last.toLowerCase();
     final mediaType = (ext == 'png')
@@ -209,10 +303,19 @@ class ApiService {
   }) async {
     final uri = Uri.parse('$baseUrl/soil/predict');
     final body = json.encode({'crop': crop, 'soil_readings': soilReadings});
+    final headers = <String, String>{'Content-Type': 'application/json'};
+    final token = authToken;
+    if (token != null && token.isNotEmpty) {
+      _requireSecureCredentialTransport();
+      headers['Authorization'] = 'Bearer $token';
+    }
 
-    final response = await http
-        .post(uri, headers: {'Content-Type': 'application/json'}, body: body)
-        .timeout(const Duration(seconds: 20));
+    final response = await _responseWithoutRedirect(
+      'POST',
+      uri,
+      headers: headers,
+      body: body,
+    ).timeout(const Duration(seconds: 20));
 
     if (response.statusCode == 200) {
       final jsonMap = json.decode(utf8.decode(response.bodyBytes));
@@ -232,6 +335,12 @@ class ApiService {
   }) async {
     final uri = Uri.parse('$baseUrl/integration/analyze');
     final request = http.MultipartRequest('POST', uri);
+    request.followRedirects = false;
+    final token = authToken;
+    if (token != null && token.isNotEmpty) {
+      _requireSecureCredentialTransport();
+      request.headers['Authorization'] = 'Bearer $token';
+    }
 
     request.fields['crop'] = crop;
     request.fields['is_paired_sample'] = isPairedSample.toString();
@@ -307,6 +416,7 @@ class ApiService {
     final token = authToken;
     final headers = <String, String>{'Content-Type': 'application/json'};
     if (token != null && token.isNotEmpty) {
+      _requireSecureCredentialTransport();
       headers['Authorization'] = 'Bearer $token';
     }
 
@@ -328,13 +438,12 @@ class ApiService {
       if (cleanIds.isNotEmpty) 'diagnosis_ids': cleanIds,
       if (cleanImages.isNotEmpty) 'images_base64': cleanImages,
     };
-    final response = await http
-        .post(
-          Uri.parse('$baseUrl/chat'),
-          headers: headers,
-          body: json.encode(body),
-        )
-        .timeout(const Duration(seconds: 60));
+    final response = await _responseWithoutRedirect(
+      'POST',
+      Uri.parse('$baseUrl/chat'),
+      headers: headers,
+      body: json.encode(body),
+    ).timeout(const Duration(seconds: 60));
 
     if (response.statusCode == 200) {
       return json.decode(utf8.decode(response.bodyBytes))
@@ -357,15 +466,18 @@ class ApiService {
     final headers = <String, String>{'Content-Type': 'application/json'};
     final token = authToken;
     if (token != null && token.isNotEmpty) {
+      _requireSecureCredentialTransport();
       headers['Authorization'] = 'Bearer $token';
     }
     return headers;
   }
 
   Future<List<Map<String, dynamic>>> getChatConversations() async {
-    final response = await http
-        .get(Uri.parse('$baseUrl/chat/conversations'), headers: _chatHeaders())
-        .timeout(const Duration(seconds: 15));
+    final response = await _responseWithoutRedirect(
+      'GET',
+      Uri.parse('$baseUrl/chat/conversations'),
+      headers: _chatHeaders(),
+    ).timeout(const Duration(seconds: 15));
     if (response.statusCode == 200) {
       final data = json.decode(utf8.decode(response.bodyBytes));
       final list = data['conversations'] as List<dynamic>? ?? [];
@@ -374,38 +486,32 @@ class ApiService {
           .map((e) => Map<String, dynamic>.from(e))
           .toList();
     }
-    throw Exception(
-      'Failed to load previous chats (${response.statusCode})',
-    );
+    throw Exception('Failed to load previous chats (${response.statusCode})');
   }
 
   Future<Map<String, dynamic>> getChatHistory(String conversationId) async {
-    final response = await http
-        .get(
-          Uri.parse('$baseUrl/chat/history/$conversationId'),
-          headers: _chatHeaders(),
-        )
-        .timeout(const Duration(seconds: 15));
+    final response = await _responseWithoutRedirect(
+      'GET',
+      Uri.parse('$baseUrl/chat/history/$conversationId'),
+      headers: _chatHeaders(),
+    ).timeout(const Duration(seconds: 15));
     if (response.statusCode == 200) {
       return json.decode(utf8.decode(response.bodyBytes))
           as Map<String, dynamic>;
     }
-    throw Exception(
-      'Failed to load chat history (${response.statusCode})',
-    );
+    throw Exception('Failed to load chat history (${response.statusCode})');
   }
 
   Future<Map<String, dynamic>?> renameChatConversation(
     String conversationId,
     String title,
   ) async {
-    final response = await http
-        .patch(
-          Uri.parse('$baseUrl/chat/history/$conversationId/rename'),
-          headers: _chatHeaders(),
-          body: json.encode({'title': title.trim()}),
-        )
-        .timeout(const Duration(seconds: 10));
+    final response = await _responseWithoutRedirect(
+      'PATCH',
+      Uri.parse('$baseUrl/chat/history/$conversationId/rename'),
+      headers: _chatHeaders(),
+      body: json.encode({'title': title.trim()}),
+    ).timeout(const Duration(seconds: 10));
     if (response.statusCode == 200) {
       final data = json.decode(utf8.decode(response.bodyBytes));
       if (data is Map<String, dynamic> &&
@@ -419,12 +525,11 @@ class ApiService {
   }
 
   Future<bool> deleteChatConversation(String conversationId) async {
-    final response = await http
-        .delete(
-          Uri.parse('$baseUrl/chat/history/$conversationId'),
-          headers: _chatHeaders(),
-        )
-        .timeout(const Duration(seconds: 10));
+    final response = await _responseWithoutRedirect(
+      'DELETE',
+      Uri.parse('$baseUrl/chat/history/$conversationId'),
+      headers: _chatHeaders(),
+    ).timeout(const Duration(seconds: 10));
     return response.statusCode == 200;
   }
 
@@ -451,6 +556,80 @@ class ApiService {
     throw Exception(
       'Failed to fetch history (${response.statusCode}): ${response.body}',
     );
+  }
+
+  Future<List<DiagnosisRecordModel>> getMyReports() async {
+    final token = authToken;
+    if (token == null || token.isEmpty) {
+      throw Exception('Authentication required to load personal reports.');
+    }
+    _requireSecureCredentialTransport();
+    final response = await _responseWithoutRedirect(
+      'GET',
+      Uri.parse('$baseUrl/reports/mine'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode == 200) {
+      final data = json.decode(utf8.decode(response.bodyBytes));
+      final list = data['records'] as List<dynamic>? ?? [];
+      return list
+          .map((e) => DiagnosisRecordModel.fromJson(e as Map<String, dynamic>))
+          .toList();
+    }
+    throw Exception(
+      'Failed to fetch personal reports (${response.statusCode}): ${response.body}',
+    );
+  }
+
+  Future<void> emailMyReport(String recordId) async {
+    final token = authToken;
+    if (token == null || token.isEmpty) {
+      throw StateError('Authentication is required to email a report.');
+    }
+    _requireSecureCredentialTransport();
+    final response = await _responseWithoutRedirect(
+      'POST',
+      Uri.parse('$baseUrl/reports/${Uri.encodeComponent(recordId)}/email'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 20));
+    if (response.statusCode == 200) return;
+
+    var code = 'report_email_failed';
+    try {
+      final decoded = json.decode(utf8.decode(response.bodyBytes));
+      if (decoded is Map<String, dynamic> && decoded['detail'] != null) {
+        code = decoded['detail'].toString();
+      }
+    } on FormatException {
+      // Keep the generic error code for non-JSON responses.
+    }
+    throw ReportEmailException(code);
+  }
+
+  void _requireSecureCredentialTransport() {
+    if (!isCredentialTransportSecure) {
+      throw StateError(
+        'Authenticated requests require HTTPS except for local development endpoints.',
+      );
+    }
+  }
+
+  Future<http.Response> _responseWithoutRedirect(
+    String method,
+    Uri uri, {
+    required Map<String, String> headers,
+    String? body,
+  }) async {
+    final client = http.Client();
+    try {
+      final request = http.Request(method, uri)
+        ..followRedirects = false
+        ..headers.addAll(headers);
+      if (body != null) request.body = body;
+      return await http.Response.fromStream(await client.send(request));
+    } finally {
+      client.close();
+    }
   }
 
   Future<DiagnosisRecordModel> getHistoryDetail(String recordId) async {
@@ -485,7 +664,8 @@ class ApiService {
         .timeout(const Duration(seconds: 10));
     if (response.statusCode == 200) {
       final data = json.decode(utf8.decode(response.bodyBytes));
-      if (data is Map<String, dynamic> && data['record'] is Map<String, dynamic>) {
+      if (data is Map<String, dynamic> &&
+          data['record'] is Map<String, dynamic>) {
         return DiagnosisRecordModel.fromJson(
           data['record'] as Map<String, dynamic>,
         );
@@ -497,9 +677,7 @@ class ApiService {
   Future<bool> markAllHistoryViewed() async {
     try {
       final uri = Uri.parse('$baseUrl/history/mark-viewed');
-      final response = await http
-          .post(uri)
-          .timeout(const Duration(seconds: 8));
+      final response = await http.post(uri).timeout(const Duration(seconds: 8));
       return response.statusCode == 200;
     } catch (_) {
       return false;

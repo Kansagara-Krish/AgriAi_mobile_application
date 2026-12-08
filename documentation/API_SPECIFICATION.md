@@ -191,3 +191,8 @@ Queries 122-rule Knowledge Base and evaluates ML intervention model.
 ### `GET /api/reports/{id}`
 - **Path Param:** `id`
 - **Response:** Streams official generated PDF report (`application/pdf`).
+- For reports created by a signed-in farmer, include that farmer's bearer token. Only the owning account can download an account-linked report.
+
+### `GET /api/reports/mine`
+- **Authentication:** Required (`Authorization: Bearer <token>`)
+- **Response:** The signed-in farmer's downloadable diagnostic reports, newest first. Reports include a snapshot of the farmer's name, location, and farm details captured when the report was generated.

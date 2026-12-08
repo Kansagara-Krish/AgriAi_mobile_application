@@ -17,6 +17,7 @@ from app.services.embedding_service import MultilingualEmbeddingService
 from app.services.llm_service import LocalLLMService
 from app.services.document_service import DocumentProcessingService
 from app.services.chat_service import ChatOrchestrationService
+from app.services.email_service import EmailService
 
 # Lazy-loaded singletons
 _cnn_service = None
@@ -60,8 +61,17 @@ class ResilientDiagnosisRepository(BaseDiagnosisRepository):
     def get_by_sample_id(self, sample_id: str):
         return self._run("get_by_sample_id", sample_id)
 
+    def get_report_by_id(self, record_id: int):
+        return self._run("get_report_by_id", record_id)
+
+    def get_report_by_sample_id(self, sample_id: str):
+        return self._run("get_report_by_sample_id", sample_id)
+
     def list_all(self, skip: int = 0, limit: int = 50, crop: Optional[str] = None):
         return self._run("list_all", skip=skip, limit=limit, crop=crop)
+
+    def list_reports_for_user(self, user_id: int):
+        return self._run("list_reports_for_user", user_id)
 
     def delete(self, record_id: int) -> bool:
         return self._run("delete", record_id)
@@ -71,6 +81,9 @@ class ResilientDiagnosisRepository(BaseDiagnosisRepository):
 
     def mark_as_viewed(self, record_id: int) -> bool:
         return self._run("mark_as_viewed", record_id)
+
+    def rename(self, record_id: str, custom_name: Optional[str]):
+        return self._run("rename", record_id, custom_name)
 
 
 def get_diagnosis_repo(db: Session = Depends(get_db)) -> BaseDiagnosisRepository:
@@ -161,3 +174,7 @@ def get_chat_service() -> ChatOrchestrationService:
         llm = get_llm_service()
         _chat_service = ChatOrchestrationService(vector_store=vs, embedding_service=emb, llm_service=llm)
     return _chat_service
+
+
+def get_email_service() -> EmailService:
+    return EmailService()

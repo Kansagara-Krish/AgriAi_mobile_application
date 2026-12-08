@@ -1,3 +1,8 @@
+import datetime
+import hashlib
+import hmac
+import logging
+import secrets
 from types import SimpleNamespace
 from typing import Annotated, Any
 
@@ -6,15 +11,20 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_db, get_mongo_auth
-from app.models.db_models import FarmerProfile, User
+from app.api.deps import get_db, get_email_service, get_mongo_auth
+from app.core.config import settings
+from app.models.db_models import FarmerProfile, PasswordResetToken, User
 from app.schemas.auth import (
     FarmerProfileUpdate,
     ForgotPasswordRequest,
     LoginRequest,
+    PasswordResetResponse,
+    RegisterResponse,
     RegisterRequest,
+    ResetPasswordRequest,
     TokenResponse,
     UserResponse,
+    VerifyResetCodeRequest,
 )
 from app.services.auth_service import (
     create_access_token,
@@ -24,9 +34,107 @@ from app.services.auth_service import (
     verify_password,
 )
 from app.services.mongo_auth_service import MongoAuthService
+from app.services.email_service import EmailService, EmailServiceError
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 bearer_scheme = HTTPBearer(auto_error=False)
+logger = logging.getLogger("agriai.auth")
+PASSWORD_RESET_MESSAGE = (
+    "If an account exists for that email, a password reset code will be sent."
+)
+INVALID_RESET_CODE = "invalid_or_expired_reset_code"
+
+
+def _utcnow() -> datetime.datetime:
+    return datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+
+
+def _password_reset_code_hash(user_id: int, email: str, code: str) -> str:
+    secret = settings.AUTH_SECRET_KEY
+    if len(secret) < 32:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="authentication_not_configured",
+        )
+    message = f"password-reset:{user_id}:{email}:{code}".encode()
+    return hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
+
+
+def _issue_sql_reset_code(
+    db: Session,
+    user: User,
+    email: str,
+    now: datetime.datetime,
+) -> tuple[str, str] | None:
+    reset = db.get(PasswordResetToken, user.id)
+    if (
+        reset is not None
+        and reset.expires_at > now
+        and (now - reset.created_at).total_seconds()
+        < settings.EMAIL_RESET_RESEND_COOLDOWN_SECONDS
+    ):
+        return None
+
+    code = f"{secrets.randbelow(100_000_000):08d}"
+    code_hash = _password_reset_code_hash(user.id, email, code)
+    if reset is None:
+        reset = PasswordResetToken(
+            user_id=user.id,
+            code_hash=code_hash,
+            created_at=now,
+            expires_at=now
+            + datetime.timedelta(minutes=settings.EMAIL_RESET_CODE_TTL_MINUTES),
+            attempts=0,
+        )
+        db.add(reset)
+    else:
+        reset.code_hash = code_hash
+        reset.created_at = now
+        reset.expires_at = now + datetime.timedelta(
+            minutes=settings.EMAIL_RESET_CODE_TTL_MINUTES
+        )
+        reset.attempts = 0
+    db.commit()
+    return code, code_hash
+
+
+def _issue_mongo_reset_code(
+    mongo_auth: MongoAuthService,
+    user_id: int,
+    email: str,
+    now: datetime.datetime,
+) -> tuple[str, str] | None:
+    reset = mongo_auth.password_reset_tokens.find_one({"user_id": user_id})
+    if (
+        reset is not None
+        and reset["expires_at"] > now
+        and (now - reset["created_at"]).total_seconds()
+        < settings.EMAIL_RESET_RESEND_COOLDOWN_SECONDS
+    ):
+        return None
+
+    code = f"{secrets.randbelow(100_000_000):08d}"
+    code_hash = _password_reset_code_hash(user_id, email, code)
+    mongo_auth.password_reset_tokens.replace_one(
+        {"user_id": user_id},
+        {
+            "user_id": user_id,
+            "code_hash": code_hash,
+            "created_at": now,
+            "expires_at": now
+            + datetime.timedelta(minutes=settings.EMAIL_RESET_CODE_TTL_MINUTES),
+            "attempts": 0,
+        },
+        upsert=True,
+    )
+    return code, code_hash
+
+
+def _invalid_reset_code() -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        detail=INVALID_RESET_CODE,
+    )
 
 
 def _as_user_response(user: Any, profile: Any) -> UserResponse:
@@ -123,12 +231,27 @@ def get_current_user(
     return get_active_user(db, credentials.credentials)
 
 
-@router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+def get_optional_current_user(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
+    mongo_auth: Annotated[MongoAuthService | None, Depends(get_mongo_auth)],
+    db: Session = Depends(get_db),
+) -> tuple[Any, dict] | None:
+    if credentials is None:
+        return None
+    return get_current_user(credentials, mongo_auth, db)
+
+
+@router.post(
+    "/register",
+    response_model=RegisterResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 def register(
     payload: RegisterRequest,
     mongo_auth: Annotated[MongoAuthService | None, Depends(get_mongo_auth)],
-    db: Session = Depends(get_db)
-) -> UserResponse:
+    db: Session = Depends(get_db),
+    email_service: EmailService = Depends(get_email_service),
+) -> RegisterResponse:
     if mongo_auth is not None:
         user_doc, profile_doc = mongo_auth.create_user_and_profile(
             email=payload.email,
@@ -141,7 +264,24 @@ def register(
             village_city=payload.village_city,
             preferred_language=payload.preferred_language
         )
-        return _as_user_response(user_doc, profile_doc)
+        user_response = _as_user_response(user_doc, profile_doc)
+        return RegisterResponse(
+            **user_response.model_dump(),
+            welcome_email_sent=False,
+        )
+
+    if db.query(User.id).filter(User.email == payload.email).first():
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="account_already_exists",
+        )
+    if db.query(FarmerProfile.user_id).filter(
+        FarmerProfile.mobile_number == payload.mobile_number
+    ).first():
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="mobile_number_already_exists",
+        )
 
     user = User(
         email=payload.email,
@@ -167,12 +307,23 @@ def register(
         db.refresh(user)
     except IntegrityError:
         db.rollback()
+        if db.query(FarmerProfile.user_id).filter(
+            FarmerProfile.mobile_number == payload.mobile_number
+        ).first():
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="mobile_number_already_exists",
+            )
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="account_already_exists",
         )
     profile = db.get(FarmerProfile, user.id)
-    return _as_user_response(user, profile)
+    user_response = _as_user_response(user, profile)
+    return RegisterResponse(
+        **user_response.model_dump(),
+        welcome_email_sent=False,
+    )
 
 
 @router.post("/login", response_model=TokenResponse)
@@ -227,8 +378,34 @@ def update_profile(
     if isinstance(target, tuple) and len(target) == 2 and mongo_auth is not None:
         user_dict = target[0]
         user_id = user_dict["id"]
-        updated_profile = mongo_auth.update_profile(user_id, payload.model_dump(exclude_unset=True))
-        return _as_user_response(user_dict, updated_profile)
+        updates = payload.model_dump(exclude_unset=True)
+        email = updates.pop("email", None)
+        updated_user, updated_profile = mongo_auth.update_profile(
+            user_id,
+            updates,
+            email=email,
+        )
+        return _as_user_response(updated_user, updated_profile)
+
+    updates = payload.model_dump(exclude_unset=True)
+    email = updates.pop("email", None)
+    if email is not None and email != target.email:
+        existing_user = db.query(User).filter(User.email == email).first()
+        if existing_user is not None and existing_user.id != target.id:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="account_already_exists",
+            )
+        target.email = email
+    mobile_number = updates.get("mobile_number")
+    if mobile_number is not None and db.query(FarmerProfile.user_id).filter(
+        FarmerProfile.mobile_number == mobile_number,
+        FarmerProfile.user_id != target.id,
+    ).first():
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="mobile_number_already_exists",
+        )
 
     profile = db.get(FarmerProfile, target.id)
     if profile is None:
@@ -236,9 +413,23 @@ def update_profile(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="farmer_profile_missing",
         )
-    for field, value in payload.model_dump(exclude_unset=True).items():
+    for field, value in updates.items():
         setattr(profile, field, value)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as error:
+        db.rollback()
+        if email is not None and "email" in str(error.orig):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="account_already_exists",
+            ) from error
+        if mobile_number is not None and "mobile_number" in str(error.orig):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="mobile_number_already_exists",
+            ) from error
+        raise
     db.refresh(profile)
     return _as_user_response(target, profile)
 
@@ -256,9 +447,250 @@ def logout(
         revoke_token(db, claims["token_id"], claims["expires_at"])
 
 
-@router.post("/forgot-password", status_code=status.HTTP_501_NOT_IMPLEMENTED)
-def forgot_password(_: ForgotPasswordRequest) -> None:
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="password_reset_not_configured",
-    )
+@router.post("/forgot-password", response_model=PasswordResetResponse)
+def forgot_password(
+    payload: ForgotPasswordRequest,
+    mongo_auth: Annotated[MongoAuthService | None, Depends(get_mongo_auth)],
+    db: Session = Depends(get_db),
+    email_service: EmailService = Depends(get_email_service),
+) -> PasswordResetResponse:
+    if len(settings.AUTH_SECRET_KEY) < 32:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="authentication_not_configured",
+        )
+    if not email_service.is_configured:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="email_service_not_configured",
+        )
+
+    if mongo_auth is not None:
+        user = mongo_auth.users.find_one({"email": payload.email})
+        if user is None:
+            return PasswordResetResponse(message=PASSWORD_RESET_MESSAGE)
+        profile = mongo_auth.profiles.find_one({"user_id": user["id"]}) or {}
+        reset_details = _issue_mongo_reset_code(
+            mongo_auth,
+            int(user["id"]),
+            payload.email,
+            _utcnow(),
+        )
+        user_id = int(user["id"])
+        farmer_name = profile.get("full_name", "Farmer")
+    else:
+        user = db.query(User).filter(User.email == payload.email).first()
+        if user is None:
+            return PasswordResetResponse(message=PASSWORD_RESET_MESSAGE)
+        profile = db.get(FarmerProfile, user.id)
+        reset_details = _issue_sql_reset_code(
+            db,
+            user,
+            payload.email,
+            _utcnow(),
+        )
+        user_id = user.id
+        farmer_name = profile.full_name if profile else "Farmer"
+
+    if reset_details is None:
+        return PasswordResetResponse(message=PASSWORD_RESET_MESSAGE)
+
+    code, code_hash = reset_details
+    try:
+        email_service.send_password_reset_code(
+            payload.email,
+            farmer_name,
+            code,
+        )
+    except EmailServiceError:
+        logger.exception("Could not deliver a password reset email.")
+        if mongo_auth is not None:
+            mongo_auth.password_reset_tokens.delete_one(
+                {"user_id": user_id, "code_hash": code_hash}
+            )
+        else:
+            reset = db.get(PasswordResetToken, user_id)
+            if reset is not None and hmac.compare_digest(reset.code_hash, code_hash):
+                db.delete(reset)
+                db.commit()
+    return PasswordResetResponse(message=PASSWORD_RESET_MESSAGE)
+
+
+@router.post("/verify-reset-code", response_model=PasswordResetResponse)
+def verify_reset_code(
+    payload: VerifyResetCodeRequest,
+    mongo_auth: Annotated[MongoAuthService | None, Depends(get_mongo_auth)],
+    db: Session = Depends(get_db),
+) -> PasswordResetResponse:
+    now = _utcnow()
+    if mongo_auth is not None:
+        user = mongo_auth.users.find_one({"email": payload.email})
+        if user is None:
+            raise _invalid_reset_code()
+        user_id = int(user["id"])
+        reset = mongo_auth.password_reset_tokens.find_one({"user_id": user_id})
+        if (
+            reset is None
+            or reset["expires_at"] <= now
+            or reset["attempts"] >= settings.EMAIL_RESET_CODE_MAX_ATTEMPTS
+        ):
+            mongo_auth.password_reset_tokens.delete_one({"user_id": user_id})
+            raise _invalid_reset_code()
+
+        submitted_hash = _password_reset_code_hash(
+            user_id,
+            payload.email,
+            payload.code,
+        )
+        if not hmac.compare_digest(reset["code_hash"], submitted_hash):
+            attempts = reset["attempts"] + 1
+            if attempts >= settings.EMAIL_RESET_CODE_MAX_ATTEMPTS:
+                mongo_auth.password_reset_tokens.delete_one(
+                    {"user_id": user_id, "code_hash": reset["code_hash"]}
+                )
+            else:
+                mongo_auth.password_reset_tokens.update_one(
+                    {
+                        "user_id": user_id,
+                        "code_hash": reset["code_hash"],
+                        "attempts": reset["attempts"],
+                    },
+                    {"$inc": {"attempts": 1}},
+                )
+            raise _invalid_reset_code()
+    else:
+        user = db.query(User).filter(User.email == payload.email).first()
+        if user is None:
+            raise _invalid_reset_code()
+        reset = db.get(PasswordResetToken, user.id)
+        if (
+            reset is None
+            or reset.expires_at <= now
+            or reset.attempts >= settings.EMAIL_RESET_CODE_MAX_ATTEMPTS
+        ):
+            if reset is not None:
+                db.delete(reset)
+                db.commit()
+            raise _invalid_reset_code()
+
+        submitted_hash = _password_reset_code_hash(
+            user.id,
+            payload.email,
+            payload.code,
+        )
+        if not hmac.compare_digest(reset.code_hash, submitted_hash):
+            reset.attempts += 1
+            if reset.attempts >= settings.EMAIL_RESET_CODE_MAX_ATTEMPTS:
+                db.delete(reset)
+            db.commit()
+            raise _invalid_reset_code()
+
+    return PasswordResetResponse(message="reset_code_verified")
+
+
+@router.post("/reset-password", response_model=PasswordResetResponse)
+def reset_password(
+    payload: ResetPasswordRequest,
+    mongo_auth: Annotated[MongoAuthService | None, Depends(get_mongo_auth)],
+    db: Session = Depends(get_db),
+) -> PasswordResetResponse:
+    now = _utcnow()
+    if mongo_auth is not None:
+        user = mongo_auth.users.find_one({"email": payload.email})
+        if user is None:
+            raise _invalid_reset_code()
+        user_id = int(user["id"])
+        reset = mongo_auth.password_reset_tokens.find_one({"user_id": user_id})
+        if (
+            reset is None
+            or reset["expires_at"] <= now
+            or reset["attempts"] >= settings.EMAIL_RESET_CODE_MAX_ATTEMPTS
+        ):
+            mongo_auth.password_reset_tokens.delete_one({"user_id": user_id})
+            raise _invalid_reset_code()
+
+        submitted_hash = _password_reset_code_hash(
+            user_id,
+            payload.email,
+            payload.code,
+        )
+        if not hmac.compare_digest(reset["code_hash"], submitted_hash):
+            attempts = reset["attempts"] + 1
+            if attempts >= settings.EMAIL_RESET_CODE_MAX_ATTEMPTS:
+                mongo_auth.password_reset_tokens.delete_one(
+                    {"user_id": user_id, "code_hash": reset["code_hash"]}
+                )
+            else:
+                mongo_auth.password_reset_tokens.update_one(
+                    {
+                        "user_id": user_id,
+                        "code_hash": reset["code_hash"],
+                        "attempts": reset["attempts"],
+                    },
+                    {"$inc": {"attempts": 1}},
+                )
+            raise _invalid_reset_code()
+
+        consumed = mongo_auth.password_reset_tokens.delete_one(
+            {
+                "user_id": user_id,
+                "code_hash": reset["code_hash"],
+                "attempts": reset["attempts"],
+            }
+        )
+        if consumed.deleted_count != 1:
+            raise _invalid_reset_code()
+        updated = mongo_auth.users.update_one(
+            {"id": user_id},
+            {
+                "$set": {"password_hash": hash_password(payload.new_password)},
+                "$inc": {"auth_version": 1},
+            },
+        )
+        if updated.matched_count != 1:
+            raise _invalid_reset_code()
+    else:
+        user = db.query(User).filter(User.email == payload.email).first()
+        if user is None:
+            raise _invalid_reset_code()
+        reset = db.get(PasswordResetToken, user.id)
+        if (
+            reset is None
+            or reset.expires_at <= now
+            or reset.attempts >= settings.EMAIL_RESET_CODE_MAX_ATTEMPTS
+        ):
+            if reset is not None:
+                db.delete(reset)
+                db.commit()
+            raise _invalid_reset_code()
+
+        submitted_hash = _password_reset_code_hash(
+            user.id,
+            payload.email,
+            payload.code,
+        )
+        if not hmac.compare_digest(reset.code_hash, submitted_hash):
+            reset.attempts += 1
+            if reset.attempts >= settings.EMAIL_RESET_CODE_MAX_ATTEMPTS:
+                db.delete(reset)
+            db.commit()
+            raise _invalid_reset_code()
+
+        consumed = (
+            db.query(PasswordResetToken)
+            .filter(
+                PasswordResetToken.user_id == user.id,
+                PasswordResetToken.code_hash == reset.code_hash,
+                PasswordResetToken.expires_at > now,
+                PasswordResetToken.attempts < settings.EMAIL_RESET_CODE_MAX_ATTEMPTS,
+            )
+            .delete(synchronize_session=False)
+        )
+        if consumed != 1:
+            db.rollback()
+            raise _invalid_reset_code()
+        user.password_hash = hash_password(payload.new_password)
+        user.auth_version += 1
+        db.commit()
+
+    return PasswordResetResponse(message="password_reset_success")

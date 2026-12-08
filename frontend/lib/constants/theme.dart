@@ -32,15 +32,15 @@ class AgriPageTransitionsBuilder extends PageTransitionsBuilder {
 class AppTheme {
   // Premium Agricultural Color Palette
   static const Color forestGreen = Color(0xFF176B45); // Primary forest green
-  static const Color deepGreen = Color(0xFF105B38);   // Deep green
+  static const Color deepGreen = Color(0xFF105B38); // Deep green
   static const Color freshLeafGreen = Color(0xFF64B96A); // Fresh leaf green
-  static const Color soilGold = Color(0xFFD9A441);    // Soil gold
-  static const Color tealAccent = Color(0xFF008577);  // Teal
+  static const Color soilGold = Color(0xFFD9A441); // Soil gold
+  static const Color tealAccent = Color(0xFF008577); // Teal
   static const Color backgroundLight = Color(0xFFF7FAF6); // Background
-  static const Color cardWhite = Color(0xFFFFFFFF);   // Card background
-  static const Color primaryText = Color(0xFF183A27);  // Primary text
+  static const Color cardWhite = Color(0xFFFFFFFF); // Card background
+  static const Color primaryText = Color(0xFF183A27); // Primary text
   static const Color secondaryText = Color(0xFF66756B); // Secondary text
-  static const Color cardBorder = Color(0xFFE4ECE6);  // Subtle border
+  static const Color cardBorder = Color(0xFFE4ECE6); // Subtle border
 
   // Agricultural Color Palette (backward compatible aliases)
   static const Color primaryGreen = forestGreen; // Deep Forest Green
@@ -55,29 +55,38 @@ class AppTheme {
   static const Color neutralDark = Color(0xFF212121);
   static const Color neutralLight = backgroundLight;
 
+  static const Color darkBackground = Color(0xFF0B1411);
+  static const Color darkSurface = Color(0xFF14231D);
+  static const Color darkAccent = Color(0xFF69C58C);
+  static const Color darkElevatedSurface = Color(0xFF1B2C23);
+  static const Color darkTintSurface = Color(0xFF20382B);
+  static const Color darkBorder = Color(0xFF294537);
+  static const Color darkPrimaryText = Color(0xFFE7F1EA);
+  static const Color darkSecondaryText = Color(0xFFB0C4B7);
+
   static bool isDark(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark;
 
   static Color surfaceCard(BuildContext context) =>
-      isDark(context) ? const Color(0xFF1C261E) : cardWhite;
+      isDark(context) ? darkSurface : cardWhite;
 
   static Color surfaceElevated(BuildContext context) =>
-      isDark(context) ? const Color(0xFF233025) : const Color(0xFFF4F7F4);
+      isDark(context) ? darkElevatedSurface : const Color(0xFFF4F7F4);
 
   static Color surfaceTint(BuildContext context) =>
-      isDark(context) ? const Color(0xFF1F3225) : const Color(0xFFEAF3EC);
+      isDark(context) ? darkTintSurface : const Color(0xFFEAF3EC);
 
   static Color borderColor(BuildContext context) =>
-      isDark(context) ? const Color(0xFF2E3F33) : cardBorder;
+      isDark(context) ? darkBorder : cardBorder;
 
   static Color textPrimary(BuildContext context) =>
-      isDark(context) ? const Color(0xFFEBF3EC) : primaryText;
+      isDark(context) ? darkPrimaryText : primaryText;
 
   static Color textSecondary(BuildContext context) =>
-      isDark(context) ? const Color(0xFFA7B8AC) : secondaryText;
+      isDark(context) ? darkSecondaryText : secondaryText;
 
   static Color accentOnSurface(BuildContext context) =>
-      isDark(context) ? freshLeafGreen : forestGreen;
+      isDark(context) ? darkAccent : forestGreen;
 
   // Light Theme
   static ThemeData get lightTheme {
@@ -191,30 +200,33 @@ class AppTheme {
         },
       ),
       colorScheme: ColorScheme.fromSeed(
-        seedColor: forestGreen,
-        primary: freshLeafGreen,
-        secondary: const Color(0xFF81C784),
-        surface: const Color(0xFF1E281F),
+        seedColor: darkAccent,
+        primary: darkAccent,
+        secondary: const Color(0xFF9AD9AE),
+        surface: darkSurface,
         error: const Color(0xFFEF5350),
         brightness: Brightness.dark,
       ),
-      scaffoldBackgroundColor: const Color(0xFF121813),
+      scaffoldBackgroundColor: darkBackground,
       appBarTheme: const AppBarTheme(
-        backgroundColor: Color(0xFF162318),
+        backgroundColor: darkSurface,
         foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
       ),
       cardTheme: CardThemeData(
         elevation: 3,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        color: const Color(0xFF1E281F),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: darkBorder, width: 1),
+        ),
+        color: darkSurface,
         margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: freshLeafGreen,
-          foregroundColor: Colors.black,
+          backgroundColor: darkAccent,
+          foregroundColor: darkBackground,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
@@ -224,24 +236,24 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFF1C261E),
+        fillColor: darkSurface,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 14,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFF2E3F33)),
+          borderSide: const BorderSide(color: darkBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFF2E3F33)),
+          borderSide: const BorderSide(color: darkBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: freshLeafGreen, width: 1.8),
+          borderSide: const BorderSide(color: darkAccent, width: 1.8),
         ),
-        labelStyle: const TextStyle(color: Color(0xFFA7B8AC)),
+        labelStyle: const TextStyle(color: darkSecondaryText),
       ),
     );
   }

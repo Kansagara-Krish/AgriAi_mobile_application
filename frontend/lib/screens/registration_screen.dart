@@ -69,8 +69,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         MaterialPageRoute(builder: (_) => const LoginScreen()),
         (_) => false,
       );
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.authRegistrationSuccess)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.authRegistrationSuccess)),
+      );
     } on AuthException catch (error) {
       if (!mounted) return;
       setState(() {
@@ -84,6 +85,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     switch (_errorCode) {
       case 'account_exists':
         return l10n.authAccountExists;
+      case 'mobile_number_exists':
+        return l10n.authMobileExists;
       case 'invalid_mobile':
         return l10n.authMobileInvalid;
       case 'weak_password':
@@ -96,6 +99,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         return _errorMessage ?? l10n.authSomethingWrong;
       case 'network':
         return l10n.authNetworkError;
+      case 'insecure_connection':
+        return l10n.authSecureConnectionRequired;
       case 'server':
       case 'invalid_response':
       case 'authentication_not_configured':
@@ -112,7 +117,6 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     final isLoading = context.watch<AppProvider>().isAuthenticating;
 
     return Scaffold(
-      backgroundColor: AppTheme.neutralLight,
       appBar: AppBar(title: Text(l10n.authRegisterTitle)),
       body: Center(
         child: ConstrainedBox(
@@ -165,8 +169,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                     prefixIcon: const Icon(Icons.phone_outlined),
                   ),
                   validator: (value) {
-                    final cleaned =
-                        (value ?? '').trim().replaceAll(RegExp(r'[\s()-]'), '');
+                    final cleaned = (value ?? '').trim().replaceAll(
+                      RegExp(r'[\s()-]'),
+                      '',
+                    );
                     if (!RegExp(r'^\+?[0-9]{10,15}$').hasMatch(cleaned)) {
                       return l10n.authMobileInvalid;
                     }
@@ -210,7 +216,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                   child: Text(
                     l10n.authPasswordRequirements,
                     style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: Colors.black54),
+                        ?.copyWith(color: AppTheme.textSecondary(context)),
                   ),
                 ),
                 const SizedBox(height: 14),

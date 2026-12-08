@@ -4,10 +4,13 @@ import 'package:provider/provider.dart';
 import '../constants/theme.dart';
 import '../models/diagnostic_models.dart';
 import '../providers/app_provider.dart';
+import '../components/animated_page_content.dart';
+import '../components/email_report_button.dart';
 import '../services/tts_service.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/display_value_localizer.dart';
 import 'fertilizer_details_screen.dart';
+import 'pdf_viewer_screen.dart';
 import 'chat_screen.dart';
 
 class SoilResultScreen extends StatefulWidget {
@@ -221,174 +224,187 @@ class _SoilResultScreenState extends State<SoilResultScreen> {
     final insights = result.topShapFeatures.map(_buildFarmerInsight).toList();
     final speechText = _buildSpeechSummary(result, insights);
 
+    final isDark = AppTheme.isDark(context);
+
     return Scaffold(
       appBar: AppBar(title: Text(l10n.soilResultTitle)),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Card(
-              color: isHealthy ? AppTheme.accentLight : const Color(0xFFFFEBEE),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: statusColor, width: 1.5),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(20.0),
-                child: Column(
-                  children: [
-                    Icon(
-                      isHealthy ? Icons.eco_rounded : Icons.warning_rounded,
-                      size: 54,
-                      color: statusColor,
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      l10n.soilStatusLabel(
-                        localizedSoilStatus(result.status, l10n),
-                      ),
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
+      body: AnimatedPageContent(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Card(
+                color: isHealthy
+                    ? AppTheme.surfaceTint(context)
+                    : (isDark
+                          ? const Color(0xFF331B1B)
+                          : const Color(0xFFFFEBEE)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(color: statusColor, width: 1.5),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(20.0),
+                  child: Column(
+                    children: [
+                      Icon(
+                        isHealthy ? Icons.eco_rounded : Icons.warning_rounded,
+                        size: 54,
                         color: statusColor,
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      l10n.soilCropHealthyProbability(
-                        localizedCrop(result.crop, l10n),
-                        (result.pHealthy * 100).toStringAsFixed(1),
+                      const SizedBox(height: 10),
+                      Text(
+                        l10n.soilStatusLabel(
+                          localizedSoilStatus(result.status, l10n),
+                        ),
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: statusColor,
+                        ),
                       ),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
-                        color: Colors.black87,
+                      const SizedBox(height: 6),
+                      Text(
+                        l10n.soilCropHealthyProbability(
+                          localizedCrop(result.crop, l10n),
+                          (result.pHealthy * 100).toStringAsFixed(1),
+                        ),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                          color: AppTheme.textPrimary(context),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton.tonalIcon(
-                      onPressed: () => _toggleSpeak(
-                        speechText,
-                        provider.currentLocale.languageCode,
+                      const SizedBox(height: 12),
+                      FilledButton.tonalIcon(
+                        onPressed: () => _toggleSpeak(
+                          speechText,
+                          provider.currentLocale.languageCode,
+                        ),
+                        icon: Icon(
+                          _isSpeaking
+                              ? Icons.stop_circle_outlined
+                              : Icons.volume_up_rounded,
+                        ),
+                        label: Text(
+                          _isSpeaking
+                              ? l10n.resultStopAudio
+                              : l10n.resultListenReport,
+                        ),
                       ),
-                      icon: Icon(
-                        _isSpeaking
-                            ? Icons.stop_circle_outlined
-                            : Icons.volume_up_rounded,
-                      ),
-                      label: Text(_isSpeaking ? 'Stop Audio' : 'Listen to Report'),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Icon(
+                    Icons.agriculture_rounded,
+                    color: AppTheme.accentOnSurface(context),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.soilWhatReportMeans,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        color: AppTheme.accentOnSurface(context),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              if (insights.isEmpty)
+                Text(
+                  l10n.soilNoShapFeatures,
+                  style: const TextStyle(fontStyle: FontStyle.italic),
+                )
+              else
+                ...insights.map((item) {
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: item.color.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: item.color.withValues(alpha: 0.35),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.agriculture_rounded,
-                          color: AppTheme.secondaryGreen,
-                        ),
-                        const SizedBox(width: 8),
-                        const Expanded(
-                          child: Text(
-                            'What Your Soil Report Means',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                item.title,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                  color: AppTheme.textPrimary(context),
+                                ),
+                              ),
                             ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: item.color,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                item.badge,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          item.advice,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppTheme.textSecondary(context),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    if (insights.isEmpty)
-                      Text(
-                        l10n.soilNoShapFeatures,
-                        style: const TextStyle(fontStyle: FontStyle.italic),
-                      )
-                    else
-                      ...insights.map((item) {
-                        return Container(
-                          margin: const EdgeInsets.only(bottom: 10),
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: item.color.withValues(alpha: 0.08),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: item.color.withValues(alpha: 0.35),
-                            ),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      item.title,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                  ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 4,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: item.color,
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    child: Text(
-                                      item.badge,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                item.advice,
-                                style: const TextStyle(fontSize: 13),
-                              ),
-                            ],
-                          ),
-                        );
-                      }),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Card(
-              child: ExpansionTile(
+                  );
+                }),
+              const Divider(height: 28),
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
                 leading: Icon(
                   Icons.science_outlined,
-                  color: AppTheme.secondaryGreen,
+                  color: AppTheme.accentOnSurface(context),
                 ),
-                title: const Text(
-                  'Technical / Scientist Details (SHAP)',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                title: Text(
+                  l10n.soilTechnicalDetails,
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                    color: AppTheme.textPrimary(context),
+                  ),
                 ),
                 subtitle: Text(
                   l10n.soilShapExplanation,
-                  style: const TextStyle(fontSize: 12),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppTheme.textSecondary(context),
+                  ),
                 ),
-                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                childrenPadding: const EdgeInsets.only(top: 8, bottom: 12),
                 children: [
                   if (result.topShapFeatures.isEmpty)
                     Text(
@@ -449,7 +465,7 @@ class _SoilResultScreenState extends State<SoilResultScreen> {
                                     child: LinearProgressIndicator(
                                       value: normVal,
                                       minHeight: 8,
-                                      backgroundColor: Colors.grey[200],
+                                      backgroundColor: AppTheme.surfaceTint(context),
                                       valueColor: AlwaysStoppedAnimation<Color>(
                                         barColor,
                                       ),
@@ -476,8 +492,7 @@ class _SoilResultScreenState extends State<SoilResultScreen> {
                     }),
                 ],
               ),
-            ),
-            const SizedBox(height: 16),
+              const SizedBox(height: 16),
             if (!isHealthy)
               ElevatedButton.icon(
                 onPressed: () {
@@ -503,6 +518,32 @@ class _SoilResultScreenState extends State<SoilResultScreen> {
                 icon: const Icon(Icons.healing_outlined),
                 label: Text(l10n.soilAmendments),
               ),
+            if (result.sampleId != null && result.sampleId!.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => PdfViewerScreen(
+                        sampleId: result.sampleId!,
+                        reportUrl: '/api/reports/${result.sampleId!}',
+                        crop: result.crop,
+                        overallRisk: isHealthy ? 'Low' : 'High',
+                        agronomicSummary:
+                            'Soil health evaluation for ${result.crop}: ${result.status} (${result.confidence.toStringAsFixed(1)}% confidence).',
+                      ),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.picture_as_pdf_outlined),
+                label: Text(l10n.commonViewReport),
+              ),
+              const SizedBox(height: 12),
+              EmailReportButton(
+                sampleId: result.sampleId!,
+                crop: localizedCrop(result.crop, l10n),
+              ),
+            ],
             const SizedBox(height: 12),
             OutlinedButton.icon(
               onPressed: () {
@@ -522,6 +563,7 @@ class _SoilResultScreenState extends State<SoilResultScreen> {
           ],
         ),
       ),
+    ),
     );
   }
 }

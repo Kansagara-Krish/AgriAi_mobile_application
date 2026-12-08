@@ -70,8 +70,6 @@ class AuthService {
        _client = client ?? http.Client();
 
   static const tokenKey = 'agriai_access_token';
-  static const offlineDemoEmail = 'demo@agriai.app';
-  static const offlineDemoPassword = 'AgriAI@Demo2026';
   final ApiService apiService;
   final AuthTokenStore _tokenStore;
   final http.Client _client;
@@ -129,13 +127,13 @@ class AuthService {
     if (token == null) {
       throw const AuthException('authentication_required', statusCode: 401);
     }
+    _requireSecureCredentialTransport();
     final response = await _request(
-      () => _client
-          .get(
-            Uri.parse('${apiService.baseUrl}/auth/me'),
-            headers: {'Authorization': 'Bearer $token'},
-          )
-          .timeout(const Duration(seconds: 15)),
+      () => _sendWithoutRedirect(
+        'GET',
+        Uri.parse('${apiService.baseUrl}/auth/me'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15)),
     );
     return _decode(response);
   }
@@ -147,29 +145,48 @@ class AuthService {
     if (token == null) {
       throw const AuthException('authentication_required', statusCode: 401);
     }
+    _requireSecureCredentialTransport();
     final response = await _request(
-      () => _client
-          .put(
-            Uri.parse('${apiService.baseUrl}/auth/profile'),
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer $token',
-            },
-            body: jsonEncode(values),
-          )
-          .timeout(const Duration(seconds: 15)),
+      () => _sendWithoutRedirect(
+        'PUT',
+        Uri.parse('${apiService.baseUrl}/auth/profile'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode(values),
+      ).timeout(const Duration(seconds: 15)),
     );
     return _decode(response);
   }
 
-  Future<void> requestPasswordReset(String email) async {
+  Future<Map<String, dynamic>> requestPasswordReset(String email) async {
     final response = await _post('forgot-password', {'email': email.trim()});
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw AuthException(
-        _errorCode(response),
-        statusCode: response.statusCode,
-      );
-    }
+    return _decode(response);
+  }
+
+  Future<void> verifyResetCode({
+    required String email,
+    required String code,
+  }) async {
+    final response = await _post('verify-reset-code', {
+      'email': email.trim(),
+      'code': code.trim(),
+    });
+    _decode(response);
+  }
+
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    final response = await _post('reset-password', {
+      'email': email.trim(),
+      'code': code.trim(),
+      'new_password': newPassword,
+    });
+    _decode(response);
   }
 
   Future<void> logout() async {
@@ -177,13 +194,13 @@ class AuthService {
     AuthException? requestFailure;
     if (token != null) {
       try {
+        _requireSecureCredentialTransport();
         final response = await _request(
-          () => _client
-              .post(
-                Uri.parse('${apiService.baseUrl}/auth/logout'),
-                headers: {'Authorization': 'Bearer $token'},
-              )
-              .timeout(const Duration(seconds: 10)),
+          () => _sendWithoutRedirect(
+            'POST',
+            Uri.parse('${apiService.baseUrl}/auth/logout'),
+            headers: {'Authorization': 'Bearer $token'},
+          ).timeout(const Duration(seconds: 10)),
         );
         if (response.statusCode < 200 || response.statusCode >= 300) {
           requestFailure = AuthException(
@@ -205,15 +222,34 @@ class AuthService {
   }
 
   Future<http.Response> _post(String endpoint, Map<String, Object?> body) {
+    _requireSecureCredentialTransport();
     return _request(
-      () => _client
-          .post(
-            Uri.parse('${apiService.baseUrl}/auth/$endpoint'),
-            headers: const {'Content-Type': 'application/json'},
-            body: jsonEncode(body),
-          )
-          .timeout(const Duration(seconds: 15)),
+      () => _sendWithoutRedirect(
+        'POST',
+        Uri.parse('${apiService.baseUrl}/auth/$endpoint'),
+        headers: const {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
+      ).timeout(const Duration(seconds: 15)),
     );
+  }
+
+  Future<http.Response> _sendWithoutRedirect(
+    String method,
+    Uri uri, {
+    required Map<String, String> headers,
+    String? body,
+  }) async {
+    final request = http.Request(method, uri)
+      ..followRedirects = false
+      ..headers.addAll(headers);
+    if (body != null) request.body = body;
+    return http.Response.fromStream(await _client.send(request));
+  }
+
+  void _requireSecureCredentialTransport() {
+    if (!apiService.isCredentialTransportSecure) {
+      throw const AuthException('insecure_connection');
+    }
   }
 
   Future<http.Response> _request(
@@ -245,6 +281,18 @@ class AuthService {
   }
 
   AuthException _buildException(http.Response response) {
+    if (response.statusCode == 409) {
+      try {
+        final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+        if (decoded is Map<String, dynamic> &&
+            decoded['detail'] == 'mobile_number_already_exists') {
+          return const AuthException('mobile_number_exists', statusCode: 409);
+        }
+      } on FormatException {
+        return const AuthException('account_exists', statusCode: 409);
+      }
+      return const AuthException('account_exists', statusCode: 409);
+    }
     if (response.statusCode == 422) {
       try {
         final decoded = jsonDecode(utf8.decode(response.bodyBytes));
@@ -252,20 +300,38 @@ class AuthService {
           final errors = decoded['detail'] as List;
           if (errors.isNotEmpty && errors.first is Map) {
             final first = errors.first as Map;
-            final loc = first['loc'] is List ? (first['loc'] as List) : const [];
+            final loc = first['loc'] is List
+                ? (first['loc'] as List)
+                : const [];
             final field = loc.isNotEmpty ? loc.last.toString() : '';
             final msg = first['msg']?.toString() ?? 'Invalid input';
             if (field == 'mobile_number') {
-              return AuthException('invalid_mobile', statusCode: 422, message: msg);
+              return AuthException(
+                'invalid_mobile',
+                statusCode: 422,
+                message: msg,
+              );
             }
             if (field == 'password') {
-              return AuthException('weak_password', statusCode: 422, message: msg);
+              return AuthException(
+                'weak_password',
+                statusCode: 422,
+                message: msg,
+              );
             }
             if (field == 'email') {
-              return AuthException('invalid_email', statusCode: 422, message: msg);
+              return AuthException(
+                'invalid_email',
+                statusCode: 422,
+                message: msg,
+              );
             }
             if (field == 'full_name') {
-              return AuthException('invalid_name', statusCode: 422, message: msg);
+              return AuthException(
+                'invalid_name',
+                statusCode: 422,
+                message: msg,
+              );
             }
             return AuthException(
               'validation_error',
@@ -280,6 +346,22 @@ class AuthService {
   }
 
   String _errorCode(http.Response response) {
+    try {
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      final detail = decoded is Map<String, dynamic>
+          ? decoded['detail']?.toString()
+          : null;
+      switch (detail) {
+        case 'email_service_not_configured':
+          return 'email_not_configured';
+        case 'email_delivery_failed':
+          return 'email_delivery_failed';
+        case 'invalid_or_expired_reset_code':
+          return 'reset_invalid_code';
+      }
+    } on FormatException {
+      // Use the status code when the server response is not JSON.
+    }
     if (response.statusCode == 401) return 'invalid_credentials';
     if (response.statusCode == 409) return 'account_exists';
     if (response.statusCode == 501) return 'reset_not_configured';

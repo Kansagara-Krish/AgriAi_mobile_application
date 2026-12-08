@@ -10,6 +10,7 @@ import '../components/agri_floating_bottom_bar.dart';
 import '../components/agri_adaptive_header.dart';
 import '../components/agri_app_drawer.dart';
 import '../components/agri_confirm_dialog.dart';
+import '../components/animated_page_content.dart';
 import 'history_details_screen.dart';
 import 'main_navigation_shell.dart';
 
@@ -68,7 +69,6 @@ class _HistoryScreenState extends State<HistoryScreen>
         slivers: [
           AgriAdaptiveSliverHeader(
             title: l10n.historyScreenTitle,
-            tagline: l10n.onboardingTitle3,
             actions: [
               IconButton(
                 icon: const Icon(Icons.refresh, color: Colors.white),
@@ -120,18 +120,18 @@ class _HistoryScreenState extends State<HistoryScreen>
                     const SizedBox(height: 12),
                     Text(
                       l10n.historyEmptyTitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black54,
+                        color: AppTheme.textSecondary(context),
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       l10n.historyEmptyDescription,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: Colors.grey,
+                        color: AppTheme.textSecondary(context),
                       ),
                     ),
                   ],
@@ -160,13 +160,29 @@ class _HistoryScreenState extends State<HistoryScreen>
                         ? item.timestamp.split('T').first
                         : item.timestamp;
 
-                    return Card(
-                      margin: const EdgeInsets.symmetric(vertical: 6),
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: riskColor.withValues(alpha: 0.15),
-                          child: Icon(Icons.eco, color: riskColor),
-                        ),
+                    final isSoilOnly =
+                        item.diagnosisType == 'soil' ||
+                        (item.soilStatus != null && item.leafDisease == null);
+                    final isLeafOnly =
+                        item.diagnosisType == 'leaf' ||
+                        (item.leafDisease != null && item.soilStatus == null);
+                    final recordIcon = isSoilOnly
+                        ? Icons.terrain_outlined
+                        : isLeafOnly
+                        ? Icons.eco_outlined
+                        : Icons.hub_outlined;
+
+                    return AnimatedPageContent(
+                      duration: Duration(
+                        milliseconds: (280 + (idx.clamp(0, 6) * 45)),
+                      ),
+                      child: Card(
+                        margin: const EdgeInsets.symmetric(vertical: 6),
+                        child: ListTile(
+                          leading: CircleAvatar(
+                            backgroundColor: riskColor.withValues(alpha: 0.15),
+                            child: Icon(recordIcon, color: riskColor),
+                          ),
                         title: Text(
                           item.customName != null &&
                                   item.customName!.trim().isNotEmpty
@@ -186,10 +202,10 @@ class _HistoryScreenState extends State<HistoryScreen>
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
-                              tooltip: 'Rename test',
-                              icon: const Icon(
+                              tooltip: l10n.historyRenameTooltip,
+                              icon: Icon(
                                 Icons.edit_outlined,
-                                color: AppTheme.primaryGreen,
+                                color: AppTheme.accentOnSurface(context),
                                 size: 20,
                               ),
                               onPressed: () async {
@@ -199,15 +215,14 @@ class _HistoryScreenState extends State<HistoryScreen>
                                 final newName = await showDialog<String>(
                                   context: context,
                                   builder: (ctx) => AlertDialog(
-                                    title: const Text('Rename Test Record'),
+                                    title: Text(l10n.historyRenameTitle),
                                     content: TextField(
                                       controller: controller,
                                       autofocus: true,
                                       maxLength: 120,
-                                      decoration: const InputDecoration(
-                                        hintText:
-                                            'e.g. North Plot Guava Leaf / Plot 2 Soil',
-                                        border: OutlineInputBorder(),
+                                      decoration: InputDecoration(
+                                        hintText: l10n.historyRenameHint,
+                                        border: const OutlineInputBorder(),
                                       ),
                                     ),
                                     actions: [
@@ -220,7 +235,7 @@ class _HistoryScreenState extends State<HistoryScreen>
                                         onPressed: () => Navigator.of(
                                           ctx,
                                         ).pop(controller.text.trim()),
-                                        child: const Text('Save'),
+                                        child: Text(l10n.commonSave),
                                       ),
                                     ],
                                   ),
@@ -267,6 +282,7 @@ class _HistoryScreenState extends State<HistoryScreen>
                           );
                         },
                       ),
+                    ),
                     );
                   },
                   childCount: history.length,

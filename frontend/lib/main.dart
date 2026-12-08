@@ -31,7 +31,7 @@ class AgriAiApp extends StatelessWidget {
     final provider = Provider.of<AppProvider>(context);
 
     return MaterialApp(
-      title: 'AgriAI Diagnostic',
+      onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,

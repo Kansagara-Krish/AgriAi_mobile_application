@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../components/animated_page_content.dart';
 import '../components/auth_language_picker.dart';
 import '../constants/theme.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 import '../services/auth_service.dart';
+import 'settings_screen.dart';
 import 'main_navigation_shell.dart';
 import 'forgot_password_screen.dart';
 import 'registration_screen.dart';
@@ -67,6 +69,8 @@ class _LoginScreenState extends State<LoginScreen> {
         return l10n.authInvalidCredentials;
       case 'network':
         return l10n.authNetworkError;
+      case 'insecure_connection':
+        return l10n.authSecureConnectionRequired;
       case 'storage':
       case 'server':
       case 'invalid_response':
@@ -84,65 +88,82 @@ class _LoginScreenState extends State<LoginScreen> {
     final isLoading = context.watch<AppProvider>().isAuthenticating;
 
     return Scaffold(
-      backgroundColor: AppTheme.neutralLight,
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: SizedBox(
-                      width: 190,
-                      child: const AuthLanguagePicker(),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Center(
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(22),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppTheme.primaryDarkGreen.withValues(
-                              alpha: 0.12,
+          child: AnimatedPageContent(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const SizedBox(
+                            width: 190,
+                            child: AuthLanguagePicker(),
+                          ),
+                          IconButton(
+                            tooltip: l10n.settingsScreenTitle,
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const SettingsScreen(),
+                              ),
                             ),
-                            blurRadius: 18,
-                            offset: const Offset(0, 6),
+                            icon: const Icon(Icons.settings_outlined),
                           ),
                         ],
                       ),
-                      child: Image.asset(
-                        'assets/images/agriai_logo.png',
-                        width: 92,
-                        height: 92,
+                    ),
+                    const SizedBox(height: 16),
+                    Center(
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: AppTheme.surfaceCard(context),
+                          borderRadius: BorderRadius.circular(22),
+                          border: Border.all(
+                            color: AppTheme.borderColor(context),
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppTheme.primaryDarkGreen.withValues(
+                                alpha: AppTheme.isDark(context) ? 0.28 : 0.12,
+                              ),
+                              blurRadius: 18,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        child: Image.asset(
+                          'assets/images/agriai_logo.png',
+                          width: 92,
+                          height: 92,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 20),
-                  Text(
-                    l10n.authWelcomeTitle,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      color: AppTheme.primaryDarkGreen,
-                      fontWeight: FontWeight.bold,
+                    const SizedBox(height: 20),
+                    Text(
+                      l10n.authWelcomeTitle,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        color: AppTheme.accentOnSurface(context),
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    l10n.authWelcomeSubtitle,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyLarge
-                        ?.copyWith(color: Colors.black54),
-                  ),
-                  const SizedBox(height: 28),
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n.authWelcomeSubtitle,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyLarge
+                          ?.copyWith(color: AppTheme.textSecondary(context)),
+                    ),
+                    const SizedBox(height: 28),
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
@@ -200,7 +221,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         value: _rememberMe,
                         onChanged: (value) =>
                             setState(() => _rememberMe = value ?? false),
-                        activeColor: AppTheme.primaryGreen,
+                        activeColor: AppTheme.accentOnSurface(context),
                       ),
                       Expanded(child: Text(l10n.authRememberMe)),
                       TextButton(
@@ -244,28 +265,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           : Text(l10n.authLogin),
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    onPressed: isLoading
-                        ? null
-                        : () {
-                            setState(() {
-                              _emailController.text =
-                                  AuthService.offlineDemoEmail;
-                              _passwordController.text =
-                                  AuthService.offlineDemoPassword;
-                            });
-                            _login();
-                          },
-                    icon: const Icon(Icons.offline_bolt_outlined),
-                    label: Text(l10n.authUseOfflineDemo),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.authOfflineDemoHint,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
                   const SizedBox(height: 16),
                   Wrap(
                     alignment: WrapAlignment.center,
@@ -291,6 +290,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
           ),
+        ),
         ),
       ),
     );

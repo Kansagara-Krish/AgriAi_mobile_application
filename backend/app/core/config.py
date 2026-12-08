@@ -19,7 +19,22 @@ class Settings(BaseSettings):
     DATABASE_URL: str = f"sqlite:///{LOCAL_DB_DIR / 'agriai.db'}"
     MONGODB_URI: str | None = None
     MONGODB_DB_NAME: str = "agriai"
-    AUTH_SECRET_KEY: str = "agriai_super_secret_jwt_key_2026_for_mongodb_atlas_auth_tokens"
+    AUTH_SECRET_KEY: str = ""
+
+    # SMTP email delivery
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USERNAME: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_SENDER: str = ""
+    SMTP_SENDER_NAME: str = "AgriAI"
+    SMTP_STARTTLS: bool = True
+    SMTP_USE_SSL: bool = False
+    SMTP_TIMEOUT_SECONDS: int = 15
+    EMAIL_RESET_CODE_TTL_MINUTES: int = 15
+    EMAIL_RESET_CODE_MAX_ATTEMPTS: int = 5
+    EMAIL_RESET_RESEND_COOLDOWN_SECONDS: int = 60
+    EMAIL_MAX_ATTACHMENT_BYTES: int = 10 * 1024 * 1024
     
     # Model Artifact Paths
     CNN_SAVEDMODEL_DIR: Path = TRAINED_MODELS_DIR / "cnn" / "efficientnetb0_savedmodel"

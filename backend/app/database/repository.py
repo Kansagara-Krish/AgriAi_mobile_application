@@ -24,7 +24,19 @@ class BaseDiagnosisRepository(ABC):
         pass
 
     @abstractmethod
+    def get_report_by_id(self, record_id: int) -> Optional[Dict[str, Any]]:
+        pass
+
+    @abstractmethod
+    def get_report_by_sample_id(self, sample_id: str) -> Optional[Dict[str, Any]]:
+        pass
+
+    @abstractmethod
     def list_all(self, skip: int = 0, limit: int = 50, crop: Optional[str] = None) -> List[Dict[str, Any]]:
+        pass
+
+    @abstractmethod
+    def list_reports_for_user(self, user_id: int) -> List[Dict[str, Any]]:
         pass
 
     @abstractmethod
@@ -73,7 +85,9 @@ class SqliteDiagnosisRepository(BaseDiagnosisRepository):
             plant_protection_advisory_json=json.dumps(data.get("plant_protection_advisory", [])),
             agronomic_summary=data.get("agronomic_summary"),
             warnings_json=json.dumps(data.get("warnings", [])),
-            report_pdf_filename=data.get("report_pdf_filename")
+            report_pdf_filename=data.get("report_pdf_filename"),
+            farmer_details_json=json.dumps(data.get("farmer_details", {})),
+            user_id=data.get("user_id")
         )
         self.db.add(record)
         self.db.commit()
@@ -88,12 +102,32 @@ class SqliteDiagnosisRepository(BaseDiagnosisRepository):
         record = self.db.query(DiagnosisRecord).filter(DiagnosisRecord.sample_id == sample_id).first()
         return record.to_dict() if record else None
 
+    def get_report_by_id(self, record_id: int) -> Optional[Dict[str, Any]]:
+        record = self.db.query(DiagnosisRecord).filter(DiagnosisRecord.id == record_id).first()
+        return record.to_dict(include_private=True) if record else None
+
+    def get_report_by_sample_id(self, sample_id: str) -> Optional[Dict[str, Any]]:
+        record = self.db.query(DiagnosisRecord).filter(DiagnosisRecord.sample_id == sample_id).first()
+        return record.to_dict(include_private=True) if record else None
+
     def list_all(self, skip: int = 0, limit: int = 50, crop: Optional[str] = None) -> List[Dict[str, Any]]:
         query = self.db.query(DiagnosisRecord)
         if crop:
             query = query.filter(DiagnosisRecord.crop.ilike(crop.strip()))
         records = query.order_by(DiagnosisRecord.timestamp.desc()).offset(skip).limit(limit).all()
         return [r.to_dict() for r in records]
+
+    def list_reports_for_user(self, user_id: int) -> List[Dict[str, Any]]:
+        records = (
+            self.db.query(DiagnosisRecord)
+            .filter(
+                DiagnosisRecord.user_id == user_id,
+                DiagnosisRecord.report_pdf_filename.isnot(None),
+            )
+            .order_by(DiagnosisRecord.timestamp.desc())
+            .all()
+        )
+        return [record.to_dict() for record in records]
 
     def delete(self, record_id: int) -> bool:
         record = self.db.query(DiagnosisRecord).filter(DiagnosisRecord.id == record_id).first()

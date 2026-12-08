@@ -13,6 +13,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'AgriAI Diagnostic';
 
   @override
+  String get appBrand => 'AgriAI';
+
+  @override
   String get appTagline => 'Multimodal Crop Pathology & Soil Intelligence';
 
   @override
@@ -41,6 +44,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatTitle => 'Chat with AgriAI';
+
+  @override
+  String get chatThinking => 'AgriAI is thinking...';
 
   @override
   String get chatSubtitle =>
@@ -73,7 +79,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatConnectionRequired =>
-      'You\'re using the offline demo. To chat, sign in with an online account or create one while connected to the AgriAI server.';
+      'Connect to the AgriAI server before chatting. Sign in or create an account to continue.';
 
   @override
   String get chatSignIn => 'Sign in';
@@ -270,6 +276,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSaveSuccess => 'Profile updated successfully';
 
   @override
+  String get profileMyReports => 'My Reports';
+
+  @override
+  String get profileMyReportsSubtitle =>
+      'View and download your diagnostic PDFs';
+
+  @override
+  String get profileReportsTitle => 'My Diagnostic Reports';
+
+  @override
+  String get profileReportsEmpty =>
+      'No downloadable reports yet. Run an integrated soil and image diagnosis to create one.';
+
+  @override
+  String get profileReportsLoginRequired =>
+      'Sign in with an online farmer account to view your personal reports.';
+
+  @override
+  String get profileReportsError =>
+      'Could not load your reports. Check your connection and try again.';
+
+  @override
   String get settingsScreenTitle => 'System Settings & Connection';
 
   @override
@@ -277,7 +305,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsApiHint =>
-      'e.g., http://10.0.2.2:8000 for Android Emulator or http://192.168.1.5:8000 for LAN';
+      'Android emulator: http://10.0.2.2:8000/api; phone on same Wi-Fi: use your laptop\'s LAN IP; public servers require HTTPS';
+
+  @override
+  String get settingsSecurityNotice =>
+      'Use HTTP only on a trusted local/private network; public servers require HTTPS. HTTP credentials are unencrypted.';
+
+  @override
+  String get settingsInvalidUrl =>
+      'Enter a valid server URL. HTTP is allowed only for local/private hosts; use HTTPS for public servers.';
 
   @override
   String get settingsLanguage => 'Application Language';
@@ -384,6 +420,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authAccountExists => 'An account with this email already exists.';
 
   @override
+  String get authMobileExists =>
+      'An account with this mobile number already exists.';
+
+  @override
   String get authInvalidCredentials => 'Invalid email or password.';
 
   @override
@@ -400,11 +440,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authLoading => 'Signing in...';
 
   @override
-  String get authUseOfflineDemo => 'Continue with offline demo';
-
-  @override
-  String get authOfflineDemoHint =>
-      'No server needed to explore the demo. AI diagnosis, registration, and cloud history still require a backend.';
+  String get authSecureConnectionRequired =>
+      'HTTP sign-in is allowed only for local/private hosts. Use HTTPS for public servers.';
 
   @override
   String get authRegistering => 'Creating your account...';
@@ -420,14 +457,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authForgotDescription =>
-      'Enter your account email. Password reset is only available after the server configures an email provider.';
+      'Enter the email address linked to your AgriAI account. If it exists, we will send a reset code.';
+
+  @override
+  String get authResetCodeDescription =>
+      'Enter the 8-digit code sent to your email and choose a new password.';
+
+  @override
+  String get authResetCodeLabel => '8-digit reset code';
 
   @override
   String get authResetSubmit => 'Request password reset';
 
   @override
+  String get authResetConfirm => 'Reset password';
+
+  @override
+  String get authResetResend => 'Resend code';
+
+  @override
+  String get authResetCodeSent =>
+      'If an account exists for this address, a reset code will be sent.';
+
+  @override
+  String get authResetInvalidCode =>
+      'The reset code is invalid or expired. Request a new code and try again.';
+
+  @override
+  String get authResetSuccess =>
+      'Password changed. You can now sign in with your new password.';
+
+  @override
   String get authResetNotConfigured =>
       'Password reset is not configured on this server yet. No email was sent.';
+
+  @override
+  String get authEmailUnavailable =>
+      'Email could not be delivered. Please try again later.';
 
   @override
   String get authLogout => 'Log out';
@@ -834,6 +900,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pdfDownloadOpen => 'Download / Open Official PDF';
 
   @override
+  String get pdfEmailReport => 'Email report to my account';
+
+  @override
+  String get pdfEmailSent =>
+      'The report was emailed to your registered address.';
+
+  @override
+  String get pdfEmailNotConfigured =>
+      'Email delivery is not configured on this server.';
+
+  @override
+  String get pdfEmailFailed =>
+      'The report could not be emailed. Please try again later.';
+
+  @override
   String get prescriptionTitle => 'Prescription Details';
 
   @override
@@ -910,6 +991,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String settingsTestFailed(Object url) {
     return 'Connection failed. Verify server is running at $url';
   }
+
+  @override
+  String get settingsTestInsecure =>
+      'HTTP sign-in is allowed only for local/private hosts. Use HTTPS for public servers.';
 
   @override
   String get settingsBackendConfig => 'Backend Server Configuration';
@@ -1177,4 +1262,117 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get displayDiseaseAnthracnoseCercospora => 'Anthracnose / Cercospora';
+
+  @override
+  String reportSummaryTitle(Object sampleId) {
+    return 'Report Summary: $sampleId';
+  }
+
+  @override
+  String get reportShareSuccess =>
+      'Report summary and link copied to clipboard.';
+
+  @override
+  String reportSavedSuccess(Object path) {
+    return 'PDF saved: $path';
+  }
+
+  @override
+  String reportDownloadFailed(Object error) {
+    return 'Failed to download PDF: $error';
+  }
+
+  @override
+  String reportSavedTo(Object path) {
+    return 'Saved to: $path';
+  }
+
+  @override
+  String get profilePersonalDetails => 'Personal Details';
+
+  @override
+  String get profileFarmDetails => 'Farm Details';
+
+  @override
+  String get soilDeficientPreset => 'Nutrient Deficient';
+
+  @override
+  String get soilQuickFillLabel => 'Quick Fill (if no exact decimals):';
+
+  @override
+  String get soilLevelLow => 'Low';
+
+  @override
+  String get soilLevelMedium => 'Medium (Ideal)';
+
+  @override
+  String get soilLevelHigh => 'High';
+
+  @override
+  String get soilAdvancedReadings => 'Advanced Soil Readings (Micronutrients)';
+
+  @override
+  String integratedProgressStep(Object current, Object total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get integratedSalinePreset => 'Saline / High EC';
+
+  @override
+  String integratedIdealRange(Object range) {
+    return 'Ideal: $range';
+  }
+
+  @override
+  String get historyRenameTooltip => 'Rename test';
+
+  @override
+  String get historyRenameTitle => 'Rename Test Record';
+
+  @override
+  String get historyRenameHint => 'e.g. North Plot Guava Leaf / Plot 2 Soil';
+
+  @override
+  String get resultListenReport => 'Listen to Report';
+
+  @override
+  String get resultStopAudio => 'Stop Audio';
+
+  @override
+  String get resultListenDiagnosis => 'Listen to Diagnosis';
+
+  @override
+  String get soilWhatReportMeans => 'What Your Soil Report Means';
+
+  @override
+  String get soilTechnicalDetails => 'Technical / Scientist Details (SHAP)';
+
+  @override
+  String get imageCrop => 'Crop';
+
+  @override
+  String get diseaseStepCrop => 'Choose crop';
+
+  @override
+  String get diseaseStepPhoto => 'Add leaf photo';
+
+  @override
+  String get diseaseStepAnalyze => 'Get result';
+
+  @override
+  String get imageCropTitleOptional => 'Crop photo (optional)';
+
+  @override
+  String get imageCropOptionalHint =>
+      'Adjust the frame around the leaf, or use the full photo.';
+
+  @override
+  String get imageUseFullImage => 'Use full photo';
+
+  @override
+  String get imageSkipCrop => 'Skip crop';
+
+  @override
+  String get imageCropAndSave => 'Crop and save';
 }

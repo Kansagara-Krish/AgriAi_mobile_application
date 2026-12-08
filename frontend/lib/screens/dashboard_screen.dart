@@ -68,7 +68,6 @@ class _DashboardScreenState extends State<DashboardScreen>
         slivers: [
           AgriAdaptiveSliverHeader(
             title: l10n.dashboardTitle,
-            tagline: l10n.appTagline,
             onMenuPressed: () {
               if (inShell) {
                 MainNavigationShell.of(context).openDrawer();
@@ -115,16 +114,6 @@ class _DashboardScreenState extends State<DashboardScreen>
                                 fontSize: 21,
                                 fontWeight: FontWeight.w800,
                                 color: AppTheme.textPrimary(context),
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              l10n.appTagline,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppTheme.textSecondary(context),
                               ),
                             ),
                           ],
@@ -271,16 +260,16 @@ class _DashboardScreenState extends State<DashboardScreen>
                   const SizedBox(height: 8),
                   if (provider.history.isEmpty)
                     Card(
-                      color: AppTheme.accentLight,
+                      color: AppTheme.surfaceTint(context),
                       child: Padding(
                         padding: const EdgeInsets.all(20.0),
                         child: Center(
                           child: Text(
                             l10n.dashboardEmptyHistory,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
-                              color: AppTheme.primaryDarkGreen,
+                              color: AppTheme.accentOnSurface(context),
                             ),
                           ),
                         ),
@@ -288,14 +277,25 @@ class _DashboardScreenState extends State<DashboardScreen>
                     )
                   else
                     ...provider.history.take(3).map((item) {
+                      final isSoilOnly =
+                          item.diagnosisType == 'soil' ||
+                          (item.soilStatus != null && item.leafDisease == null);
+                      final isLeafOnly =
+                          item.diagnosisType == 'leaf' ||
+                          (item.leafDisease != null && item.soilStatus == null);
+                      final recordIcon = isSoilOnly
+                          ? Icons.terrain_outlined
+                          : isLeafOnly
+                          ? Icons.eco_outlined
+                          : Icons.hub_outlined;
                       return Card(
                         margin: const EdgeInsets.only(bottom: 8),
                         child: ListTile(
-                          leading: const CircleAvatar(
-                            backgroundColor: AppTheme.accentLight,
+                          leading: CircleAvatar(
+                            backgroundColor: AppTheme.surfaceTint(context),
                             child: Icon(
-                              Icons.eco,
-                              color: AppTheme.primaryGreen,
+                              recordIcon,
+                              color: AppTheme.accentOnSurface(context),
                             ),
                           ),
                           title: Text(

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -18,27 +16,56 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnimation;
-  late Animation<double> _fadeAnimation;
+    with TickerProviderStateMixin {
+  late final AnimationController _revealController;
+  late final AnimationController _dotsController;
+  late final Animation<double> _scaleAnimation;
+  late final Animation<double> _fadeAnimation;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
+    _revealController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1400),
+      duration: const Duration(milliseconds: 760),
     );
-    _scaleAnimation = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOutBack,
+    _dotsController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1050),
     );
-    _fadeAnimation = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
-    _controller.forward();
-
-    Timer(const Duration(milliseconds: 2200), _openApp);
+    _scaleAnimation = Tween<double>(begin: 0.96, end: 1).animate(
+      CurvedAnimation(parent: _revealController, curve: Curves.easeOutCubic),
+    );
+    _fadeAnimation = CurvedAnimation(
+      parent: _revealController,
+      curve: Curves.easeOut,
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _openApp();
+    });
   }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (_reduceMotion) {
+      _revealController.value = 1;
+      _dotsController.stop();
+    } else {
+      if (!_revealController.isAnimating && _revealController.value == 0) {
+        _revealController.forward();
+      }
+      if (!_dotsController.isAnimating) _dotsController.repeat();
+    }
+  }
+
+  String _loadingMessage(String languageCode) => switch (languageCode) {
+    'hi' => 'आपका किसान डैशबोर्ड तैयार हो रहा है…',
+    'gu' => 'તમારું ખેડૂત ડેશબોર્ડ તૈયાર થઈ રહ્યું છે…',
+    _ => 'Preparing your farm dashboard…',
+  };
 
   Future<void> _openApp() async {
     var isAuthenticated = false;
@@ -60,12 +87,14 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   void dispose() {
-    _controller.dispose();
+    _revealController.dispose();
+    _dotsController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final languageCode = AppLocalizations.of(context)?.localeName ?? 'en';
     return Scaffold(
       backgroundColor: AppTheme.primaryDarkGreen,
       body: Center(
@@ -84,9 +113,9 @@ class _SplashScreenState extends State<SplashScreen>
                     borderRadius: BorderRadius.circular(28),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.3),
-                        blurRadius: 20,
-                        offset: const Offset(0, 10),
+                        color: Colors.black.withValues(alpha: 0.22),
+                        blurRadius: 18,
+                        offset: const Offset(0, 8),
                       ),
                     ],
                   ),
@@ -102,40 +131,64 @@ class _SplashScreenState extends State<SplashScreen>
               const SizedBox(height: 28),
               Text(
                 AppLocalizations.of(context)!.appTitle,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
                   letterSpacing: 1.2,
                 ),
               ),
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: AppTheme.secondaryGreen.withValues(alpha: 0.6),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  AppLocalizations.of(context)!.authLoading,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.white70,
-                    fontWeight: FontWeight.w500,
-                  ),
+              const SizedBox(height: 10),
+              Text(
+                _loadingMessage(languageCode),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: Colors.white70,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
-              const SizedBox(height: 48),
-              const SizedBox(
-                width: 28,
-                height: 28,
-                child: CircularProgressIndicator(
-                  color: AppTheme.accentLeaf,
-                  strokeWidth: 2.5,
+              const SizedBox(height: 18),
+              SizedBox(
+                width: 190,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: _reduceMotion
+                      ? Container(
+                          height: 4,
+                          color: Colors.white.withValues(alpha: 0.20),
+                        )
+                      : const LinearProgressIndicator(
+                          minHeight: 4,
+                          backgroundColor: Color(0x33FFFFFF),
+                          color: AppTheme.freshLeafGreen,
+                        ),
                 ),
+              ),
+              const SizedBox(height: 12),
+              AnimatedBuilder(
+                animation: _dotsController,
+                builder: (context, _) {
+                  final active = (_dotsController.value * 3).floor() % 3;
+                  return Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: List.generate(3, (index) {
+                      final isActive = !_reduceMotion && active == index;
+                      return AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        width: isActive ? 14 : 6,
+                        height: 6,
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(
+                            alpha: isActive ? 0.9 : 0.38,
+                          ),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      );
+                    }),
+                  );
+                },
               ),
             ],
           ),

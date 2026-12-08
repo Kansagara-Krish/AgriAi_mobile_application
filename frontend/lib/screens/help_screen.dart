@@ -83,7 +83,7 @@ class HelpScreen extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 height: 1.4,
-                color: AppTheme.neutralDark,
+                color: AppTheme.textPrimary(context),
               ),
             ),
           ),

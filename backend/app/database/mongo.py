@@ -3,6 +3,7 @@ import time
 from typing import Optional
 import pymongo
 from pymongo.database import Database
+from pymongo.errors import DuplicateKeyError
 from app.core.config import settings
 
 logger = logging.getLogger("agriai.mongo")
@@ -68,6 +69,19 @@ def init_mongo_indexes():
     if db is None:
         return
     try:
+        db.farmer_profiles.create_index(
+            [("mobile_number", pymongo.ASCENDING)],
+            unique=True,
+        )
+    except DuplicateKeyError as error:
+        logger.error(
+            "Cannot enforce unique farmer mobile numbers: existing duplicate numbers must be resolved."
+        )
+        raise RuntimeError(
+            "Cannot enforce unique farmer mobile numbers: existing duplicate numbers must be resolved."
+        ) from error
+
+    try:
         db.users.create_index([("email", pymongo.ASCENDING)], unique=True)
         db.users.create_index([("id", pymongo.ASCENDING)], unique=True)
         db.farmer_profiles.create_index([("user_id", pymongo.ASCENDING)], unique=True)
@@ -76,6 +90,8 @@ def init_mongo_indexes():
         db.diagnosis_records.create_index([("timestamp", pymongo.DESCENDING)])
         db.revoked_tokens.create_index([("token_id", pymongo.ASCENDING)], unique=True)
         db.revoked_tokens.create_index([("expires_at", pymongo.ASCENDING)], expireAfterSeconds=0)
+        db.password_reset_tokens.create_index([("user_id", pymongo.ASCENDING)], unique=True)
+        db.password_reset_tokens.create_index([("expires_at", pymongo.ASCENDING)], expireAfterSeconds=0)
         logger.info("[OK] MongoDB Atlas indexes initialized.")
     except Exception as e:
         logger.warning(f"[WARNING] Could not create MongoDB indexes: {e}")

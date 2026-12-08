@@ -6,6 +6,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
 from fastapi import HTTPException, status
 from pymongo.database import Database
+from pymongo.errors import DuplicateKeyError
 
 from app.core.config import settings
 from app.services.auth_service import ACCESS_TOKEN_EXPIRE_MINUTES
@@ -34,6 +35,7 @@ class MongoAuthService:
         self.users = db["users"]
         self.profiles = db["farmer_profiles"]
         self.revoked_tokens = db["revoked_tokens"]
+        self.password_reset_tokens = db["password_reset_tokens"]
         self.counters = db["counters"]
 
     def _get_next_user_id(self) -> int:
@@ -76,6 +78,11 @@ class MongoAuthService:
                 status_code=status.HTTP_409_CONFLICT,
                 detail="account_already_exists",
             )
+        if self.profiles.find_one({"mobile_number": mobile_number}):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="mobile_number_already_exists",
+            )
 
         user_id = self._get_next_user_id()
         now = datetime.datetime.utcnow()
@@ -86,9 +93,16 @@ class MongoAuthService:
             "password_hash": hash_password(password),
             "role": role,
             "created_at": now,
-            "is_active": True
+            "is_active": True,
+            "auth_version": 0,
         }
-        self.users.insert_one(user_doc)
+        try:
+            self.users.insert_one(user_doc)
+        except DuplicateKeyError as error:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="account_already_exists",
+            ) from error
 
         profile_doc = {
             "user_id": user_id,
@@ -105,7 +119,19 @@ class MongoAuthService:
             "irrigation_method": irrigation_method,
             "farming_experience": farming_experience
         }
-        self.profiles.insert_one(profile_doc)
+        try:
+            self.profiles.insert_one(profile_doc)
+        except DuplicateKeyError as error:
+            self.users.delete_one({"id": user_id})
+            if "mobile_number" in (error.details or {}).get("keyPattern", {}):
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="mobile_number_already_exists",
+                ) from error
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="account_already_exists",
+            ) from error
         return user_doc, profile_doc
 
     def authenticate(self, email: str, password: str) -> Tuple[Dict[str, Any], Dict[str, Any], str, int]:
@@ -144,7 +170,8 @@ class MongoAuthService:
                 "sub": str(user["id"]),
                 "jti": str(uuid.uuid4()),
                 "iat": datetime.datetime.now(datetime.timezone.utc),
-                "exp": expires
+                "exp": expires,
+                "ver": int(user.get("auth_version", 0)),
             },
             secret,
             algorithm="HS256",
@@ -173,7 +200,11 @@ class MongoAuthService:
             )
 
         user = self.users.find_one({"id": user_id})
-        if not user or not user.get("is_active", True):
+        if (
+            not user
+            or not user.get("is_active", True)
+            or int(claims.get("ver", 0)) != int(user.get("auth_version", 0))
+        ):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="invalid_or_expired_token",
@@ -190,9 +221,44 @@ class MongoAuthService:
         }
         return user, profile, {"token_id": token_id, "expires_at": expires_at}
 
-    def update_profile(self, user_id: int, updates: Dict[str, Any]) -> Dict[str, Any]:
-        self.profiles.update_one({"user_id": user_id}, {"$set": updates}, upsert=True)
-        return self.profiles.find_one({"user_id": user_id})
+    def update_profile(
+        self,
+        user_id: int,
+        updates: Dict[str, Any],
+        email: Optional[str] = None,
+    ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+        user = self.users.find_one({"id": user_id})
+        if user is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="user_not_found",
+            )
+        if email is not None and email != user.get("email"):
+            if self.users.find_one({"email": email, "id": {"$ne": user_id}}):
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="account_already_exists",
+                )
+            try:
+                self.users.update_one({"id": user_id}, {"$set": {"email": email}})
+            except DuplicateKeyError as error:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="account_already_exists",
+                ) from error
+        try:
+            self.profiles.update_one({"user_id": user_id}, {"$set": updates}, upsert=True)
+        except DuplicateKeyError as error:
+            if "mobile_number" in (error.details or {}).get("keyPattern", {}):
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="mobile_number_already_exists",
+                ) from error
+            raise
+        return (
+            self.users.find_one({"id": user_id}),
+            self.profiles.find_one({"user_id": user_id}),
+        )
 
     def revoke_token(self, token_id: str, expires_at: datetime.datetime):
         self.revoked_tokens.replace_one(

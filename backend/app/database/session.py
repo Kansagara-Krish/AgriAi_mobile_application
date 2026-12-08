@@ -1,4 +1,5 @@
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
 from app.core.config import settings
 from app.models.db_models import Base
@@ -30,6 +31,12 @@ def migrate_legacy_auth_schema(database_engine=engine):
             row[1]
             for row in connection.exec_driver_sql("PRAGMA table_info(users)").all()
         }
+        if "auth_version" not in columns:
+            connection.exec_driver_sql(
+                "ALTER TABLE users ADD COLUMN auth_version INTEGER NOT NULL DEFAULT 0"
+            )
+            columns.add("auth_version")
+
         legacy_profile_columns = {
             "full_name",
             "mobile_number",
@@ -74,7 +81,7 @@ def migrate_legacy_auth_schema(database_engine=engine):
 
 
 def migrate_diagnosis_schema(database_engine=engine):
-    """Ensure diagnosis_records table has is_viewed column."""
+    """Ensure diagnosis_records has columns added after the initial release."""
     if database_engine.dialect.name != "sqlite":
         return
 
@@ -95,12 +102,51 @@ def migrate_diagnosis_schema(database_engine=engine):
             connection.exec_driver_sql("ALTER TABLE diagnosis_records ADD COLUMN is_viewed BOOLEAN DEFAULT 0")
         if "custom_name" not in columns:
             connection.exec_driver_sql("ALTER TABLE diagnosis_records ADD COLUMN custom_name VARCHAR(120)")
+        if "user_id" not in columns:
+            connection.exec_driver_sql("ALTER TABLE diagnosis_records ADD COLUMN user_id INTEGER")
+        if "farmer_details_json" not in columns:
+            connection.exec_driver_sql("ALTER TABLE diagnosis_records ADD COLUMN farmer_details_json TEXT")
+        connection.exec_driver_sql(
+            "CREATE INDEX IF NOT EXISTS ix_diagnosis_records_user_id "
+            "ON diagnosis_records (user_id)"
+        )
+
+
+def migrate_mobile_number_uniqueness(database_engine=engine):
+    """Create the unique mobile index on existing farmer profile tables."""
+    if "farmer_profiles" not in inspect(database_engine).get_table_names():
+        return
+
+    with database_engine.connect() as connection:
+        duplicate = connection.execute(
+            text(
+                "SELECT 1 FROM farmer_profiles "
+                "GROUP BY mobile_number HAVING COUNT(*) > 1 LIMIT 1"
+            )
+        ).first()
+    if duplicate:
+        raise RuntimeError(
+            "Cannot enforce unique farmer mobile numbers: existing duplicate numbers must be resolved."
+        )
+
+    mobile_index = next(
+        index
+        for index in Base.metadata.tables["farmer_profiles"].indexes
+        if index.name == "ix_farmer_profiles_mobile_number"
+    )
+    try:
+        mobile_index.create(bind=database_engine, checkfirst=True)
+    except IntegrityError as error:
+        raise RuntimeError(
+            "Cannot enforce unique farmer mobile numbers: existing duplicate numbers must be resolved."
+        ) from error
 
 
 def init_db():
     """Initializes tables in the SQLite database."""
     Base.metadata.create_all(bind=engine)
     migrate_legacy_auth_schema(engine)
+    migrate_mobile_number_uniqueness(engine)
     migrate_diagnosis_schema(engine)
 
 def get_db():

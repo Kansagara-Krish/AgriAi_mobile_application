@@ -1,6 +1,7 @@
 {
   "@@locale": "en",
   "appTitle": "AgriAI Diagnostic",
+  "appBrand": "AgriAI",
   "appTagline": "Multimodal Crop Pathology & Soil Intelligence",
   
   "commonCancel": "Cancel",
@@ -13,6 +14,7 @@
   "navDisease": "Leaf Vision",
   "navIntegrated": "Integrated Advisory",
   "chatTitle": "Chat with AgriAI",
+  "chatThinking": "AgriAI is thinking...",
   "chatSubtitle": "Get practical answers about crop health and farm care.",
   "chatWelcomeTitle": "Your farming assistant",
   "chatWelcomeBody": "Ask a question in English, Gujarati, or Hindi. Answers are grounded in AgriAI's crop and soil knowledge.",
@@ -22,7 +24,7 @@
   "chatSuggestionCropCare": "How can I improve my crop yield?",
   "chatInputHint": "Ask about your crop...",
   "chatNewConversation": "Start a new chat",
-  "chatConnectionRequired": "You're using the offline demo. To chat, sign in with an online account or create one while connected to the AgriAI server.",
+  "chatConnectionRequired": "Connect to the AgriAI server before chatting. Sign in or create an account to continue.",
   "chatSignIn": "Sign in",
   "chatCreateAccount": "Create account",
   "chatResponseFailed": "Message couldn't be sent: {details}",
@@ -100,10 +102,18 @@
   "profileFarmLocation": "Farm Location / Village",
   "profileTotalArea": "Total Acreage (Acres)",
   "profileSaveSuccess": "Profile updated successfully",
+  "profileMyReports": "My Reports",
+  "profileMyReportsSubtitle": "View and download your diagnostic PDFs",
+  "profileReportsTitle": "My Diagnostic Reports",
+  "profileReportsEmpty": "No downloadable reports yet. Run an integrated soil and image diagnosis to create one.",
+  "profileReportsLoginRequired": "Sign in with an online farmer account to view your personal reports.",
+  "profileReportsError": "Could not load your reports. Check your connection and try again.",
 
   "settingsScreenTitle": "System Settings & Connection",
   "settingsApiUrl": "Backend Server Base URL",
-  "settingsApiHint": "e.g., http://10.0.2.2:8000 for Android Emulator or http://192.168.1.5:8000 for LAN",
+  "settingsApiHint": "Android emulator: http://10.0.2.2:8000/api; phone on same Wi-Fi: use your laptop's LAN IP; public servers require HTTPS",
+  "settingsSecurityNotice": "Use HTTP only on a trusted local/private network; public servers require HTTPS. HTTP credentials are unencrypted.",
+  "settingsInvalidUrl": "Enter a valid server URL. HTTP is allowed only for local/private hosts; use HTTPS for public servers.",
   "settingsLanguage": "Application Language",
   "settingsTheme": "Dark Mode Theme",
   "settingsConnOnline": "Connected to AgriAI Backend Server",
@@ -140,20 +150,28 @@
   "authPasswordsMismatch": "Passwords do not match.",
   "authPasswordWeak": "Use at least 8 characters, including uppercase, lowercase, and a number.",
   "authAccountExists": "An account with this email already exists.",
+  "authMobileExists": "An account with this mobile number already exists.",
   "authInvalidCredentials": "Invalid email or password.",
   "authNetworkError": "Network connection failed. Check your connection and server address.",
   "authSomethingWrong": "Something went wrong. Please try again.",
   "authRegistrationSuccess": "Account created. Sign in to continue.",
   "authLoading": "Signing in...",
-  "authUseOfflineDemo": "Continue with offline demo",
-  "authOfflineDemoHint": "No server needed to explore the demo. AI diagnosis, registration, and cloud history still require a backend.",
+  "authSecureConnectionRequired": "HTTP sign-in is allowed only for local/private hosts. Use HTTPS for public servers.",
   "authRegistering": "Creating your account...",
   "authShowPassword": "Show password",
   "authHidePassword": "Hide password",
   "authForgotTitle": "Reset password",
-  "authForgotDescription": "Enter your account email. Password reset is only available after the server configures an email provider.",
+  "authForgotDescription": "Enter the email address linked to your AgriAI account. If it exists, we will send a reset code.",
+  "authResetCodeDescription": "Enter the 8-digit code sent to your email and choose a new password.",
+  "authResetCodeLabel": "8-digit reset code",
   "authResetSubmit": "Request password reset",
+  "authResetConfirm": "Reset password",
+  "authResetResend": "Resend code",
+  "authResetCodeSent": "If an account exists for this address, a reset code will be sent.",
+  "authResetInvalidCode": "The reset code is invalid or expired. Request a new code and try again.",
+  "authResetSuccess": "Password changed. You can now sign in with your new password.",
   "authResetNotConfigured": "Password reset is not configured on this server yet. No email was sent.",
+  "authEmailUnavailable": "Email could not be delivered. Please try again later.",
   "authLogout": "Log out",
   "authLogoutConfirmTitle": "Log out?",
   "authLogoutConfirmMessage": "Are you sure you want to log out of AgriAI?",
@@ -191,6 +209,9 @@
   "dashboardArchives": "Archives",
   "dashboardEmptyHistory": "No diagnosis records yet. Try running Leaf Disease Vision or Multimodal Advisory!",
   "diseaseTargetCrop": "Target Cultivated Crop:",
+  "diseaseStepCrop": "Choose crop",
+  "diseaseStepPhoto": "Add leaf photo",
+  "diseaseStepAnalyze": "Get result",
   "diseaseInferenceError": "Inference error: {details}",
   "@diseaseInferenceError": {
     "placeholders": {
@@ -387,6 +408,10 @@
     }
   },
   "pdfDownloadOpen": "Download / Open Official PDF",
+  "pdfEmailReport": "Email report to my account",
+  "pdfEmailSent": "The report was emailed to your registered address.",
+  "pdfEmailNotConfigured": "Email delivery is not configured on this server.",
+  "pdfEmailFailed": "The report could not be emailed. Please try again later.",
   "prescriptionTitle": "Prescription Details",
   "prescriptionDefaultTitle": "Intervention Remedy",
   "prescriptionDefaultDosage": "Standard dose",
@@ -416,6 +441,7 @@
   "languageConfirm": "Confirm & Continue",
   "settingsTestSuccess": "Successfully connected to AgriAI backend server!",
   "settingsTestFailed": "Connection failed. Verify server is running at {url}",
+  "settingsTestInsecure": "HTTP sign-in is allowed only for local/private hosts. Use HTTPS for public servers.",
   "@settingsTestFailed": {
     "placeholders": {
       "url": {}
@@ -477,7 +503,12 @@
     }
   },
   "imageAddPrompt": "Add a crop leaf photo",
-  "imagePhotoInstructions": "Choose a clear JPG or PNG from your phone or take a photo.",
+  "imagePhotoInstructions": "Use a clear, well-lit photo of one affected leaf. Avoid blur and shadows.",
+  "imageCropTitleOptional": "Crop photo (optional)",
+  "imageCropOptionalHint": "Adjust the frame around the leaf, or use the full photo.",
+  "imageUseFullImage": "Use full photo",
+  "imageSkipCrop": "Skip crop",
+  "imageCropAndSave": "Crop and save",
   "prescriptionTargetDosage": "Target: {target}\nDosage: {dosage}",
   "@prescriptionTargetDosage": {
     "placeholders": {
@@ -566,5 +597,61 @@
     "placeholders": {
       "crop": {}
     }
-  }
+  },
+  "reportSummaryTitle": "Report Summary: {sampleId}",
+  "@reportSummaryTitle": {
+    "placeholders": {
+      "sampleId": {}
+    }
+  },
+  "reportShareSuccess": "Report summary and link copied to clipboard.",
+  "reportSavedSuccess": "PDF saved: {path}",
+  "@reportSavedSuccess": {
+    "placeholders": {
+      "path": {}
+    }
+  },
+  "reportDownloadFailed": "Failed to download PDF: {error}",
+  "@reportDownloadFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "reportSavedTo": "Saved to: {path}",
+  "@reportSavedTo": {
+    "placeholders": {
+      "path": {}
+    }
+  },
+  "profilePersonalDetails": "Personal Details",
+  "profileFarmDetails": "Farm Details",
+  "soilDeficientPreset": "Nutrient Deficient",
+  "soilQuickFillLabel": "Quick Fill (if no exact decimals):",
+  "soilLevelLow": "Low",
+  "soilLevelMedium": "Medium (Ideal)",
+  "soilLevelHigh": "High",
+  "soilAdvancedReadings": "Advanced Soil Readings (Micronutrients)",
+  "integratedProgressStep": "Step {current} of {total}",
+  "@integratedProgressStep": {
+    "placeholders": {
+      "current": {},
+      "total": {}
+    }
+  },
+  "integratedSalinePreset": "Saline / High EC",
+  "integratedIdealRange": "Ideal: {range}",
+  "@integratedIdealRange": {
+    "placeholders": {
+      "range": {}
+    }
+  },
+  "historyRenameTooltip": "Rename test",
+  "historyRenameTitle": "Rename Test Record",
+  "historyRenameHint": "e.g. North Plot Guava Leaf / Plot 2 Soil",
+  "resultListenReport": "Listen to Report",
+  "resultStopAudio": "Stop Audio",
+  "resultListenDiagnosis": "Listen to Diagnosis",
+  "soilWhatReportMeans": "What Your Soil Report Means",
+  "soilTechnicalDetails": "Technical / Scientist Details (SHAP)",
+  "imageCrop": "Crop"
 }

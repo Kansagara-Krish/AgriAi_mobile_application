@@ -106,6 +106,12 @@ abstract class AppLocalizations {
   /// **'AgriAI Diagnostic'**
   String get appTitle;
 
+  /// No description provided for @appBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'AgriAI'**
+  String get appBrand;
+
   /// No description provided for @appTagline.
   ///
   /// In en, this message translates to:
@@ -166,6 +172,12 @@ abstract class AppLocalizations {
   /// **'Chat with AgriAI'**
   String get chatTitle;
 
+  /// No description provided for @chatThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'AgriAI is thinking...'**
+  String get chatThinking;
+
   /// No description provided for @chatSubtitle.
   ///
   /// In en, this message translates to:
@@ -223,7 +235,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatConnectionRequired.
   ///
   /// In en, this message translates to:
-  /// **'You\'re using the offline demo. To chat, sign in with an online account or create one while connected to the AgriAI server.'**
+  /// **'Connect to the AgriAI server before chatting. Sign in or create an account to continue.'**
   String get chatConnectionRequired;
 
   /// No description provided for @chatSignIn.
@@ -604,6 +616,42 @@ abstract class AppLocalizations {
   /// **'Profile updated successfully'**
   String get profileSaveSuccess;
 
+  /// No description provided for @profileMyReports.
+  ///
+  /// In en, this message translates to:
+  /// **'My Reports'**
+  String get profileMyReports;
+
+  /// No description provided for @profileMyReportsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'View and download your diagnostic PDFs'**
+  String get profileMyReportsSubtitle;
+
+  /// No description provided for @profileReportsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Diagnostic Reports'**
+  String get profileReportsTitle;
+
+  /// No description provided for @profileReportsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No downloadable reports yet. Run an integrated soil and image diagnosis to create one.'**
+  String get profileReportsEmpty;
+
+  /// No description provided for @profileReportsLoginRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with an online farmer account to view your personal reports.'**
+  String get profileReportsLoginRequired;
+
+  /// No description provided for @profileReportsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your reports. Check your connection and try again.'**
+  String get profileReportsError;
+
   /// No description provided for @settingsScreenTitle.
   ///
   /// In en, this message translates to:
@@ -619,8 +667,20 @@ abstract class AppLocalizations {
   /// No description provided for @settingsApiHint.
   ///
   /// In en, this message translates to:
-  /// **'e.g., http://10.0.2.2:8000 for Android Emulator or http://192.168.1.5:8000 for LAN'**
+  /// **'Android emulator: http://10.0.2.2:8000/api; phone on same Wi-Fi: use your laptop\'s LAN IP; public servers require HTTPS'**
   String get settingsApiHint;
+
+  /// No description provided for @settingsSecurityNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Use HTTP only on a trusted local/private network; public servers require HTTPS. HTTP credentials are unencrypted.'**
+  String get settingsSecurityNotice;
+
+  /// No description provided for @settingsInvalidUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid server URL. HTTP is allowed only for local/private hosts; use HTTPS for public servers.'**
+  String get settingsInvalidUrl;
 
   /// No description provided for @settingsLanguage.
   ///
@@ -826,6 +886,12 @@ abstract class AppLocalizations {
   /// **'An account with this email already exists.'**
   String get authAccountExists;
 
+  /// No description provided for @authMobileExists.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this mobile number already exists.'**
+  String get authMobileExists;
+
   /// No description provided for @authInvalidCredentials.
   ///
   /// In en, this message translates to:
@@ -856,17 +922,11 @@ abstract class AppLocalizations {
   /// **'Signing in...'**
   String get authLoading;
 
-  /// No description provided for @authUseOfflineDemo.
+  /// No description provided for @authSecureConnectionRequired.
   ///
   /// In en, this message translates to:
-  /// **'Continue with offline demo'**
-  String get authUseOfflineDemo;
-
-  /// No description provided for @authOfflineDemoHint.
-  ///
-  /// In en, this message translates to:
-  /// **'No server needed to explore the demo. AI diagnosis, registration, and cloud history still require a backend.'**
-  String get authOfflineDemoHint;
+  /// **'HTTP sign-in is allowed only for local/private hosts. Use HTTPS for public servers.'**
+  String get authSecureConnectionRequired;
 
   /// No description provided for @authRegistering.
   ///
@@ -895,8 +955,20 @@ abstract class AppLocalizations {
   /// No description provided for @authForgotDescription.
   ///
   /// In en, this message translates to:
-  /// **'Enter your account email. Password reset is only available after the server configures an email provider.'**
+  /// **'Enter the email address linked to your AgriAI account. If it exists, we will send a reset code.'**
   String get authForgotDescription;
+
+  /// No description provided for @authResetCodeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 8-digit code sent to your email and choose a new password.'**
+  String get authResetCodeDescription;
+
+  /// No description provided for @authResetCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'8-digit reset code'**
+  String get authResetCodeLabel;
 
   /// No description provided for @authResetSubmit.
   ///
@@ -904,11 +976,47 @@ abstract class AppLocalizations {
   /// **'Request password reset'**
   String get authResetSubmit;
 
+  /// No description provided for @authResetConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get authResetConfirm;
+
+  /// No description provided for @authResetResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code'**
+  String get authResetResend;
+
+  /// No description provided for @authResetCodeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account exists for this address, a reset code will be sent.'**
+  String get authResetCodeSent;
+
+  /// No description provided for @authResetInvalidCode.
+  ///
+  /// In en, this message translates to:
+  /// **'The reset code is invalid or expired. Request a new code and try again.'**
+  String get authResetInvalidCode;
+
+  /// No description provided for @authResetSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed. You can now sign in with your new password.'**
+  String get authResetSuccess;
+
   /// No description provided for @authResetNotConfigured.
   ///
   /// In en, this message translates to:
   /// **'Password reset is not configured on this server yet. No email was sent.'**
   String get authResetNotConfigured;
+
+  /// No description provided for @authEmailUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Email could not be delivered. Please try again later.'**
+  String get authEmailUnavailable;
 
   /// No description provided for @authLogout.
   ///
@@ -1588,6 +1696,30 @@ abstract class AppLocalizations {
   /// **'Download / Open Official PDF'**
   String get pdfDownloadOpen;
 
+  /// No description provided for @pdfEmailReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Email report to my account'**
+  String get pdfEmailReport;
+
+  /// No description provided for @pdfEmailSent.
+  ///
+  /// In en, this message translates to:
+  /// **'The report was emailed to your registered address.'**
+  String get pdfEmailSent;
+
+  /// No description provided for @pdfEmailNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Email delivery is not configured on this server.'**
+  String get pdfEmailNotConfigured;
+
+  /// No description provided for @pdfEmailFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The report could not be emailed. Please try again later.'**
+  String get pdfEmailFailed;
+
   /// No description provided for @prescriptionTitle.
   ///
   /// In en, this message translates to:
@@ -1725,6 +1857,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connection failed. Verify server is running at {url}'**
   String settingsTestFailed(Object url);
+
+  /// No description provided for @settingsTestInsecure.
+  ///
+  /// In en, this message translates to:
+  /// **'HTTP sign-in is allowed only for local/private hosts. Use HTTPS for public servers.'**
+  String get settingsTestInsecure;
 
   /// No description provided for @settingsBackendConfig.
   ///
@@ -2187,6 +2325,165 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Anthracnose / Cercospora'**
   String get displayDiseaseAnthracnoseCercospora;
+
+  /// No description provided for @reportSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report Summary: {sampleId}'**
+  String reportSummaryTitle(Object sampleId);
+
+  /// No description provided for @reportShareSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Report summary and link copied to clipboard.'**
+  String get reportShareSuccess;
+
+  /// No description provided for @reportSavedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF saved: {path}'**
+  String reportSavedSuccess(Object path);
+
+  /// No description provided for @reportDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to download PDF: {error}'**
+  String reportDownloadFailed(Object error);
+
+  /// No description provided for @reportSavedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to: {path}'**
+  String reportSavedTo(Object path);
+
+  /// No description provided for @profilePersonalDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal Details'**
+  String get profilePersonalDetails;
+
+  /// No description provided for @profileFarmDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Farm Details'**
+  String get profileFarmDetails;
+
+  /// No description provided for @soilDeficientPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrient Deficient'**
+  String get soilDeficientPreset;
+
+  /// No description provided for @soilQuickFillLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Fill (if no exact decimals):'**
+  String get soilQuickFillLabel;
+
+  /// No description provided for @soilLevelLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get soilLevelLow;
+
+  /// No description provided for @soilLevelMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium (Ideal)'**
+  String get soilLevelMedium;
+
+  /// No description provided for @soilLevelHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get soilLevelHigh;
+
+  /// No description provided for @soilAdvancedReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced Soil Readings (Micronutrients)'**
+  String get soilAdvancedReadings;
+
+  /// No description provided for @integratedProgressStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String integratedProgressStep(Object current, Object total);
+
+  /// No description provided for @integratedSalinePreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Saline / High EC'**
+  String get integratedSalinePreset;
+
+  /// No description provided for @integratedIdealRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Ideal: {range}'**
+  String integratedIdealRange(Object range);
+
+  /// No description provided for @historyRenameTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename test'**
+  String get historyRenameTooltip;
+
+  /// No description provided for @historyRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename Test Record'**
+  String get historyRenameTitle;
+
+  /// No description provided for @historyRenameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. North Plot Guava Leaf / Plot 2 Soil'**
+  String get historyRenameHint;
+
+  /// No description provided for @resultListenReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to Report'**
+  String get resultListenReport;
+
+  /// No description provided for @resultStopAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop Audio'**
+  String get resultStopAudio;
+
+  /// No description provided for @resultListenDiagnosis.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to Diagnosis'**
+  String get resultListenDiagnosis;
+
+  /// No description provided for @soilWhatReportMeans.
+  ///
+  /// In en, this message translates to:
+  /// **'What Your Soil Report Means'**
+  String get soilWhatReportMeans;
+
+  /// No description provided for @soilTechnicalDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical / Scientist Details (SHAP)'**
+  String get soilTechnicalDetails;
+
+  /// No description provided for @imageCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop'**
+  String get imageCrop;
+
+  String get diseaseStepCrop;
+  String get diseaseStepPhoto;
+  String get diseaseStepAnalyze;
+  String get imageCropTitleOptional;
+  String get imageCropOptionalHint;
+  String get imageUseFullImage;
+  String get imageSkipCrop;
+  String get imageCropAndSave;
 }
 
 class _AppLocalizationsDelegate

@@ -19,13 +19,19 @@ class AppProvider extends ChangeNotifier {
   Map<String, dynamic>? _currentUser;
   bool _isAuthenticated = false;
   bool _isAuthenticating = false;
-  bool _isOfflineDemoSession = false;
   bool _isDisposed = false;
   int _currentNavIndex = 0;
 
-  AppProvider({required this.storageService, AuthService? authService}) {
-    apiService = ApiService(baseUrl: storageService.getBaseUrl());
-    this.authService = authService ?? AuthService(apiService: apiService);
+  AppProvider({
+    required this.storageService,
+    ApiService? apiService,
+    AuthService? authService,
+  }) {
+    this.apiService =
+        apiService ??
+        authService?.apiService ??
+        ApiService(baseUrl: storageService.getBaseUrl());
+    this.authService = authService ?? AuthService(apiService: this.apiService);
     _currentLocale = Locale(storageService.getLanguage());
     _isDarkMode = storageService.isDarkMode();
     _profile = storageService.getProfile();
@@ -46,7 +52,6 @@ class AppProvider extends ChangeNotifier {
   Map<String, dynamic>? get currentUser => _currentUser;
   bool get isAuthenticated => _isAuthenticated;
   bool get isAuthenticating => _isAuthenticating;
-  bool get isOfflineDemoSession => _isOfflineDemoSession;
   int get currentNavIndex => _currentNavIndex;
 
   void setNavIndex(int index) {
@@ -68,19 +73,9 @@ class AppProvider extends ChangeNotifier {
   }
 
   Future<bool> restoreAuthSession() async {
-    final offlineDemoUser = storageService.getOfflineDemoUser();
-    if (offlineDemoUser != null) {
-      _currentUser = offlineDemoUser;
-      _isAuthenticated = true;
-      _isOfflineDemoSession = true;
-      notifyListeners();
-      return true;
-    }
-
     final user = await authService.restoreSession();
     _currentUser = user;
     _isAuthenticated = user != null;
-    _isOfflineDemoSession = false;
     notifyListeners();
     return _isAuthenticated;
   }
@@ -94,40 +89,11 @@ class AppProvider extends ChangeNotifier {
     _isAuthenticating = true;
     notifyListeners();
     try {
-      if (email.trim().toLowerCase() ==
-          AuthService.offlineDemoEmail.toLowerCase()) {
-        if (password != AuthService.offlineDemoPassword) {
-          throw const AuthException('invalid_credentials', statusCode: 401);
-        }
-
-        final savedUser = storageService.getOfflineDemoUser();
-        _currentUser = {
-          'id': 0,
-          'full_name': _profile['name'] ?? 'Demo Farmer',
-          'email': AuthService.offlineDemoEmail,
-          'role': 'farmer',
-          'country': 'India',
-          'state': 'Gujarat',
-          'village_city': _profile['location'] ?? 'Anand, Gujarat',
-          'farm_size': double.tryParse(_profile['acreage'] ?? '12.5') ?? 12.5,
-          'crops_cultivated': _profile['primary_crop'] ?? 'Guava',
-          ...?savedUser,
-        };
-        if (rememberMe) {
-          await storageService.saveOfflineDemoUser(_currentUser!);
-        } else {
-          await storageService.clearOfflineDemoUser();
-        }
-        _isOfflineDemoSession = true;
-      } else {
-        _currentUser = await authService.login(
-          email: email.trim(),
-          password: password,
-          rememberMe: rememberMe,
-        );
-        await storageService.clearOfflineDemoUser();
-        _isOfflineDemoSession = false;
-      }
+      _currentUser = await authService.login(
+        email: email.trim(),
+        password: password,
+        rememberMe: rememberMe,
+      );
       _isAuthenticated = true;
     } finally {
       _isAuthenticating = false;
@@ -135,12 +101,14 @@ class AppProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> register(Map<String, String> values) async {
-    if (_isAuthenticating) return;
+  Future<Map<String, dynamic>> register(Map<String, String> values) async {
+    if (_isAuthenticating) {
+      throw StateError('An authentication request is already in progress.');
+    }
     _isAuthenticating = true;
     notifyListeners();
     try {
-      await authService.register(values);
+      return await authService.register(values);
     } finally {
       _isAuthenticating = false;
       notifyListeners();
@@ -148,12 +116,6 @@ class AppProvider extends ChangeNotifier {
   }
 
   Future<void> updateFarmerProfile(Map<String, Object?> values) async {
-    if (_isOfflineDemoSession) {
-      _currentUser = {...?_currentUser, ...values};
-      await storageService.saveOfflineDemoUser(_currentUser!);
-      notifyListeners();
-      return;
-    }
     final updated = await authService.updateProfile(values);
     _currentUser = updated;
     notifyListeners();
@@ -161,15 +123,10 @@ class AppProvider extends ChangeNotifier {
 
   Future<void> logout() async {
     try {
-      if (_isOfflineDemoSession) {
-        await storageService.clearOfflineDemoUser();
-      } else {
-        await authService.logout();
-      }
+      await authService.logout();
     } finally {
       _currentUser = null;
       _isAuthenticated = false;
-      _isOfflineDemoSession = false;
       notifyListeners();
     }
   }
@@ -187,11 +144,10 @@ class AppProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> setBaseUrl(String newUrl) async {
+  Future<bool> setBaseUrl(String newUrl) async {
     apiService.updateBaseUrl(newUrl);
     await storageService.setBaseUrl(apiService.baseUrl);
-    await checkConnection();
-    notifyListeners();
+    return checkConnection();
   }
 
   Future<bool> checkConnection() async {
@@ -210,7 +166,8 @@ class AppProvider extends ChangeNotifier {
       final records = await apiService.getHistory(crop: crop);
       final viewedIds = storageService.getViewedHistoryIds();
       _history = records.map((r) {
-        final isViewed = r.isViewed ||
+        final isViewed =
+            r.isViewed ||
             viewedIds.contains(r.sampleId) ||
             viewedIds.contains(r.id.toString());
         return r.copyWith(isViewed: isViewed);
@@ -270,7 +227,10 @@ class AppProvider extends ChangeNotifier {
     String customName,
   ) async {
     try {
-      final updated = await apiService.renameHistoryRecord(sampleId, customName);
+      final updated = await apiService.renameHistoryRecord(
+        sampleId,
+        customName,
+      );
       if (updated != null) {
         final idx = _history.indexWhere((item) => item.sampleId == sampleId);
         if (idx != -1) {

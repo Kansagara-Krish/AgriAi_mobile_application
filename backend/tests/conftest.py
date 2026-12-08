@@ -19,6 +19,9 @@ from app.services.auth_service import hash_password, create_access_token
 from app.services.vector_store_service import VectorStoreService
 from app.services.embedding_service import MultilingualEmbeddingService
 
+if not settings.AUTH_SECRET_KEY:
+    settings.AUTH_SECRET_KEY = "test-only-auth-secret-key-for-agriai-tests"
+
 TEST_DB_FILE = "./local_database/test_agriai.db"
 TEST_DB_URL = f"sqlite:///{TEST_DB_FILE}"
 

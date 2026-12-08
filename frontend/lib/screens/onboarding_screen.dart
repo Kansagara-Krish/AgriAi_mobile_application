@@ -80,20 +80,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       const SizedBox(height: 36),
                       Text(
                         page.title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
-                          color: AppTheme.neutralDark,
+                          color: AppTheme.textPrimary(context),
                         ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 16),
                       Text(
                         page.description,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           height: 1.5,
-                          color: Colors.black87,
+                          color: AppTheme.textSecondary(context),
                         ),
                         textAlign: TextAlign.center,
                       ),

@@ -1,3 +1,4 @@
+import logging
 import os
 import uuid
 import json
@@ -9,6 +10,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.api.auth_routes import extract_user_identity, get_current_user, get_optional_current_user
 from app.core.config import settings
 from app.database.repository import BaseDiagnosisRepository, SqliteDiagnosisRepository
 from app.database.mongo import is_mongo_connected
@@ -20,8 +22,10 @@ from app.api.deps import (
     get_kb_service,
     get_fertilizer_ml_service,
     get_integration_service,
+    get_email_service,
     get_report_service
 )
+from app.models.db_models import FarmerProfile
 from app.schemas.diagnostic import (
     HealthResponse,
     ModelStatusResponse,
@@ -40,51 +44,130 @@ from app.services.soil_service import SoilHealthService
 from app.services.fertilizer_service import AgronomicKnowledgeBase, FertilizerMLModel
 from app.services.integration_service import MultimodalIntegrationService
 from app.services.report_service import ReportService
+from app.services.email_service import EmailService, EmailServiceError
 
 router = APIRouter()
+logger = logging.getLogger("agriai.reports")
 
 SUPPORTED_CROPS = [
     {
         "name": "Guava",
         "scientific_name": "Psidium guajava",
-        "description": "High-value fruit crop vulnerable to Canker, Dot, Mummification, and Rust.",
-        "diseases": ["Guava_Canker", "Guava_Dot", "Guava_Healthy", "Guava_Mummification", "Guava_Rust"],
-        "optimal_ph_range": "6.0 - 7.5",
+        "description": "High-value fruit crop vulnerable to Fungal Rust, Fungal Infection, Anthracnose, Algal Leaf Spot, and N/P/K/Mg deficiencies.",
+        "diseases": [
+            "Guava_Healthy",
+            "Guava_algal_leaf_spot",
+            "Guava_anthrecnose",
+            "Guava_Fungal infection",
+            "Guava_Magnesium",
+            "Guava_Nitrogen",
+            "Guava_phosphorus",
+            "Guava_pottasium",
+            "Guava_Rust_fungal",
+        ],
+        "optimal_ph_range": "5.5 - 7.5",
         "optimal_ec_range": "< 1800 µS/cm"
     },
     {
         "name": "Papaya",
         "scientific_name": "Carica papaya",
-        "description": "Rapidly growing tropical fruit susceptible to Anthracnose, Black Spot, Mosaic, and Ring Spot.",
-        "diseases": ["Papaya_Anthracnose", "Papaya_Black_Spot", "Papaya_Healthy", "Papaya_Mosaic", "Papaya_Ring_Spot"],
+        "description": "Rapidly growing tropical fruit susceptible to Cercospora/Anthracnose, Bacterial Leaf Blight, Black Spot, Leaf Curl, Mosaic, and N/K/Mg deficiencies.",
+        "diseases": [
+            "Papaya_Healthy",
+            "Papaya_Anthracnose _ Cercospora",
+            "Papaya_Bacterial Leaf Spot",
+            "Papaya_blackspot",
+            "Papaya_Leaf_curl_viral_diseases",
+            "Papaya_magnesiuam",
+            "Papaya_Mosaic",
+            "Papaya_Nitrogen",
+            "Papaya_Pottasium",
+        ],
         "optimal_ph_range": "6.0 - 7.0",
         "optimal_ec_range": "< 1500 µS/cm"
     },
     {
         "name": "Brinjal",
         "scientific_name": "Solanum melongena",
-        "description": "Widely cultivated vegetable susceptible to Bacterial Wilt, Cercospora Leaf Spot, Little Leaf, and TMV.",
-        "diseases": ["Brinjal_Bacterial_Wilt", "Brinjal_Cercospora_Leaf_Spot", "Brinjal_Healthy", "Brinjal_Little_Leaf", "Brinjal_Tobacco_Mosaic_Virus"],
-        "optimal_ph_range": "5.5 - 6.8",
+        "description": "Widely cultivated vegetable susceptible to Early Leaf Spot, Leaf Curl, Little Leaf, Mosaic, Wilt, Pest Damage, and N/K/Mg deficiencies.",
+        "diseases": [
+            "Brinjal_Healthy",
+            "Brinjal_Early_Leaf_spot",
+            "Brinjal_Eggplant Wilt Disease",
+            "Brinjal_Leaf_curl",
+            "Brinjal_Little_leaf",
+            "Brinjal_Magnessium",
+            "Brinjal_Mosaic",
+            "Brinjal_Nitrogen",
+            "Brinjal_pest_damage",
+            "Brinjal_Pottasium",
+        ],
+        "optimal_ph_range": "6.0 - 6.8",
         "optimal_ec_range": "< 2000 µS/cm"
     },
     {
         "name": "Castor",
         "scientific_name": "Ricinus communis",
-        "description": "Major commercial oilseed crop prone to Bacterial Blight, Cercospora, Rust, and Seedling Blight.",
-        "diseases": ["Castor_Bacterial_Blight", "Castor_Cercospora", "Castor_Healthy", "Castor_Rust", "Castor_Seedling_Blight"],
+        "description": "Major commercial oilseed crop prone to Fusarium Wilt, Alternaria Leaf Spot/Blight, Bacterial Leaf Spot, Cercospora Leaf Spot, Pest Damage, and Potassium deficiency.",
+        "diseases": [
+            "Castor_Healthy",
+            "Castor_Alternia Leaf Blight",
+            "Castor_Bacterial Leaf Blight",
+            "Castor_Cercospera Leaf Spot",
+            "Castor_Peast_disease",
+            "Castor_Pottassium",
+            "Castor_Wilt",
+        ],
         "optimal_ph_range": "5.5 - 7.0",
         "optimal_ec_range": "< 2000 µS/cm"
     },
     {
         "name": "Cumin",
         "scientific_name": "Cuminum cyminum",
-        "description": "High-value cash spice crop vulnerable to devastating Alternaria Blight, Fusarium Wilt, and Powdery Mildew.",
-        "diseases": ["Cumin_Alternaria_Blight", "Cumin_Fusarium_Wilt", "Cumin_Healthy", "Cumin_Powdery_Mildew"],
+        "description": "High-value cash spice crop vulnerable to Fusarium Wilt, Powdery Mildew, Alternaria Blight, and Insect Infestation.",
+        "diseases": [
+            "Cumin_Healthy",
+            "Cumin_Alternatia Blight",
+            "Cumin_insect_infection",
+            "Cumin_Powdery_Mildew",
+            "Cumin_Wilt",
+        ],
         "optimal_ph_range": "6.8 - 8.2",
         "optimal_ec_range": "< 1600 µS/cm"
     }
 ]
+
+
+def _report_farmer_context(current: Optional[tuple], db: Session) -> tuple[Optional[int], Dict[str, Any]]:
+    if current is None:
+        return None, {}
+
+    target = current[0]
+    identity = extract_user_identity(target)
+    if isinstance(target, tuple) and len(target) == 2:
+        profile = target[1]
+    else:
+        profile = db.get(FarmerProfile, identity.id)
+
+    if profile is None:
+        return identity.id, {}
+    get_value = profile.get if isinstance(profile, dict) else lambda key: getattr(profile, key, None)
+    fields = (
+        "full_name",
+        "village_city",
+        "district",
+        "state",
+        "country",
+        "farm_name",
+        "crops_cultivated",
+        "farm_size",
+    )
+    details = {
+        field: get_value(field)
+        for field in fields
+        if get_value(field) is not None and str(get_value(field)).strip()
+    }
+    return identity.id, details
 
 
 # ============================================================================
@@ -151,20 +234,23 @@ async def predict_leaf_disease(
     image: UploadFile = File(..., description="Leaf image file (JPEG/PNG)"),
     crop: Optional[str] = Form(None, description="Optional target crop hint"),
     cnn: CNNLeafDiseaseService = Depends(get_cnn_service),
-    repo: BaseDiagnosisRepository = Depends(get_diagnosis_repo)
+    repo: BaseDiagnosisRepository = Depends(get_diagnosis_repo),
+    report_svc: ReportService = Depends(get_report_service),
+    current: Optional[tuple] = Depends(get_optional_current_user),
+    db: Session = Depends(get_db),
 ):
     """
     Analyzes an uploaded leaf image using the EfficientNetB0 SavedModel.
     Generates diagnosis, confidence score, top-3 candidates, and Grad-CAM saliency overlay.
     """
-    if not image.content_type.startswith("image/"):
+    if not (image.content_type or "").startswith("image/"):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid file type: {image.content_type}. Please upload an image file."
         )
 
     # Save incoming image to uploads directory
-    file_ext = Path(image.filename).suffix or ".jpg"
+    file_ext = Path(image.filename or "leaf.jpg").suffix or ".jpg"
     unique_filename = f"leaf_{uuid.uuid4().hex[:12]}{file_ext}"
     image_path = settings.UPLOADS_DIR / unique_filename
 
@@ -199,23 +285,37 @@ async def predict_leaf_disease(
     image_url = f"/uploads/{unique_filename}"
     gradcam_url = f"/uploads/{gradcam_filename}" if gradcam_filename else None
 
-    # Persist captured testing data and images to MongoDB Atlas
+    # Persist captured testing data and images
+    sample_id = f"SMP-{uuid.uuid4().hex[:8].upper()}"
+    user_id, farmer_details = _report_farmer_context(current, db)
+    record_data = {
+        "sample_id": sample_id,
+        "crop": crop.capitalize() if crop else detected_crop,
+        "diagnosis_type": "leaf_only",
+        "is_paired_sample": False,
+        "image_filename": unique_filename,
+        "image_url": image_url,
+        "leaf_disease": pred_class,
+        "leaf_confidence": result["confidence"],
+        "top_3_predictions": [t.model_dump() for t in top3_list],
+        "gradcam_filename": gradcam_filename,
+        "gradcam_url": gradcam_url,
+        "agronomic_summary": f"Leaf vision diagnosis: {pred_class} with {result['confidence']}% confidence.",
+        "overall_risk_level": "High" if "healthy" not in pred_class.lower() else "Low",
+        "report_pdf_filename": f"report_{sample_id}.pdf",
+        "user_id": user_id,
+        "farmer_details": farmer_details,
+    }
+    pdf_filename = f"report_{sample_id}.pdf"
     try:
-        sample_id = f"SMP-{uuid.uuid4().hex[:8].upper()}"
-        repo.create({
-            "sample_id": sample_id,
-            "crop": crop.capitalize() if crop else detected_crop,
-            "diagnosis_type": "leaf_only",
-            "image_filename": unique_filename,
-            "image_url": image_url,
-            "leaf_disease": pred_class,
-            "leaf_confidence": result["confidence"],
-            "top_3_predictions": [t.model_dump() for t in top3_list],
-            "gradcam_filename": gradcam_filename,
-            "gradcam_url": gradcam_url,
-            "agronomic_summary": f"Leaf vision diagnosis: {pred_class} with {result['confidence']}% confidence.",
-            "overall_risk_level": "High" if "healthy" not in pred_class.lower() else "Low"
-        })
+        report_svc.generate_pdf_report(record_data, output_filename=pdf_filename)
+        record_data["report_pdf_filename"] = pdf_filename
+    except Exception as e:
+        logger.warning("Leaf PDF pre-generation note: %s", e)
+        record_data["report_pdf_filename"] = None
+
+    try:
+        repo.create(record_data)
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -242,7 +342,10 @@ async def predict_leaf_disease(
 def predict_soil_health(
     request: SoilPredictionRequest,
     soil: SoilHealthService = Depends(get_soil_service),
-    repo: BaseDiagnosisRepository = Depends(get_diagnosis_repo)
+    repo: BaseDiagnosisRepository = Depends(get_diagnosis_repo),
+    report_svc: ReportService = Depends(get_report_service),
+    current: Optional[tuple] = Depends(get_optional_current_user),
+    db: Session = Depends(get_db),
 ):
     """
     Evaluates soil physicochemical and spectral sensor parameters using XGBoost.
@@ -269,21 +372,35 @@ def predict_soil_health(
         for sf in result.get("top_shap_features", [])
     ]
 
-    # Persist soil testing data to MongoDB Atlas
+    # Persist soil testing data
+    sample_id = f"SMP-{uuid.uuid4().hex[:8].upper()}"
+    user_id, farmer_details = _report_farmer_context(current, db)
+    record_data = {
+        "sample_id": sample_id,
+        "crop": crop_name,
+        "diagnosis_type": "soil_only",
+        "is_paired_sample": False,
+        "soil_status": result["status"],
+        "soil_confidence": result["confidence"],
+        "soil_p_healthy": result["p_healthy"],
+        "soil_readings": readings_dict,
+        "soil_shap_features": [sf.model_dump() for sf in shap_features],
+        "agronomic_summary": f"Soil health evaluation for {crop_name}: {result['status']} ({result['confidence']}% confidence).",
+        "overall_risk_level": "Low" if result["status"] == "Healthy" else "High",
+        "report_pdf_filename": f"report_{sample_id}.pdf",
+        "user_id": user_id,
+        "farmer_details": farmer_details,
+    }
+    pdf_filename = f"report_{sample_id}.pdf"
     try:
-        sample_id = f"SMP-{uuid.uuid4().hex[:8].upper()}"
-        repo.create({
-            "sample_id": sample_id,
-            "crop": crop_name,
-            "diagnosis_type": "soil_only",
-            "soil_status": result["status"],
-            "soil_confidence": result["confidence"],
-            "soil_p_healthy": result["p_healthy"],
-            "soil_readings": readings_dict,
-            "soil_shap_features": [sf.model_dump() for sf in shap_features],
-            "agronomic_summary": f"Soil health evaluation for {crop_name}: {result['status']} ({result['confidence']}% confidence).",
-            "overall_risk_level": "Low" if result["status"] == "Healthy" else "High"
-        })
+        report_svc.generate_pdf_report(record_data, output_filename=pdf_filename)
+        record_data["report_pdf_filename"] = pdf_filename
+    except Exception as e:
+        logger.warning("Soil PDF pre-generation note: %s", e)
+        record_data["report_pdf_filename"] = None
+
+    try:
+        repo.create(record_data)
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -315,6 +432,7 @@ async def analyze_multimodal(
     soil: SoilHealthService = Depends(get_soil_service),
     integration: MultimodalIntegrationService = Depends(get_integration_service),
     report_svc: ReportService = Depends(get_report_service),
+    current: Optional[tuple] = Depends(get_optional_current_user),
     db: Session = Depends(get_db)
 ):
     """
@@ -397,6 +515,7 @@ async def analyze_multimodal(
 
     # Persist record in MongoDB Atlas (or fallback SQLite)
     repo = get_diagnosis_repo(db)
+    user_id, farmer_details = _report_farmer_context(current, db)
     record_data = {
         "sample_id": sample_id,
         "crop": crop_val.capitalize(),
@@ -417,7 +536,9 @@ async def analyze_multimodal(
         "plant_protection_advisory": synthesis["plant_protection_advisory"],
         "agronomic_summary": synthesis["agronomic_summary"],
         "warnings": synthesis["warnings"],
-        "report_pdf_filename": f"report_{sample_id}.pdf"
+        "report_pdf_filename": f"report_{sample_id}.pdf",
+        "user_id": user_id,
+        "farmer_details": farmer_details,
     }
 
     # Generate PDF Report
@@ -626,9 +747,21 @@ def delete_history_record(
 # 7. PDF Report Generation & Download Endpoint
 # ============================================================================
 
+@router.get("/reports/mine", tags=["Reports"])
+def list_my_reports(
+    current: tuple[Any, dict] = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Lists only downloadable diagnostic reports created by the signed-in farmer."""
+    identity = extract_user_identity(current[0])
+    records = get_diagnosis_repo(db).list_reports_for_user(identity.id)
+    return {"status": "success", "count": len(records), "records": records}
+
+
 @router.get("/reports/{record_id}", tags=["Reports"])
 def download_pdf_report(
     record_id: str,
+    current: Optional[tuple] = Depends(get_optional_current_user),
     db: Session = Depends(get_db),
     report_svc: ReportService = Depends(get_report_service)
 ):
@@ -639,15 +772,21 @@ def download_pdf_report(
     repo = get_diagnosis_repo(db)
     record = None
     if record_id.isdigit():
-        record = repo.get_by_id(int(record_id))
+        record = repo.get_report_by_id(int(record_id))
     if not record:
-        record = repo.get_by_sample_id(record_id)
+        record = repo.get_report_by_sample_id(record_id)
 
     if not record:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Diagnosis record '{record_id}' not found."
         )
+    if record.get("user_id") is not None:
+        if current is None or extract_user_identity(current[0]).id != int(record["user_id"]):
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Diagnosis record '{record_id}' not found."
+            )
 
     pdf_filename = record.get("report_pdf_filename") or f"report_{record.get('sample_id')}.pdf"
     pdf_path = settings.REPORTS_DIR / pdf_filename
@@ -668,3 +807,132 @@ def download_pdf_report(
         filename=pdf_filename,
         content_disposition_type="inline"
     )
+
+
+@router.post("/reports/{record_id}/email", tags=["Reports"])
+def email_pdf_report(
+    record_id: str,
+    current: tuple[Any, dict] = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    report_svc: ReportService = Depends(get_report_service),
+    email_service: EmailService = Depends(get_email_service),
+):
+    """Emails an owned diagnostic report PDF to the signed-in farmer."""
+    identity = extract_user_identity(current[0])
+    repo = get_diagnosis_repo(db)
+    record = None
+    if record_id.isdigit():
+        record = repo.get_report_by_id(int(record_id))
+    if not record:
+        record = repo.get_report_by_sample_id(record_id)
+    if not record:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="report_not_found",
+        )
+    try:
+        owner_id = int(record.get("user_id"))
+    except (TypeError, ValueError):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="report_not_found",
+        )
+    if owner_id != int(identity.id):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="report_not_found",
+        )
+    if not email_service.is_configured:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="email_service_not_configured",
+        )
+
+    pdf_filename = record.get("report_pdf_filename") or (
+        f"report_{record.get('sample_id')}.pdf"
+    )
+    if Path(pdf_filename).name != pdf_filename or not pdf_filename.lower().endswith(".pdf"):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="report_not_found",
+        )
+    reports_root = settings.REPORTS_DIR.resolve()
+    pdf_path = (reports_root / pdf_filename).resolve()
+    try:
+        pdf_path.relative_to(reports_root)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="report_not_found",
+        )
+
+    if not pdf_path.is_file():
+        try:
+            pdf_path = report_svc.generate_pdf_report(
+                record,
+                output_filename=pdf_filename,
+            ).resolve()
+        except Exception as error:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="report_generation_failed",
+            ) from error
+    try:
+        pdf_path.relative_to(reports_root)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="report_not_found",
+        )
+
+    try:
+        file_size = pdf_path.stat().st_size
+        if file_size <= 0 or file_size > settings.EMAIL_MAX_ATTACHMENT_BYTES:
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail="report_attachment_size_invalid",
+            )
+        image_kwargs: dict[str, Any] = {}
+        image_filename = record.get("image_filename")
+        if (
+            isinstance(image_filename, str)
+            and image_filename
+            and Path(image_filename).name == image_filename
+        ):
+            uploads_root = settings.UPLOADS_DIR.resolve()
+            image_path = (uploads_root / image_filename).resolve()
+            try:
+                image_path.relative_to(uploads_root)
+                if image_path.is_file():
+                    image_size = image_path.stat().st_size
+                    if 0 < image_size and (file_size + image_size) <= settings.EMAIL_MAX_ATTACHMENT_BYTES:
+                        image_kwargs = {
+                            "image_filename": image_filename,
+                            "image_bytes": image_path.read_bytes(),
+                        }
+            except (ValueError, OSError):
+                pass
+
+        farmer_details = _report_farmer_context(current, db)[1]
+        email_service.send_report_pdf(
+            recipient=identity.email,
+            farmer_name=farmer_details.get("full_name", "Farmer"),
+            sample_id=str(record.get("sample_id", record_id)),
+            crop=str(record.get("crop", "diagnostic report")),
+            pdf_filename=pdf_filename,
+            pdf_bytes=pdf_path.read_bytes(),
+            **image_kwargs,
+        )
+    except EmailServiceError as error:
+        logger.exception("Could not deliver a farmer diagnostic report email.")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="email_delivery_failed",
+        ) from error
+    except OSError as error:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="report_read_failed",
+        ) from error
+
+    return {"status": "sent"}

@@ -13,6 +13,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get appTitle => 'एग्रीएआई निदान';
 
   @override
+  String get appBrand => 'एग्रीएआई';
+
+  @override
   String get appTagline => 'मल्टीमॉडल फसल रोग और मृदा बुद्धिमत्ता प्रणाली';
 
   @override
@@ -41,6 +44,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get chatTitle => 'AgriAI से चैट करें';
+
+  @override
+  String get chatThinking => 'एग्रीएआई जवाब तैयार कर रहा है...';
 
   @override
   String get chatSubtitle => 'फसल के स्वास्थ्य और खेती पर उपयोगी जवाब पाएं।';
@@ -72,7 +78,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get chatConnectionRequired =>
-      'आप ऑफ़लाइन डेमो इस्तेमाल कर रहे हैं। चैट के लिए ऑनलाइन खाते से साइन इन करें या AgriAI सर्वर से जुड़कर नया खाता बनाएं।';
+      'चैट करने से पहले AgriAI सर्वर से जुड़ें। आगे बढ़ने के लिए साइन इन करें या खाता बनाएं।';
 
   @override
   String get chatSignIn => 'साइन इन करें';
@@ -269,13 +275,43 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profileSaveSuccess => 'प्रोफ़ाइल सफलतापूर्वक सुरक्षित की गई';
 
   @override
+  String get profileMyReports => 'मेरी रिपोर्ट';
+
+  @override
+  String get profileMyReportsSubtitle => 'निदान PDF देखें और डाउनलोड करें';
+
+  @override
+  String get profileReportsTitle => 'मेरी निदान रिपोर्ट';
+
+  @override
+  String get profileReportsEmpty =>
+      'अभी डाउनलोड करने योग्य रिपोर्ट नहीं हैं। रिपोर्ट बनाने के लिए मिट्टी और छवि का एकीकृत निदान करें।';
+
+  @override
+  String get profileReportsLoginRequired =>
+      'अपनी व्यक्तिगत रिपोर्ट देखने के लिए ऑनलाइन किसान खाते में साइन इन करें।';
+
+  @override
+  String get profileReportsError =>
+      'रिपोर्ट लोड नहीं हो सकीं। कनेक्शन जांचें और फिर से प्रयास करें।';
+
+  @override
   String get settingsScreenTitle => 'सिस्टम सेटिंग्स और नेटवर्क';
 
   @override
   String get settingsApiUrl => 'बैकएंड सर्वर यूआरएल (URL)';
 
   @override
-  String get settingsApiHint => 'जैसे http://10.0.2.2:8000 या स्थानीय लैन आईपी';
+  String get settingsApiHint =>
+      'Android Emulator: http://10.0.2.2:8000/api; उसी Wi-Fi पर फोन: अपने लैपटॉप का LAN IP डालें; सार्वजनिक सर्वर के लिए HTTPS आवश्यक है';
+
+  @override
+  String get settingsSecurityNotice =>
+      'HTTP केवल विश्वसनीय स्थानीय/निजी नेटवर्क पर उपयोग करें; सार्वजनिक सर्वर के लिए HTTPS आवश्यक है। HTTP पर क्रेडेंशियल एन्क्रिप्ट नहीं होते।';
+
+  @override
+  String get settingsInvalidUrl =>
+      'मान्य सर्वर URL दर्ज करें। HTTP केवल स्थानीय/निजी होस्ट के लिए है; सार्वजनिक सर्वर के लिए HTTPS उपयोग करें।';
 
   @override
   String get settingsLanguage => 'ऐप की भाषा';
@@ -382,6 +418,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get authAccountExists => 'इस ईमेल से खाता पहले से मौजूद है।';
 
   @override
+  String get authMobileExists => 'इस मोबाइल नंबर से खाता पहले से मौजूद है।';
+
+  @override
   String get authInvalidCredentials => 'ईमेल या पासवर्ड गलत है।';
 
   @override
@@ -399,11 +438,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get authLoading => 'साइन इन हो रहा है...';
 
   @override
-  String get authUseOfflineDemo => 'ऑफ़लाइन डेमो जारी रखें';
-
-  @override
-  String get authOfflineDemoHint =>
-      'डेमो देखने के लिए सर्वर की आवश्यकता नहीं है। एआई निदान, पंजीकरण और क्लाउड इतिहास के लिए बैकएंड आवश्यक है।';
+  String get authSecureConnectionRequired =>
+      'HTTP से साइन-इन केवल स्थानीय/निजी होस्ट के लिए है। सार्वजनिक सर्वर के लिए HTTPS उपयोग करें।';
 
   @override
   String get authRegistering => 'आपका खाता बनाया जा रहा है...';
@@ -419,14 +455,43 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get authForgotDescription =>
-      'अपने खाते का ईमेल दर्ज करें। सर्वर पर ईमेल सेवा सेट होने के बाद ही पासवर्ड रीसेट उपलब्ध होगा।';
+      'अपने AgriAI खाते से जुड़ा ईमेल दर्ज करें। खाता होने पर रीसेट कोड भेजा जाएगा।';
+
+  @override
+  String get authResetCodeDescription =>
+      'अपने ईमेल पर भेजा गया 8-अंकों का कोड दर्ज करें और नया पासवर्ड चुनें।';
+
+  @override
+  String get authResetCodeLabel => '8-अंकों का रीसेट कोड';
 
   @override
   String get authResetSubmit => 'पासवर्ड रीसेट का अनुरोध करें';
 
   @override
+  String get authResetConfirm => 'पासवर्ड रीसेट करें';
+
+  @override
+  String get authResetResend => 'कोड फिर से भेजें';
+
+  @override
+  String get authResetCodeSent =>
+      'इस पते पर खाता होने पर रीसेट कोड भेजा जाएगा।';
+
+  @override
+  String get authResetInvalidCode =>
+      'रीसेट कोड अमान्य है या समाप्त हो गया है। नया कोड मांगें।';
+
+  @override
+  String get authResetSuccess =>
+      'पासवर्ड बदल गया। अब नए पासवर्ड से साइन इन करें।';
+
+  @override
   String get authResetNotConfigured =>
       'इस सर्वर पर पासवर्ड रीसेट सेट नहीं है। कोई ईमेल नहीं भेजा गया।';
+
+  @override
+  String get authEmailUnavailable =>
+      'ईमेल नहीं भेजा जा सका। कृपया बाद में फिर प्रयास करें।';
 
   @override
   String get authLogout => 'लॉग आउट';
@@ -832,6 +897,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pdfDownloadOpen => 'आधिकारिक PDF डाउनलोड / खोलें';
 
   @override
+  String get pdfEmailReport => 'मेरे खाते पर रिपोर्ट ईमेल करें';
+
+  @override
+  String get pdfEmailSent => 'रिपोर्ट आपके पंजीकृत ईमेल पते पर भेज दी गई।';
+
+  @override
+  String get pdfEmailNotConfigured => 'इस सर्वर पर ईमेल सेवा सेट नहीं है।';
+
+  @override
+  String get pdfEmailFailed =>
+      'रिपोर्ट ईमेल नहीं हो सकी। कृपया बाद में फिर प्रयास करें।';
+
+  @override
   String get prescriptionTitle => 'नुस्खे का विवरण';
 
   @override
@@ -907,6 +985,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String settingsTestFailed(Object url) {
     return 'कनेक्शन विफल। जाँचें कि सर्वर चल रहा है: $url';
   }
+
+  @override
+  String get settingsTestInsecure =>
+      'HTTP से साइन-इन केवल स्थानीय/निजी होस्ट के लिए है। सार्वजनिक सर्वर के लिए HTTPS उपयोग करें।';
 
   @override
   String get settingsBackendConfig => 'बैकएंड सर्वर कॉन्फ़िगरेशन';
@@ -1173,4 +1255,118 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get displayDiseaseAnthracnoseCercospora =>
       'एन्थ्रेक्नोज़ / सर्कोस्पोरा';
+
+  @override
+  String reportSummaryTitle(Object sampleId) {
+    return 'रिपोर्ट सारांश: $sampleId';
+  }
+
+  @override
+  String get reportShareSuccess =>
+      'रिपोर्ट सारांश और लिंक क्लिपबोर्ड पर कॉपी हो गया।';
+
+  @override
+  String reportSavedSuccess(Object path) {
+    return 'PDF सहेजा गया: $path';
+  }
+
+  @override
+  String reportDownloadFailed(Object error) {
+    return 'PDF डाउनलोड विफल: $error';
+  }
+
+  @override
+  String reportSavedTo(Object path) {
+    return 'यहाँ सहेजा गया: $path';
+  }
+
+  @override
+  String get profilePersonalDetails => 'व्यक्तिगत विवरण';
+
+  @override
+  String get profileFarmDetails => 'खेत का विवरण';
+
+  @override
+  String get soilDeficientPreset => 'पोषक तत्वों की कमी';
+
+  @override
+  String get soilQuickFillLabel => 'त्वरित भरें (यदि सटीक दशमलव न हों):';
+
+  @override
+  String get soilLevelLow => 'कम';
+
+  @override
+  String get soilLevelMedium => 'मध्यम (आदर्श)';
+
+  @override
+  String get soilLevelHigh => 'अधिक';
+
+  @override
+  String get soilAdvancedReadings => 'उन्नत मिट्टी रीडिंग (सूक्ष्म पोषक तत्व)';
+
+  @override
+  String integratedProgressStep(Object current, Object total) {
+    return 'चरण $current / $total';
+  }
+
+  @override
+  String get integratedSalinePreset => 'लवणीय / उच्च EC';
+
+  @override
+  String integratedIdealRange(Object range) {
+    return 'आदर्श: $range';
+  }
+
+  @override
+  String get historyRenameTooltip => 'परीक्षण का नाम बदलें';
+
+  @override
+  String get historyRenameTitle => 'परीक्षण रिकॉर्ड का नाम बदलें';
+
+  @override
+  String get historyRenameHint =>
+      'उदा. उत्तरी प्लॉट अमरूद पत्ती / प्लॉट 2 मिट्टी';
+
+  @override
+  String get resultListenReport => 'रिपोर्ट सुनें';
+
+  @override
+  String get resultStopAudio => 'ऑडियो रोकें';
+
+  @override
+  String get resultListenDiagnosis => 'निदान सुनें';
+
+  @override
+  String get soilWhatReportMeans => 'आपकी मिट्टी रिपोर्ट का अर्थ';
+
+  @override
+  String get soilTechnicalDetails => 'तकनीकी / वैज्ञानिक विवरण (SHAP)';
+
+  @override
+  String get imageCrop => 'क्रॉप करें';
+
+  @override
+  String get diseaseStepCrop => 'फसल चुनें';
+
+  @override
+  String get diseaseStepPhoto => 'पत्ती की फोटो जोड़ें';
+
+  @override
+  String get diseaseStepAnalyze => 'नतीजा देखें';
+
+  @override
+  String get imageCropTitleOptional => 'फोटो काटें (वैकल्पिक)';
+
+  @override
+  String get imageCropOptionalHint =>
+      'फ्रेम को पत्ती के अनुसार रखें या पूरी फोटो इस्तेमाल करें।';
+
+  @override
+  String get imageUseFullImage => 'पूरी फोटो इस्तेमाल करें';
+
+  @override
+  String get imageSkipCrop => 'क्रॉप छोड़ें';
+
+  @override
+  String get imageCropAndSave => 'क्रॉप करें और सहेजें';
 }

@@ -4,6 +4,7 @@ import 'package:crop_your_image/crop_your_image.dart';
 import 'package:flutter/material.dart';
 
 import '../constants/theme.dart';
+import '../l10n/app_localizations.dart';
 
 class LeafImageCropDialog extends StatefulWidget {
   const LeafImageCropDialog({super.key, required this.imageBytes});
@@ -32,15 +33,16 @@ class _LeafImageCropDialogState extends State<LeafImageCropDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
         backgroundColor: AppTheme.primaryDarkGreen,
         foregroundColor: Colors.white,
-        title: const Text('Crop Leaf Image'),
+        title: Text(l10n.imageCropTitleOptional),
         leading: IconButton(
           icon: const Icon(Icons.close),
-          tooltip: 'Use Full Image',
+          tooltip: l10n.imageUseFullImage,
           onPressed: _isCropping
               ? null
               : () => Navigator.of(context).pop(widget.imageBytes),
@@ -50,9 +52,9 @@ class _LeafImageCropDialogState extends State<LeafImageCropDialog> {
             onPressed: _isCropping
                 ? null
                 : () => Navigator.of(context).pop(widget.imageBytes),
-            child: const Text(
-              'Skip',
-              style: TextStyle(color: Colors.white70),
+            child: Text(
+              l10n.imageSkipCrop,
+              style: const TextStyle(color: Colors.white70),
             ),
           ),
         ],
@@ -63,10 +65,10 @@ class _LeafImageCropDialogState extends State<LeafImageCropDialog> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             color: const Color(0xFF121814),
-            child: const Row(
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
+                const Icon(
                   Icons.touch_app_rounded,
                   size: 16,
                   color: AppTheme.accentLeaf,
@@ -74,7 +76,7 @@ class _LeafImageCropDialogState extends State<LeafImageCropDialog> {
                 SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    'Drag the green corner handles to frame the leaf',
+                    l10n.imageCropOptionalHint,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Colors.white70,
@@ -179,9 +181,9 @@ class _LeafImageCropDialogState extends State<LeafImageCropDialog> {
                           borderRadius: BorderRadius.circular(16),
                         ),
                       ),
-                      child: const Text(
-                        'Use Full Image',
-                        style: TextStyle(
+                      child: Text(
+                        l10n.imageUseFullImage,
+                        style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                         ),
@@ -219,9 +221,9 @@ class _LeafImageCropDialogState extends State<LeafImageCropDialog> {
                               ),
                             )
                           : const Icon(Icons.crop_rounded, size: 20),
-                      label: const Text(
-                        'Crop & Save',
-                        style: TextStyle(
+                      label: Text(
+                        l10n.imageCropAndSave,
+                        style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                         ),
