@@ -11,7 +11,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_db, get_email_service, get_mongo_auth
+from app.api.deps import get_db, get_email_service, get_mongo_auth, get_whatsapp_service
 from app.core.config import settings
 from app.models.db_models import FarmerProfile, PasswordResetToken, User
 from app.schemas.auth import (
@@ -35,6 +35,7 @@ from app.services.auth_service import (
 )
 from app.services.mongo_auth_service import MongoAuthService
 from app.services.email_service import EmailService, EmailServiceError
+from app.services.whatsapp_service import WhatsAppService, WhatsAppServiceError
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -166,6 +167,7 @@ def _as_user_response(user: Any, profile: Any) -> UserResponse:
             district=profile.get("district"),
             village_city=profile.get("village_city"),
             preferred_language=profile.get("preferred_language", "en"),
+            whatsapp_opt_in=bool(profile.get("whatsapp_opt_in", False)),
             role=user_role,
             created_at=user_created_at,
             farm_name=profile.get("farm_name"),
@@ -185,6 +187,7 @@ def _as_user_response(user: Any, profile: Any) -> UserResponse:
         district=profile.district,
         village_city=profile.village_city,
         preferred_language=profile.preferred_language,
+        whatsapp_opt_in=bool(getattr(profile, "whatsapp_opt_in", False)),
         role=user.role,
         created_at=user.created_at,
         farm_name=profile.farm_name,
@@ -241,6 +244,27 @@ def get_optional_current_user(
     return get_current_user(credentials, mongo_auth, db)
 
 
+def _send_registration_whatsapp(
+    service: WhatsAppService,
+    payload: RegisterRequest,
+) -> bool:
+    if not payload.whatsapp_opt_in:
+        return False
+    if not service.is_configured:
+        logger.info("WhatsApp registration confirmation skipped because delivery is not configured.")
+        return False
+    try:
+        service.send_registration_confirmation(
+            payload.mobile_number,
+            payload.full_name,
+            payload.preferred_language,
+        )
+        return True
+    except WhatsAppServiceError:
+        logger.exception("Could not send the AgriAI registration WhatsApp confirmation.")
+        return False
+
+
 @router.post(
     "/register",
     response_model=RegisterResponse,
@@ -250,7 +274,7 @@ def register(
     payload: RegisterRequest,
     mongo_auth: Annotated[MongoAuthService | None, Depends(get_mongo_auth)],
     db: Session = Depends(get_db),
-    email_service: EmailService = Depends(get_email_service),
+    whatsapp_service: WhatsAppService = Depends(get_whatsapp_service),
 ) -> RegisterResponse:
     if mongo_auth is not None:
         user_doc, profile_doc = mongo_auth.create_user_and_profile(
@@ -262,12 +286,15 @@ def register(
             state=payload.state,
             district=payload.district,
             village_city=payload.village_city,
-            preferred_language=payload.preferred_language
+            preferred_language=payload.preferred_language,
+            whatsapp_opt_in=payload.whatsapp_opt_in,
         )
         user_response = _as_user_response(user_doc, profile_doc)
+        whatsapp_sent = _send_registration_whatsapp(whatsapp_service, payload)
         return RegisterResponse(
             **user_response.model_dump(),
             welcome_email_sent=False,
+            whatsapp_confirmation_sent=whatsapp_sent,
         )
 
     if db.query(User.id).filter(User.email == payload.email).first():
@@ -301,6 +328,7 @@ def register(
                 district=payload.district,
                 village_city=payload.village_city,
                 preferred_language=payload.preferred_language,
+                whatsapp_opt_in=payload.whatsapp_opt_in,
             )
         )
         db.commit()
@@ -320,9 +348,11 @@ def register(
         )
     profile = db.get(FarmerProfile, user.id)
     user_response = _as_user_response(user, profile)
+    whatsapp_sent = _send_registration_whatsapp(whatsapp_service, payload)
     return RegisterResponse(
         **user_response.model_dump(),
         welcome_email_sent=False,
+        whatsapp_confirmation_sent=whatsapp_sent,
     )
 
 

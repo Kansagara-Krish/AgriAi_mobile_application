@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../components/animated_page_content.dart';
-import '../components/email_report_button.dart';
+import '../components/whatsapp_report_button.dart';
 import '../components/gradcam_viewer.dart';
 import '../constants/theme.dart';
 import '../models/diagnostic_models.dart';
@@ -247,7 +247,7 @@ class HistoryDetailsScreen extends StatelessWidget {
                 label: Text(l10n.historyViewOfficialPdf),
               ),
               const SizedBox(height: 12),
-              EmailReportButton(
+              WhatsAppReportButton(
                 sampleId: record.sampleId,
                 crop: localizedCrop(record.crop, l10n),
               ),

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frontend/components/email_report_button.dart';
+import 'package:frontend/components/whatsapp_report_button.dart';
 import 'package:frontend/l10n/app_localizations.dart';
 import 'package:frontend/providers/app_provider.dart';
 import 'package:frontend/screens/forgot_password_screen.dart';
@@ -244,13 +244,13 @@ void main() {
     },
   );
 
-  testWidgets('email report button requires confirmation before sending PDF', (
+  testWidgets('WhatsApp report button requires confirmation before sending PDF', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
     final storage = StorageService();
     await storage.init();
-    final fakeApi = _FakeEmailApiService(baseUrl: storage.getBaseUrl());
+    final fakeApi = _FakeWhatsAppApiService(baseUrl: storage.getBaseUrl());
     final fakeAuth = _DelayedAuthService(apiService: fakeApi);
     final provider = AppProvider(
       storageService: storage,
@@ -265,6 +265,8 @@ void main() {
       'id': 1,
       'full_name': 'Test Farmer',
       'email': 'farmer@example.com',
+      'mobile_number': '919876543210',
+      'whatsapp_opt_in': true,
     });
     await loginFuture;
 
@@ -272,25 +274,25 @@ void main() {
       appWithProvider(
         provider,
         const Scaffold(
-          body: EmailReportButton(sampleId: 'SMP-1234', crop: 'Guava'),
+          body: WhatsAppReportButton(sampleId: 'SMP-1234', crop: 'Guava'),
         ),
       ),
     );
 
-    await tester.tap(find.text('Email report to my account'));
+    await tester.tap(find.text('Send report on WhatsApp'));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
-    expect(find.textContaining('farmer@example.com'), findsOneWidget);
+    expect(find.textContaining('919876543210'), findsOneWidget);
 
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(fakeApi.emailedSampleIds, isEmpty);
+    expect(fakeApi.whatsappSampleIds, isEmpty);
 
-    await tester.tap(find.text('Email report to my account'));
+    await tester.tap(find.text('Send report on WhatsApp'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Send Email'));
+    await tester.tap(find.text('Send report on WhatsApp').last);
     await tester.pumpAndSettle();
-    expect(fakeApi.emailedSampleIds, ['SMP-1234']);
+    expect(fakeApi.whatsappSampleIds, ['SMP-1234']);
   });
 
   testWidgets(
@@ -332,14 +334,14 @@ void main() {
   );
 }
 
-class _FakeEmailApiService extends ApiService {
-  _FakeEmailApiService({required super.baseUrl});
+class _FakeWhatsAppApiService extends ApiService {
+  _FakeWhatsAppApiService({required super.baseUrl});
 
-  final List<String> emailedSampleIds = [];
+  final List<String> whatsappSampleIds = [];
 
   @override
-  Future<void> emailMyReport(String recordId) async {
-    emailedSampleIds.add(recordId);
+  Future<void> sendMyReportOnWhatsApp(String recordId) async {
+    whatsappSampleIds.add(recordId);
   }
 }
 

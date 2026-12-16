@@ -15,6 +15,7 @@ class RegisterRequest(BaseModel):
     district: str | None = Field(default=None, max_length=100)
     village_city: str | None = Field(default=None, max_length=120)
     preferred_language: Literal["en", "gu", "hi"] = "en"
+    whatsapp_opt_in: bool = False
 
     @field_validator("full_name", "country", "state", "district", "village_city")
     @classmethod
@@ -126,6 +127,7 @@ class UserResponse(BaseModel):
     full_name: str
     email: str
     mobile_number: str
+    whatsapp_opt_in: bool = False
     country: str
     state: str
     district: str | None
@@ -141,7 +143,8 @@ class UserResponse(BaseModel):
 
 
 class RegisterResponse(UserResponse):
-    welcome_email_sent: bool
+    welcome_email_sent: bool = False
+    whatsapp_confirmation_sent: bool = False
 
 
 class PasswordResetResponse(BaseModel):
@@ -152,6 +155,7 @@ class FarmerProfileUpdate(BaseModel):
     full_name: str | None = Field(default=None, min_length=1, max_length=120)
     email: str | None = Field(default=None, min_length=3, max_length=254)
     mobile_number: str | None = Field(default=None, min_length=10, max_length=20)
+    whatsapp_opt_in: bool = False
     country: str | None = Field(default=None, min_length=1, max_length=80)
     state: str | None = Field(default=None, min_length=1, max_length=100)
     district: str | None = Field(default=None, max_length=100)

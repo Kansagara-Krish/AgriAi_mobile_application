@@ -22,8 +22,10 @@ from app.api.deps import (
     get_kb_service,
     get_fertilizer_ml_service,
     get_integration_service,
-    get_email_service,
-    get_report_service
+    get_report_service,
+    get_whatsapp_service,
+    get_farm_guidance_service,
+    get_weather_service,
 )
 from app.models.db_models import FarmerProfile
 from app.schemas.diagnostic import (
@@ -44,7 +46,9 @@ from app.services.soil_service import SoilHealthService
 from app.services.fertilizer_service import AgronomicKnowledgeBase, FertilizerMLModel
 from app.services.integration_service import MultimodalIntegrationService
 from app.services.report_service import ReportService
-from app.services.email_service import EmailService, EmailServiceError
+from app.services.whatsapp_service import WhatsAppService, WhatsAppServiceError
+from app.services.farm_guidance_service import FarmGuidanceService
+from app.services.open_meteo_service import OpenMeteoService
 from app.services.disease_labels import DISEASE_DISPLAY_NAMES
 
 router = APIRouter()
@@ -203,6 +207,49 @@ def list_crops():
         "total_crops": len(SUPPORTED_CROPS),
         "crops": [_crop_payload(crop) for crop in SUPPORTED_CROPS]
     }
+
+
+@router.get("/farm/planner", tags=["Farm Planner"])
+def get_farm_planner(
+    crop: Optional[str] = Query(None, description="A crop already saved in the farmer profile"),
+    current: tuple[Any, dict] = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    guidance_service: FarmGuidanceService = Depends(get_farm_guidance_service),
+    weather_service: OpenMeteoService = Depends(get_weather_service),
+):
+    """Returns the signed-in farmer's calendar, pest guide, and local forecast."""
+    target = current[0]
+    if isinstance(target, tuple) and len(target) == 2 and isinstance(target[0], dict):
+        profile = target[1]
+    else:
+        identity = extract_user_identity(target)
+        profile = db.get(FarmerProfile, identity.id)
+    if profile is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="farmer_profile_missing")
+
+    get_value = profile.get if isinstance(profile, dict) else lambda key: getattr(profile, key, None)
+    result = guidance_service.build(
+        crops=get_value("crops_cultivated"),
+        language=get_value("preferred_language"),
+        selected_crop=crop,
+    )
+    result["location"] = ", ".join(
+        str(value).strip()
+        for value in (get_value("village_city"), get_value("district"), get_value("state"), get_value("country"))
+        if value and str(value).strip()
+    )
+    weather = weather_service.get_forecast(
+        village=get_value("village_city"),
+        district=get_value("district"),
+        state=get_value("state"),
+        country=get_value("country"),
+        language=result["language"],
+    )
+    result["weather_status"] = weather["status"]
+    result["weather"] = weather if weather["status"] == "available" else None
+    result["weather_alerts"] = weather.get("alerts", [])
+    result["weather_message"] = weather.get("message")
+    return result
 
 
 @router.get("/models/status", response_model=ModelStatusResponse, tags=["System"])
@@ -831,130 +878,64 @@ def download_pdf_report(
     )
 
 
-@router.post("/reports/{record_id}/email", tags=["Reports"])
-def email_pdf_report(
+@router.post("/reports/{record_id}/whatsapp", tags=["Reports"])
+def whatsapp_pdf_report(
     record_id: str,
     current: tuple[Any, dict] = Depends(get_current_user),
     db: Session = Depends(get_db),
     report_svc: ReportService = Depends(get_report_service),
-    email_service: EmailService = Depends(get_email_service),
+    whatsapp_service: WhatsAppService = Depends(get_whatsapp_service),
 ):
-    """Emails an owned diagnostic report PDF to the signed-in farmer."""
+    """Uploads an owned diagnostic PDF directly to Meta and sends it to WhatsApp."""
     identity = extract_user_identity(current[0])
     repo = get_diagnosis_repo(db)
-    record = None
-    if record_id.isdigit():
-        record = repo.get_report_by_id(int(record_id))
+    record = repo.get_report_by_id(int(record_id)) if record_id.isdigit() else None
     if not record:
         record = repo.get_report_by_sample_id(record_id)
-    if not record:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="report_not_found",
-        )
-    try:
-        owner_id = int(record.get("user_id"))
-    except (TypeError, ValueError):
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="report_not_found",
-        )
-    if owner_id != int(identity.id):
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="report_not_found",
-        )
-    if not email_service.is_configured:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="email_service_not_configured",
-        )
+    if not record or str(record.get("user_id")) != str(identity.id):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="report_not_found")
 
-    pdf_filename = record.get("report_pdf_filename") or (
-        f"report_{record.get('sample_id')}.pdf"
-    )
+    farmer_details = _report_farmer_context(current, db)[1]
+    if not farmer_details.get("whatsapp_opt_in"):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="whatsapp_consent_required")
+    mobile_number = farmer_details.get("mobile_number")
+    if not mobile_number:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="whatsapp_number_missing")
+    if not whatsapp_service.is_configured:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="whatsapp_service_not_configured")
+
+    pdf_filename = record.get("report_pdf_filename") or f"report_{record.get('sample_id')}.pdf"
     if Path(pdf_filename).name != pdf_filename or not pdf_filename.lower().endswith(".pdf"):
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="report_not_found",
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="report_not_found")
     reports_root = settings.REPORTS_DIR.resolve()
     pdf_path = (reports_root / pdf_filename).resolve()
     try:
         pdf_path.relative_to(reports_root)
     except ValueError:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="report_not_found",
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="report_not_found")
 
     if not pdf_path.is_file():
         try:
-            pdf_path = report_svc.generate_pdf_report(
-                record,
-                output_filename=pdf_filename,
-            ).resolve()
+            pdf_path = report_svc.generate_pdf_report(record, output_filename=pdf_filename).resolve()
+            pdf_path.relative_to(reports_root)
         except Exception as error:
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail="report_generation_failed",
-            ) from error
-    try:
-        pdf_path.relative_to(reports_root)
-    except ValueError:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="report_not_found",
-        )
+            raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="report_generation_failed") from error
+    if not pdf_path.is_file() or pdf_path.stat().st_size <= 0 or pdf_path.stat().st_size > 16 * 1024 * 1024:
+        raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail="report_media_size_invalid")
 
     try:
-        file_size = pdf_path.stat().st_size
-        if file_size <= 0 or file_size > settings.EMAIL_MAX_ATTACHMENT_BYTES:
-            raise HTTPException(
-                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-                detail="report_attachment_size_invalid",
-            )
-        image_kwargs: dict[str, Any] = {}
-        image_filename = record.get("image_filename")
-        if (
-            isinstance(image_filename, str)
-            and image_filename
-            and Path(image_filename).name == image_filename
-        ):
-            uploads_root = settings.UPLOADS_DIR.resolve()
-            image_path = (uploads_root / image_filename).resolve()
-            try:
-                image_path.relative_to(uploads_root)
-                if image_path.is_file():
-                    image_size = image_path.stat().st_size
-                    if 0 < image_size and (file_size + image_size) <= settings.EMAIL_MAX_ATTACHMENT_BYTES:
-                        image_kwargs = {
-                            "image_filename": image_filename,
-                            "image_bytes": image_path.read_bytes(),
-                        }
-            except (ValueError, OSError):
-                pass
-
-        farmer_details = _report_farmer_context(current, db)[1]
-        email_service.send_report_pdf(
-            recipient=identity.email,
+        whatsapp_service.send_report_pdf(
+            recipient=mobile_number,
             farmer_name=farmer_details.get("full_name", "Farmer"),
             sample_id=str(record.get("sample_id", record_id)),
-            crop=str(record.get("crop", "diagnostic report")),
             pdf_filename=pdf_filename,
             pdf_bytes=pdf_path.read_bytes(),
-            **image_kwargs,
+            preferred_language=farmer_details.get("preferred_language", "en"),
         )
-    except EmailServiceError as error:
-        logger.exception("Could not deliver a farmer diagnostic report email.")
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="email_delivery_failed",
-        ) from error
+    except WhatsAppServiceError as error:
+        logger.exception("Could not deliver a farmer diagnostic WhatsApp report.")
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="whatsapp_delivery_failed") from error
     except OSError as error:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="report_read_failed",
-        ) from error
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="report_read_failed") from error
 
     return {"status": "sent"}

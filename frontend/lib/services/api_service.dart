@@ -6,8 +6,8 @@ import 'package:http_parser/http_parser.dart';
 
 import '../models/diagnostic_models.dart';
 
-class ReportEmailException implements Exception {
-  const ReportEmailException(this.code);
+class WhatsAppReportException implements Exception {
+  const WhatsAppReportException(this.code);
 
   final String code;
 }
@@ -161,6 +161,29 @@ class ApiService {
       return json.decode(response.body) as Map<String, dynamic>;
     }
     throw Exception('Failed to fetch model status: ${response.statusCode}');
+  }
+
+  Future<Map<String, dynamic>> getFarmPlanner({String? crop}) async {
+    final token = authToken;
+    if (token == null || token.isEmpty) {
+      throw StateError('Authentication is required to open the Farm Planner.');
+    }
+    _requireSecureCredentialTransport();
+    final uri = Uri.parse('$baseUrl/farm/planner').replace(
+      queryParameters: crop == null || crop.trim().isEmpty
+          ? null
+          : {'crop': crop.trim()},
+    );
+    final response = await _responseWithoutRedirect(
+      'GET',
+      uri,
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 15));
+    if (response.statusCode == 200) {
+      final decoded = json.decode(utf8.decode(response.bodyBytes));
+      if (decoded is Map<String, dynamic>) return decoded;
+    }
+    throw Exception('Failed to load the Farm Planner (${response.statusCode}).');
   }
 
   Future<List<CropModel>> getCrops() async {
@@ -602,20 +625,20 @@ class ApiService {
     );
   }
 
-  Future<void> emailMyReport(String recordId) async {
+  Future<void> sendMyReportOnWhatsApp(String recordId) async {
     final token = authToken;
     if (token == null || token.isEmpty) {
-      throw StateError('Authentication is required to email a report.');
+      throw StateError('Authentication is required to send a report on WhatsApp.');
     }
     _requireSecureCredentialTransport();
     final response = await _responseWithoutRedirect(
       'POST',
-      Uri.parse('$baseUrl/reports/${Uri.encodeComponent(recordId)}/email'),
+      Uri.parse('$baseUrl/reports/${Uri.encodeComponent(recordId)}/whatsapp'),
       headers: {'Authorization': 'Bearer $token'},
-    ).timeout(const Duration(seconds: 20));
+    ).timeout(const Duration(seconds: 90));
     if (response.statusCode == 200) return;
 
-    var code = 'report_email_failed';
+    var code = 'whatsapp_delivery_failed';
     try {
       final decoded = json.decode(utf8.decode(response.bodyBytes));
       if (decoded is Map<String, dynamic> && decoded['detail'] != null) {
@@ -624,7 +647,7 @@ class ApiService {
     } on FormatException {
       // Keep the generic error code for non-JSON responses.
     }
-    throw ReportEmailException(code);
+    throw WhatsAppReportException(code);
   }
 
   void _requireSecureCredentialTransport() {

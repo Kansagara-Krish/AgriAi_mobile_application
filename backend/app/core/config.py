@@ -35,7 +35,14 @@ class Settings(BaseSettings):
     EMAIL_RESET_CODE_MAX_ATTEMPTS: int = 5
     EMAIL_RESET_RESEND_COOLDOWN_SECONDS: int = 60
     EMAIL_MAX_ATTACHMENT_BYTES: int = 10 * 1024 * 1024
-    
+
+    # Meta WhatsApp Business Cloud API
+    META_WHATSAPP_ACCESS_TOKEN: str = ""
+    META_WHATSAPP_PHONE_NUMBER_ID: str = ""
+    META_WHATSAPP_API_VERSION: str = "v27.0"
+    META_WHATSAPP_REGISTRATION_TEMPLATE: str = "agriai_registration_success"
+    META_WHATSAPP_REPORT_TEMPLATE: str = "agriai_diagnostic_report"
+
     # Model Artifact Paths
     CNN_SAVEDMODEL_DIR: Path = TRAINED_MODELS_DIR / "cnn" / "efficientnetb0_savedmodel"
     CNN_LABELS_PATH: Path = TRAINED_MODELS_DIR / "cnn" / "label_encoding.json"

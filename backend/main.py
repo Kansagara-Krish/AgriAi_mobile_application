@@ -95,7 +95,6 @@ app.add_middleware(
 
 # Static file mounts for images and generated PDF reports
 app.mount("/uploads", StaticFiles(directory=settings.UPLOADS_DIR), name="uploads")
-app.mount("/reports", StaticFiles(directory=settings.REPORTS_DIR), name="reports")
 
 # Register API routes
 app.include_router(api_router, prefix=settings.API_V1_PREFIX)

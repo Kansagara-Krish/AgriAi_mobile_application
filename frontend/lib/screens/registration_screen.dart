@@ -37,6 +37,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   final _villageController = TextEditingController();
   final _villageFocusNode = FocusNode();
   bool _passwordVisible = false;
+  bool _whatsappOptIn = false;
   String? _errorCode;
   String? _errorMessage;
 
@@ -72,10 +73,11 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     final provider = context.read<AppProvider>();
     final l10n = AppLocalizations.of(context)!;
     try {
-      await provider.register({
+      final registration = await provider.register({
         'full_name': _nameController.text.trim(),
         'email': _emailController.text.trim(),
         'mobile_number': _mobileController.text.trim(),
+        'whatsapp_opt_in': _whatsappOptIn.toString(),
         'password': _passwordController.text,
         'country': _countryController.text.trim(),
         'state': _stateController.text.trim(),
@@ -88,8 +90,14 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         MaterialPageRoute(builder: (_) => const LoginScreen()),
         (_) => false,
       );
+      final confirmationSent = registration['whatsapp_confirmation_sent'] == true;
+      final successMessage = confirmationSent
+          ? l10n.authRegistrationSuccessWhatsapp
+          : _whatsappOptIn
+              ? l10n.authRegistrationSuccessWhatsAppPending
+              : l10n.authRegistrationSuccess;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.authRegistrationSuccess)),
+        SnackBar(content: Text(successMessage)),
       );
     } on AuthException catch (error) {
       if (!mounted) return;
@@ -221,7 +229,18 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 8),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: _whatsappOptIn,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  onChanged: (value) => setState(() => _whatsappOptIn = value ?? false),
+                  title: Text(
+                    l10n.authWhatsappOptIn,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+                const SizedBox(height: 8),
                 TextFormField(
                   controller: _passwordController,
                   focusNode: _passwordFocusNode,

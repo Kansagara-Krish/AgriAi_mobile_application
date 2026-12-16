@@ -11,6 +11,7 @@ import '../components/agri_floating_bottom_bar.dart';
 import '../components/agri_adaptive_header.dart';
 import '../components/agri_app_drawer.dart';
 import '../components/dashboard_welcome_toast.dart';
+import '../components/farm_planner_entry_card.dart';
 import 'main_navigation_shell.dart';
 import 'leaf_disease_screen.dart';
 import 'soil_form_screen.dart';
@@ -19,6 +20,7 @@ import 'history_screen.dart';
 import 'history_details_screen.dart';
 import 'crop_library_screen.dart';
 import 'chat_screen.dart';
+import 'farm_planner_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -138,6 +140,17 @@ class _DashboardScreenState extends State<DashboardScreen>
                   AnimatedPageContent(
                     delay: const Duration(milliseconds: 90),
                     child: _buildChatCard(context, l10n),
+                  ),
+                  const SizedBox(height: 16),
+                  AnimatedPageContent(
+                    delay: const Duration(milliseconds: 130),
+                    child: FarmPlannerEntryCard(
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const FarmPlannerScreen(),
+                        ),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 24),
 

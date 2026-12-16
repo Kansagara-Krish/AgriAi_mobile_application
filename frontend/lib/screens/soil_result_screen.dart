@@ -5,7 +5,7 @@ import '../constants/theme.dart';
 import '../models/diagnostic_models.dart';
 import '../providers/app_provider.dart';
 import '../components/animated_page_content.dart';
-import '../components/email_report_button.dart';
+import '../components/whatsapp_report_button.dart';
 import '../services/tts_service.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/display_value_localizer.dart';
@@ -591,7 +591,7 @@ class _SoilResultScreenState extends State<SoilResultScreen> {
                   label: Text(l10n.commonViewReport),
                 ),
                 const SizedBox(height: 12),
-                EmailReportButton(
+                WhatsAppReportButton(
                   sampleId: result.sampleId!,
                   crop: localizedCrop(result.crop, l10n),
                 ),

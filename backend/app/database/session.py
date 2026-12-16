@@ -142,10 +142,30 @@ def migrate_mobile_number_uniqueness(database_engine=engine):
         ) from error
 
 
+
+def migrate_whatsapp_opt_in(database_engine=engine):
+    """Add the WhatsApp notification consent flag to existing SQLite profiles."""
+    if database_engine.dialect.name != "sqlite":
+        return
+    if "farmer_profiles" not in inspect(database_engine).get_table_names():
+        return
+    with database_engine.connect() as connection:
+        columns = {
+            column[1]
+            for column in connection.exec_driver_sql("PRAGMA table_info(farmer_profiles)")
+        }
+    if "whatsapp_opt_in" not in columns:
+        with database_engine.begin() as connection:
+            connection.exec_driver_sql(
+                "ALTER TABLE farmer_profiles ADD COLUMN whatsapp_opt_in BOOLEAN NOT NULL DEFAULT 0"
+            )
+
+
 def init_db():
     """Initializes tables in the SQLite database."""
     Base.metadata.create_all(bind=engine)
     migrate_legacy_auth_schema(engine)
+    migrate_whatsapp_opt_in(engine)
     migrate_mobile_number_uniqueness(engine)
     migrate_diagnosis_schema(engine)
 

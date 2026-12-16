@@ -14,7 +14,7 @@ import '../l10n/display_value_localizer.dart';
 import '../components/agri_floating_bottom_bar.dart';
 import '../components/agri_adaptive_header.dart';
 import '../components/agri_app_drawer.dart';
-import '../components/email_report_button.dart';
+import '../components/whatsapp_report_button.dart';
 import 'fertilizer_details_screen.dart';
 import 'pdf_viewer_screen.dart';
 import 'main_navigation_shell.dart';
@@ -830,7 +830,7 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
           label: Text(AppLocalizations.of(context)!.commonViewReport),
         ),
         const SizedBox(height: 12),
-        EmailReportButton(
+        WhatsAppReportButton(
           sampleId: res.sampleId,
           crop: localizedCrop(res.crop, l10n),
         ),

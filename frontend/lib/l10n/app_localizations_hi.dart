@@ -478,7 +478,27 @@ class AppLocalizationsHi extends AppLocalizations {
   String get authFullName => 'पूरा नाम';
 
   @override
-  String get authMobile => 'मोबाइल नंबर';
+  String get authMobile => 'व्हाट्सऐप नंबर';
+
+  @override
+  String get authWhatsappOptIn =>
+      'मैं WhatsApp पर पंजीकरण की पुष्टि और निदान रिपोर्ट प्राप्त करने के लिए सहमत हूँ।';
+
+  @override
+  String get profileWhatsappNotifications => 'WhatsApp सूचनाएँ';
+
+  @override
+  String get profileWhatsappNotificationsDescription =>
+      'AgriAI को इस नंबर पर पंजीकरण की पुष्टि और निदान PDF भेजने की अनुमति दें।';
+
+  @override
+  String get pdfWhatsAppConsentRequired =>
+      'रिपोर्ट भेजने से पहले प्रोफ़ाइल में WhatsApp सूचनाएँ चालू करें।';
+
+  @override
+  String pdfWhatsAppConfirm(Object crop, Object sampleId, Object number) {
+    return '$crop की निदान PDF (नमूना $sampleId) WhatsApp नंबर $number पर भेजें?';
+  }
 
   @override
   String get authConfirmPassword => 'पासवर्ड की पुष्टि करें';
@@ -549,6 +569,14 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get authRegistrationSuccess =>
       'खाता बन गया। जारी रखने के लिए साइन इन करें।';
+
+  @override
+  String get authRegistrationSuccessWhatsapp =>
+      'खाता बन गया और WhatsApp पुष्टि भेज दी गई। जारी रखने के लिए साइन इन करें।';
+
+  @override
+  String get authRegistrationSuccessWhatsAppPending =>
+      'खाता बन गया, लेकिन WhatsApp पुष्टि नहीं भेजी जा सकी। जारी रखने के लिए साइन इन करें.';
 
   @override
   String get authLoading => 'साइन इन हो रहा है...';
@@ -1008,17 +1036,17 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pdfDownloadOpen => 'आधिकारिक PDF डाउनलोड / खोलें';
 
   @override
-  String get pdfEmailReport => 'मेरे खाते पर रिपोर्ट ईमेल करें';
+  String get pdfEmailReport => 'WhatsApp पर रिपोर्ट भेजें';
 
   @override
-  String get pdfEmailSent => 'रिपोर्ट आपके पंजीकृत ईमेल पते पर भेज दी गई।';
+  String get pdfEmailSent => 'रिपोर्ट आपके WhatsApp नंबर पर भेज दी गई।';
 
   @override
-  String get pdfEmailNotConfigured => 'इस सर्वर पर ईमेल सेवा सेट नहीं है।';
+  String get pdfEmailNotConfigured => 'इस सर्वर पर WhatsApp सेवा सेट नहीं है।';
 
   @override
   String get pdfEmailFailed =>
-      'रिपोर्ट ईमेल नहीं हो सकी। कृपया बाद में फिर प्रयास करें।';
+      'रिपोर्ट WhatsApp पर नहीं भेजी जा सकी। कृपया बाद में फिर प्रयास करें।';
 
   @override
   String get prescriptionTitle => 'नुस्खे का विवरण';
@@ -1535,4 +1563,119 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get imageCrop => 'क्रॉप करें';
+
+  @override
+  String get farmPlannerTitle => 'फार्म प्लानर';
+
+  @override
+  String get farmPlannerSubtitle =>
+      'आपकी फसलों और मौसम के लिए स्थानीय मार्गदर्शन।';
+
+  @override
+  String get farmPlannerOpen => 'प्लानर खोलें';
+
+  @override
+  String get farmPlannerLoading => 'आपका फार्म प्लान तैयार हो रहा है…';
+
+  @override
+  String get farmPlannerLoadError =>
+      'खेत का प्लान लोड नहीं हो सका। इंटरनेट जाँचकर फिर कोशिश करें।';
+
+  @override
+  String get farmPlannerRetry => 'फिर कोशिश करें';
+
+  @override
+  String get farmPlannerWeatherTitle => 'स्थानीय मौसम चेतावनी';
+
+  @override
+  String get farmPlannerWeatherUnavailableTitle =>
+      'मौसम पूर्वानुमान उपलब्ध नहीं है';
+
+  @override
+  String get farmPlannerWeatherUnavailableBody =>
+      'थोड़ी देर बाद फिर कोशिश करें। फसल कैलेंडर और कीट मार्गदर्शन उपलब्ध हैं।';
+
+  @override
+  String get farmPlannerWeatherNoLocation =>
+      'स्थानीय मौसम पाने के लिए प्रोफ़ाइल में गाँव या शहर और जिला जोड़ें।';
+
+  @override
+  String get farmPlannerWeatherNotFound =>
+      'सहेजा गया स्थान नहीं मिला। प्रोफ़ाइल में गाँव, जिला और राज्य जाँचें।';
+
+  @override
+  String get farmPlannerWeatherPrivacyNotice =>
+      'पूर्वानुमान पाने के लिए आपका सहेजा गया गाँव/शहर और जिला Open-Meteo को भेजा जाता है।';
+
+  @override
+  String get farmPlannerWeatherSource =>
+      'मौसम डेटा: Open-Meteo.com · CC BY 4.0';
+
+  @override
+  String get farmPlannerWeatherUpdated => 'अपडेट';
+
+  @override
+  String get farmPlannerWeatherNow => 'अभी की स्थिति';
+
+  @override
+  String get farmPlannerWeatherOutlook => 'अगले 3 दिन';
+
+  @override
+  String get farmPlannerWeatherHigh => 'अधिकतम';
+
+  @override
+  String get farmPlannerWeatherLow => 'न्यूनतम';
+
+  @override
+  String get farmPlannerWeatherRain => 'बारिश';
+
+  @override
+  String get farmPlannerWeatherWind => 'हवा';
+
+  @override
+  String get farmPlannerWeatherHumidity => 'नमी';
+
+  @override
+  String get farmPlannerCopySource => 'स्रोत लिंक कॉपी करें';
+
+  @override
+  String get farmPlannerSourceCopied => 'स्रोत लिंक कॉपी किया गया';
+
+  @override
+  String get farmPlannerLocation => 'सहेजा गया खेत का स्थान';
+
+  @override
+  String get farmPlannerCalendarTitle => 'फसल कैलेंडर';
+
+  @override
+  String get farmPlannerSeasonNote =>
+      'मौसम का समय ज़िले, किस्म और वर्षा के अनुसार बदल सकता है। महत्वपूर्ण तारीखें स्थानीय रूप से जाँचें।';
+
+  @override
+  String get farmPlannerCurrentMonth => 'इस महीने';
+
+  @override
+  String get farmPlannerPestTitle => 'कीट और रोग निगरानी';
+
+  @override
+  String get farmPlannerWeeklyCheck => 'साप्ताहिक खेत जाँच';
+
+  @override
+  String get farmPlannerSigns => 'देखने योग्य संकेत';
+
+  @override
+  String get farmPlannerWhatToDo => 'अगले उपयोगी कदम';
+
+  @override
+  String get farmPlannerSources => 'मार्गदर्शन स्रोत';
+
+  @override
+  String get farmPlannerSelectCrop => 'सहेजी गई फसल चुनें';
+
+  @override
+  String get farmPlannerLatestDiagnosis => 'इस फसल का हाल का निदान';
+
+  @override
+  String get farmPlannerNoCrop =>
+      'इस प्लानर को आपके लिए उपयोगी बनाने हेतु प्रोफ़ाइल में समर्थित फसल जोड़ें।';
 }

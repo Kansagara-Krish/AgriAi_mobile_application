@@ -18,6 +18,9 @@ from app.services.llm_service import LocalLLMService
 from app.services.document_service import DocumentProcessingService
 from app.services.chat_service import ChatOrchestrationService
 from app.services.email_service import EmailService
+from app.services.whatsapp_service import WhatsAppService
+from app.services.farm_guidance_service import FarmGuidanceService
+from app.services.open_meteo_service import OpenMeteoService
 
 # Lazy-loaded singletons
 _cnn_service = None
@@ -31,6 +34,7 @@ _embedding_service = None
 _llm_service = None
 _document_service = None
 _chat_service = None
+_weather_service = None
 
 # Base dependencies (get_db re-exported from app.database.session)
 
@@ -178,3 +182,18 @@ def get_chat_service() -> ChatOrchestrationService:
 
 def get_email_service() -> EmailService:
     return EmailService()
+
+
+def get_whatsapp_service() -> WhatsAppService:
+    return WhatsAppService()
+
+
+def get_farm_guidance_service() -> FarmGuidanceService:
+    return FarmGuidanceService()
+
+
+def get_weather_service() -> OpenMeteoService:
+    global _weather_service
+    if _weather_service is None:
+        _weather_service = OpenMeteoService()
+    return _weather_service

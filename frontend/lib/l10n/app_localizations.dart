@@ -953,8 +953,38 @@ abstract class AppLocalizations {
   /// No description provided for @authMobile.
   ///
   /// In en, this message translates to:
-  /// **'Mobile number'**
+  /// **'WhatsApp number'**
   String get authMobile;
+
+  /// No description provided for @authWhatsappOptIn.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to receive my registration confirmation and diagnostic reports on WhatsApp.'**
+  String get authWhatsappOptIn;
+
+  /// No description provided for @profileWhatsappNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp notifications'**
+  String get profileWhatsappNotifications;
+
+  /// No description provided for @profileWhatsappNotificationsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow AgriAI to send registration confirmations and diagnostic PDFs to this number.'**
+  String get profileWhatsappNotificationsDescription;
+
+  /// No description provided for @pdfWhatsAppConsentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable WhatsApp notifications in your profile before sending reports.'**
+  String get pdfWhatsAppConsentRequired;
+
+  /// No description provided for @pdfWhatsAppConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the diagnostic PDF for {crop} (Sample {sampleId}) to WhatsApp number {number}?'**
+  String pdfWhatsAppConfirm(Object crop, Object sampleId, Object number);
 
   /// No description provided for @authConfirmPassword.
   ///
@@ -1087,6 +1117,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Account created. Sign in to continue.'**
   String get authRegistrationSuccess;
+
+  /// No description provided for @authRegistrationSuccessWhatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created and WhatsApp confirmation sent. Sign in to continue.'**
+  String get authRegistrationSuccessWhatsapp;
+
+  /// No description provided for @authRegistrationSuccessWhatsAppPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created, but the WhatsApp confirmation could not be sent. Sign in to continue.'**
+  String get authRegistrationSuccessWhatsAppPending;
 
   /// No description provided for @authLoading.
   ///
@@ -1871,25 +1913,25 @@ abstract class AppLocalizations {
   /// No description provided for @pdfEmailReport.
   ///
   /// In en, this message translates to:
-  /// **'Email report to my account'**
+  /// **'Send report on WhatsApp'**
   String get pdfEmailReport;
 
   /// No description provided for @pdfEmailSent.
   ///
   /// In en, this message translates to:
-  /// **'The report was emailed to your registered address.'**
+  /// **'The report was sent to your WhatsApp number.'**
   String get pdfEmailSent;
 
   /// No description provided for @pdfEmailNotConfigured.
   ///
   /// In en, this message translates to:
-  /// **'Email delivery is not configured on this server.'**
+  /// **'WhatsApp delivery is not configured on this server.'**
   String get pdfEmailNotConfigured;
 
   /// No description provided for @pdfEmailFailed.
   ///
   /// In en, this message translates to:
-  /// **'The report could not be emailed. Please try again later.'**
+  /// **'The report could not be sent on WhatsApp. Please try again later.'**
   String get pdfEmailFailed;
 
   /// No description provided for @prescriptionTitle.
@@ -2767,6 +2809,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Crop'**
   String get imageCrop;
+
+  /// No description provided for @farmPlannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Farm Planner'**
+  String get farmPlannerTitle;
+
+  /// No description provided for @farmPlannerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local guidance for your crops and growing season.'**
+  String get farmPlannerSubtitle;
+
+  /// No description provided for @farmPlannerOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open planner'**
+  String get farmPlannerOpen;
+
+  /// No description provided for @farmPlannerLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing your farm plan…'**
+  String get farmPlannerLoading;
+
+  /// No description provided for @farmPlannerLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load your farm plan. Check your connection and try again.'**
+  String get farmPlannerLoadError;
+
+  /// No description provided for @farmPlannerRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get farmPlannerRetry;
+
+  /// No description provided for @farmPlannerWeatherTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local weather alerts'**
+  String get farmPlannerWeatherTitle;
+
+  /// No description provided for @farmPlannerWeatherUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forecast not available'**
+  String get farmPlannerWeatherUnavailableTitle;
+
+  /// No description provided for @farmPlannerWeatherUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again in a moment. Your crop calendar and pest guide are still available.'**
+  String get farmPlannerWeatherUnavailableBody;
+
+  /// No description provided for @farmPlannerWeatherNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a village or city and district to your profile to get local weather.'**
+  String get farmPlannerWeatherNoLocation;
+
+  /// No description provided for @farmPlannerWeatherNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not match this saved location. Check the village, district, and state in your profile.'**
+  String get farmPlannerWeatherNotFound;
+
+  /// No description provided for @farmPlannerWeatherPrivacyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved village or city and district are sent to Open-Meteo to find this forecast.'**
+  String get farmPlannerWeatherPrivacyNotice;
+
+  /// No description provided for @farmPlannerWeatherSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather data: Open-Meteo.com · CC BY 4.0'**
+  String get farmPlannerWeatherSource;
+
+  /// No description provided for @farmPlannerWeatherUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get farmPlannerWeatherUpdated;
+
+  /// No description provided for @farmPlannerWeatherNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Current conditions'**
+  String get farmPlannerWeatherNow;
+
+  /// No description provided for @farmPlannerWeatherOutlook.
+  ///
+  /// In en, this message translates to:
+  /// **'3-day outlook'**
+  String get farmPlannerWeatherOutlook;
+
+  /// No description provided for @farmPlannerWeatherHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get farmPlannerWeatherHigh;
+
+  /// No description provided for @farmPlannerWeatherLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get farmPlannerWeatherLow;
+
+  /// No description provided for @farmPlannerWeatherRain.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain'**
+  String get farmPlannerWeatherRain;
+
+  /// No description provided for @farmPlannerWeatherWind.
+  ///
+  /// In en, this message translates to:
+  /// **'Wind'**
+  String get farmPlannerWeatherWind;
+
+  /// No description provided for @farmPlannerWeatherHumidity.
+  ///
+  /// In en, this message translates to:
+  /// **'Humidity'**
+  String get farmPlannerWeatherHumidity;
+
+  /// No description provided for @farmPlannerCopySource.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy source link'**
+  String get farmPlannerCopySource;
+
+  /// No description provided for @farmPlannerSourceCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Source link copied'**
+  String get farmPlannerSourceCopied;
+
+  /// No description provided for @farmPlannerLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved farm location'**
+  String get farmPlannerLocation;
+
+  /// No description provided for @farmPlannerCalendarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop calendar'**
+  String get farmPlannerCalendarTitle;
+
+  /// No description provided for @farmPlannerSeasonNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Season timing can vary by district, variety, and rainfall. Confirm important dates locally.'**
+  String get farmPlannerSeasonNote;
+
+  /// No description provided for @farmPlannerCurrentMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get farmPlannerCurrentMonth;
+
+  /// No description provided for @farmPlannerPestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pest and disease watch'**
+  String get farmPlannerPestTitle;
+
+  /// No description provided for @farmPlannerWeeklyCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly field check'**
+  String get farmPlannerWeeklyCheck;
+
+  /// No description provided for @farmPlannerSigns.
+  ///
+  /// In en, this message translates to:
+  /// **'Signs to look for'**
+  String get farmPlannerSigns;
+
+  /// No description provided for @farmPlannerWhatToDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Practical next steps'**
+  String get farmPlannerWhatToDo;
+
+  /// No description provided for @farmPlannerSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Source guidance'**
+  String get farmPlannerSources;
+
+  /// No description provided for @farmPlannerSelectCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a saved crop'**
+  String get farmPlannerSelectCrop;
+
+  /// No description provided for @farmPlannerLatestDiagnosis.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent diagnosis for this crop'**
+  String get farmPlannerLatestDiagnosis;
+
+  /// No description provided for @farmPlannerNoCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a supported crop in your profile to personalize this planner.'**
+  String get farmPlannerNoCrop;
 }
 
 class _AppLocalizationsDelegate

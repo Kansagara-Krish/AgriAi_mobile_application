@@ -6,7 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 import '../services/api_service.dart';
 
-Future<bool> confirmAndSendReportEmail({
+Future<bool> confirmAndSendReportWhatsApp({
   required BuildContext context,
   required String sampleId,
   required String crop,
@@ -25,14 +25,19 @@ Future<bool> confirmAndSendReportEmail({
     return false;
   }
 
-  final email = provider.currentUser?['email']?.toString() ?? 'your registered email';
+  final user = provider.currentUser ?? const <String, dynamic>{};
+  final number = user['mobile_number']?.toString() ?? '';
+  if (user['whatsapp_opt_in'] != true) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.pdfWhatsAppConsentRequired), backgroundColor: AppTheme.alertRed),
+    );
+    return false;
+  }
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
       title: Text(l10n.pdfEmailReport),
-      content: Text(
-        'Send the diagnostic PDF report for $crop (Sample $sampleId) to $email?',
-      ),
+      content: Text(l10n.pdfWhatsAppConfirm(crop, sampleId, number)),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -41,7 +46,7 @@ Future<bool> confirmAndSendReportEmail({
         ElevatedButton.icon(
           onPressed: () => Navigator.of(dialogContext).pop(true),
           icon: const Icon(Icons.send_outlined),
-          label: const Text('Send Email'),
+          label: Text(l10n.pdfEmailReport),
         ),
       ],
     ),
@@ -54,7 +59,7 @@ Future<bool> confirmAndSendReportEmail({
   onSendingStarted?.call();
 
   try {
-    await provider.apiService.emailMyReport(sampleId);
+    await provider.apiService.sendMyReportOnWhatsApp(sampleId);
     if (!context.mounted) return true;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -63,11 +68,13 @@ Future<bool> confirmAndSendReportEmail({
       ),
     );
     return true;
-  } on ReportEmailException catch (error) {
+  } on WhatsAppReportException catch (error) {
     if (!context.mounted) return false;
-    final message = error.code == 'email_service_not_configured'
-        ? l10n.pdfEmailNotConfigured
-        : l10n.pdfEmailFailed;
+    final message = switch (error.code) {
+      'whatsapp_service_not_configured' => l10n.pdfEmailNotConfigured,
+      'whatsapp_consent_required' => l10n.pdfWhatsAppConsentRequired,
+      _ => l10n.pdfEmailFailed,
+    };
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message), backgroundColor: AppTheme.alertRed),
     );
@@ -93,26 +100,26 @@ Future<bool> confirmAndSendReportEmail({
   }
 }
 
-class EmailReportButton extends StatefulWidget {
+class WhatsAppReportButton extends StatefulWidget {
   final String sampleId;
   final String crop;
 
-  const EmailReportButton({
+  const WhatsAppReportButton({
     super.key,
     required this.sampleId,
     required this.crop,
   });
 
   @override
-  State<EmailReportButton> createState() => _EmailReportButtonState();
+  State<WhatsAppReportButton> createState() => _WhatsAppReportButtonState();
 }
 
-class _EmailReportButtonState extends State<EmailReportButton> {
+class _WhatsAppReportButtonState extends State<WhatsAppReportButton> {
   bool _isSending = false;
 
   Future<void> _handlePressed() async {
     try {
-      await confirmAndSendReportEmail(
+      await confirmAndSendReportWhatsApp(
         context: context,
         sampleId: widget.sampleId,
         crop: widget.crop,
@@ -145,7 +152,7 @@ class _EmailReportButtonState extends State<EmailReportButton> {
               height: 18,
               child: CircularProgressIndicator(strokeWidth: 2),
             )
-          : const Icon(Icons.email_outlined),
+          : const Icon(Icons.chat_outlined),
       label: Text(l10n.pdfEmailReport),
     );
   }

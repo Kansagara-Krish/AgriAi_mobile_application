@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
 import '../components/animated_page_content.dart';
-import '../components/email_report_button.dart';
+import '../components/whatsapp_report_button.dart';
 import '../providers/app_provider.dart';
 import '../constants/theme.dart';
 import '../l10n/app_localizations.dart';
@@ -35,7 +35,7 @@ class PdfViewerScreen extends StatefulWidget {
 
 class _PdfViewerScreenState extends State<PdfViewerScreen> {
   bool _isDownloading = false;
-  bool _isEmailing = false;
+  bool _isSendingWhatsApp = false;
   String? _savedPath;
 
   Future<http.Response> _getWithoutRedirect(
@@ -145,18 +145,18 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
     );
   }
 
-  Future<void> _emailReport(AppProvider provider, AppLocalizations l10n) async {
+  Future<void> _sendReportWhatsApp(AppProvider provider, AppLocalizations l10n) async {
     try {
-      await confirmAndSendReportEmail(
+      await confirmAndSendReportWhatsApp(
         context: context,
         sampleId: widget.sampleId,
         crop: localizedCrop(widget.crop, l10n),
         onSendingStarted: () {
-          if (mounted) setState(() => _isEmailing = true);
+          if (mounted) setState(() => _isSendingWhatsApp = true);
         },
       );
     } finally {
-      if (mounted && _isEmailing) setState(() => _isEmailing = false);
+      if (mounted && _isSendingWhatsApp) setState(() => _isSendingWhatsApp = false);
     }
   }
 
@@ -296,16 +296,16 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
               if (provider.isAuthenticated) ...[
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
-                  onPressed: _isEmailing
+                  onPressed: _isSendingWhatsApp
                       ? null
-                      : () => _emailReport(provider, l10n),
-                  icon: _isEmailing
+                      : () => _sendReportWhatsApp(provider, l10n),
+                  icon: _isSendingWhatsApp
                       ? const SizedBox(
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(Icons.email_outlined),
+                      : const Icon(Icons.chat_outlined),
                   label: Text(l10n.pdfEmailReport),
                 ),
               ],

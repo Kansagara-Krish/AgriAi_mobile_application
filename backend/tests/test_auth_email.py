@@ -5,7 +5,7 @@ import pytest
 from fastapi import HTTPException
 
 from app.api.auth_routes import forgot_password, register, reset_password, verify_reset_code
-from app.api.routes import email_pdf_report
+from app.api.routes import whatsapp_pdf_report
 from app.core.config import settings
 from app.database.repository import SqliteDiagnosisRepository
 from app.models.db_models import (
@@ -27,6 +27,7 @@ from app.services.auth_service import (
 )
 from app.services.email_service import EmailDeliveryError
 from app.services.email_service import EmailService
+from app.services.whatsapp_service import WhatsAppService
 
 
 class FakeEmailService:
@@ -51,6 +52,20 @@ class FakeEmailService:
     def send_report_pdf(self, **message):
         if self.fail:
             raise EmailDeliveryError("mail unavailable")
+        self.report_messages.append(message)
+
+
+class FakeWhatsAppService:
+    is_configured = True
+
+    def __init__(self):
+        self.registration_messages = []
+        self.report_messages = []
+
+    def send_registration_confirmation(self, recipient, farmer_name, preferred_language="en"):
+        self.registration_messages.append((recipient, farmer_name, preferred_language))
+
+    def send_report_pdf(self, **message):
         self.report_messages.append(message)
 
 
@@ -171,7 +186,7 @@ def test_forgot_password_does_not_disclose_unknown_email(db_session):
     )
 
 
-def test_email_report_requires_owner_and_attaches_pdf(db_session, tmp_path, monkeypatch):
+def test_whatsapp_report_requires_owner_and_uploads_pdf(db_session, tmp_path, monkeypatch):
     user, profile = create_farmer(db_session, email="report-test@example.com")
     other_user, _ = create_farmer(db_session, email="other-report@example.com")
     report_path = tmp_path / "report_sample-email.pdf"
@@ -188,30 +203,38 @@ def test_email_report_requires_owner_and_attaches_pdf(db_session, tmp_path, monk
             "user_id": user.id,
         }
     )
-    mailer = FakeEmailService()
+    profile.whatsapp_opt_in = True
+    db_session.commit()
+    whatsapp = FakeWhatsAppService()
+    current = (user, {
+        "full_name": profile.full_name,
+        "mobile_number": profile.mobile_number,
+        "whatsapp_opt_in": True,
+        "preferred_language": "en",
+    })
 
     with pytest.raises(HTTPException) as error:
-        email_pdf_report(
+        whatsapp_pdf_report(
             "sample-email",
             (other_user, {}),
             db_session,
             None,
-            mailer,
+            whatsapp,
         )
     assert error.value.status_code == 404
-    assert mailer.report_messages == []
+    assert whatsapp.report_messages == []
 
-    result = email_pdf_report(
+    result = whatsapp_pdf_report(
         "sample-email",
-        (user, {}),
+        current,
         db_session,
         None,
-        mailer,
+        whatsapp,
     )
     assert result == {"status": "sent"}
-    assert mailer.report_messages[0]["recipient"] == user.email
-    assert mailer.report_messages[0]["farmer_name"] == profile.full_name
-    assert mailer.report_messages[0]["pdf_bytes"] == b"%PDF-1.7 test"
+    assert whatsapp.report_messages[0]["recipient"] == profile.mobile_number
+    assert whatsapp.report_messages[0]["farmer_name"] == profile.full_name
+    assert whatsapp.report_messages[0]["pdf_bytes"] == b"%PDF-1.7 test"
 
 
 def test_password_reset_cooldown_does_not_send_a_second_code(db_session):
@@ -333,7 +356,7 @@ def test_verify_reset_code_validates_before_password_reset(db_session):
     assert db_session.get(PasswordResetToken, user.id) is None
 
 
-def test_email_report_generates_pdf_with_real_captured_image_and_attaches_both(
+def test_whatsapp_report_generates_pdf_with_real_captured_image(
     db_session, tmp_path, monkeypatch
 ):
     from io import BytesIO
@@ -354,6 +377,8 @@ def test_email_report_generates_pdf_with_real_captured_image_and_attaches_both(
     img_path.write_bytes(img_bytes)
 
     user, profile = create_farmer(db_session, email="leaf-report@example.com")
+    profile.whatsapp_opt_in = True
+    db_session.commit()
     repo = SqliteDiagnosisRepository(db_session)
     repo.create(
         {
@@ -375,25 +400,29 @@ def test_email_report_generates_pdf_with_real_captured_image_and_attaches_both(
         }
     )
 
-    mailer = FakeEmailService()
-    result = email_pdf_report(
+    whatsapp = FakeWhatsAppService()
+    result = whatsapp_pdf_report(
         "SMP-LEAF123",
-        (user, {}),
+        (user, {
+            "full_name": profile.full_name,
+            "mobile_number": profile.mobile_number,
+            "whatsapp_opt_in": True,
+            "preferred_language": "en",
+        }),
         db_session,
         ReportService(),
-        mailer,
+        whatsapp,
     )
     assert result == {"status": "sent"}
-    assert len(mailer.report_messages) == 1
-    sent = mailer.report_messages[0]
-    assert sent["recipient"] == "leaf-report@example.com"
+    assert len(whatsapp.report_messages) == 1
+    sent = whatsapp.report_messages[0]
+    assert sent["recipient"] == profile.mobile_number
     assert sent["pdf_filename"] == "report_SMP-LEAF123.pdf"
     assert sent["pdf_bytes"].startswith(b"%PDF-")
-    assert sent["image_filename"] == "captured_leaf.jpg"
-    assert sent["image_bytes"] == img_bytes
+    assert sent["sample_id"] == "SMP-LEAF123"
 
 
-def test_end_to_end_auth_reset_predict_and_email_workflow(
+def test_end_to_end_auth_reset_predict_and_whatsapp_workflow(
     db_session, tmp_path, monkeypatch
 ):
     from io import BytesIO
@@ -405,6 +434,7 @@ def test_end_to_end_auth_reset_predict_and_email_workflow(
         get_diagnosis_repo,
         get_email_service,
         get_mongo_auth,
+        get_whatsapp_service,
     )
     from app.api import routes as api_routes
     from app.database.session import get_db
@@ -417,6 +447,7 @@ def test_end_to_end_auth_reset_predict_and_email_workflow(
     monkeypatch.setattr(settings, "REPORTS_DIR", reports_dir)
 
     mailer = FakeEmailService()
+    whatsapp = FakeWhatsAppService()
 
     class StubCNN:
         is_loaded = True
@@ -439,6 +470,7 @@ def test_end_to_end_auth_reset_predict_and_email_workflow(
     app.dependency_overrides[get_db] = override_get_db
     app.dependency_overrides[get_mongo_auth] = lambda: None
     app.dependency_overrides[get_email_service] = lambda: mailer
+    app.dependency_overrides[get_whatsapp_service] = lambda: whatsapp
     app.dependency_overrides[get_cnn_service] = StubCNN
     app.dependency_overrides[get_diagnosis_repo] = lambda: SqliteDiagnosisRepository(db_session)
     monkeypatch.setattr(api_routes, "get_diagnosis_repo", lambda db: SqliteDiagnosisRepository(db))
@@ -452,11 +484,14 @@ def test_end_to_end_auth_reset_predict_and_email_workflow(
                     "email": "workflow@example.com",
                     "mobile_number": "9876500001",
                     "password": "OldPassword1",
+                    "whatsapp_opt_in": True,
                 },
             )
             assert reg.status_code == 201
             assert reg.json()["welcome_email_sent"] is False
+            assert reg.json()["whatsapp_confirmation_sent"] is True
             assert mailer.welcome_messages == []
+            assert len(whatsapp.registration_messages) == 1
 
             forgot = client.post(
                 "/api/auth/forgot-password",
@@ -505,14 +540,13 @@ def test_end_to_end_auth_reset_predict_and_email_workflow(
             sample_id = predict.json()["sample_id"]
             assert predict.json()["predicted_class"] == "Guava_Rust"
 
-            emailed = client.post(f"/api/reports/{sample_id}/email", headers=headers)
-            assert emailed.status_code == 200
-            assert emailed.json() == {"status": "sent"}
-            assert len(mailer.report_messages) == 1
-            sent = mailer.report_messages[0]
-            assert sent["recipient"] == "workflow@example.com"
+            sent_report = client.post(f"/api/reports/{sample_id}/whatsapp", headers=headers)
+            assert sent_report.status_code == 200
+            assert sent_report.json() == {"status": "sent"}
+            assert len(whatsapp.report_messages) == 1
+            sent = whatsapp.report_messages[0]
+            assert sent["recipient"] == "9876500001"
             assert sent["sample_id"] == sample_id
             assert sent["pdf_bytes"].startswith(b"%PDF-")
-            assert sent["image_bytes"] == raw_img
     finally:
         app.dependency_overrides.clear()

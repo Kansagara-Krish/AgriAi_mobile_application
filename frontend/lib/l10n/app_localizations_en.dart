@@ -480,7 +480,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authFullName => 'Full name';
 
   @override
-  String get authMobile => 'Mobile number';
+  String get authMobile => 'WhatsApp number';
+
+  @override
+  String get authWhatsappOptIn =>
+      'I agree to receive my registration confirmation and diagnostic reports on WhatsApp.';
+
+  @override
+  String get profileWhatsappNotifications => 'WhatsApp notifications';
+
+  @override
+  String get profileWhatsappNotificationsDescription =>
+      'Allow AgriAI to send registration confirmations and diagnostic PDFs to this number.';
+
+  @override
+  String get pdfWhatsAppConsentRequired =>
+      'Enable WhatsApp notifications in your profile before sending reports.';
+
+  @override
+  String pdfWhatsAppConfirm(Object crop, Object sampleId, Object number) {
+    return 'Send the diagnostic PDF for $crop (Sample $sampleId) to WhatsApp number $number?';
+  }
 
   @override
   String get authConfirmPassword => 'Confirm password';
@@ -551,6 +571,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authRegistrationSuccess => 'Account created. Sign in to continue.';
+
+  @override
+  String get authRegistrationSuccessWhatsapp =>
+      'Account created and WhatsApp confirmation sent. Sign in to continue.';
+
+  @override
+  String get authRegistrationSuccessWhatsAppPending =>
+      'Account created, but the WhatsApp confirmation could not be sent. Sign in to continue.';
 
   @override
   String get authLoading => 'Signing in...';
@@ -1011,19 +1039,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pdfDownloadOpen => 'Download / Open Official PDF';
 
   @override
-  String get pdfEmailReport => 'Email report to my account';
+  String get pdfEmailReport => 'Send report on WhatsApp';
 
   @override
-  String get pdfEmailSent =>
-      'The report was emailed to your registered address.';
+  String get pdfEmailSent => 'The report was sent to your WhatsApp number.';
 
   @override
   String get pdfEmailNotConfigured =>
-      'Email delivery is not configured on this server.';
+      'WhatsApp delivery is not configured on this server.';
 
   @override
   String get pdfEmailFailed =>
-      'The report could not be emailed. Please try again later.';
+      'The report could not be sent on WhatsApp. Please try again later.';
 
   @override
   String get prescriptionTitle => 'Prescription Details';
@@ -1542,4 +1569,118 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get imageCrop => 'Crop';
+
+  @override
+  String get farmPlannerTitle => 'Farm Planner';
+
+  @override
+  String get farmPlannerSubtitle =>
+      'Local guidance for your crops and growing season.';
+
+  @override
+  String get farmPlannerOpen => 'Open planner';
+
+  @override
+  String get farmPlannerLoading => 'Preparing your farm plan…';
+
+  @override
+  String get farmPlannerLoadError =>
+      'We could not load your farm plan. Check your connection and try again.';
+
+  @override
+  String get farmPlannerRetry => 'Try again';
+
+  @override
+  String get farmPlannerWeatherTitle => 'Local weather alerts';
+
+  @override
+  String get farmPlannerWeatherUnavailableTitle => 'Forecast not available';
+
+  @override
+  String get farmPlannerWeatherUnavailableBody =>
+      'Try again in a moment. Your crop calendar and pest guide are still available.';
+
+  @override
+  String get farmPlannerWeatherNoLocation =>
+      'Add a village or city and district to your profile to get local weather.';
+
+  @override
+  String get farmPlannerWeatherNotFound =>
+      'We could not match this saved location. Check the village, district, and state in your profile.';
+
+  @override
+  String get farmPlannerWeatherPrivacyNotice =>
+      'Your saved village or city and district are sent to Open-Meteo to find this forecast.';
+
+  @override
+  String get farmPlannerWeatherSource =>
+      'Weather data: Open-Meteo.com · CC BY 4.0';
+
+  @override
+  String get farmPlannerWeatherUpdated => 'Updated';
+
+  @override
+  String get farmPlannerWeatherNow => 'Current conditions';
+
+  @override
+  String get farmPlannerWeatherOutlook => '3-day outlook';
+
+  @override
+  String get farmPlannerWeatherHigh => 'High';
+
+  @override
+  String get farmPlannerWeatherLow => 'Low';
+
+  @override
+  String get farmPlannerWeatherRain => 'Rain';
+
+  @override
+  String get farmPlannerWeatherWind => 'Wind';
+
+  @override
+  String get farmPlannerWeatherHumidity => 'Humidity';
+
+  @override
+  String get farmPlannerCopySource => 'Copy source link';
+
+  @override
+  String get farmPlannerSourceCopied => 'Source link copied';
+
+  @override
+  String get farmPlannerLocation => 'Saved farm location';
+
+  @override
+  String get farmPlannerCalendarTitle => 'Crop calendar';
+
+  @override
+  String get farmPlannerSeasonNote =>
+      'Season timing can vary by district, variety, and rainfall. Confirm important dates locally.';
+
+  @override
+  String get farmPlannerCurrentMonth => 'This month';
+
+  @override
+  String get farmPlannerPestTitle => 'Pest and disease watch';
+
+  @override
+  String get farmPlannerWeeklyCheck => 'Weekly field check';
+
+  @override
+  String get farmPlannerSigns => 'Signs to look for';
+
+  @override
+  String get farmPlannerWhatToDo => 'Practical next steps';
+
+  @override
+  String get farmPlannerSources => 'Source guidance';
+
+  @override
+  String get farmPlannerSelectCrop => 'Choose a saved crop';
+
+  @override
+  String get farmPlannerLatestDiagnosis => 'Recent diagnosis for this crop';
+
+  @override
+  String get farmPlannerNoCrop =>
+      'Add a supported crop in your profile to personalize this planner.';
 }

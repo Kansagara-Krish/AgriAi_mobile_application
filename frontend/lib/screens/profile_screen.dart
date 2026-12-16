@@ -33,6 +33,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late final TextEditingController _experienceController;
   String _selectedCrop = 'Guava';
   bool _isSaving = false;
+  bool _whatsappOptIn = false;
 
   @override
   void initState() {
@@ -85,6 +86,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       text: user['farming_experience']?.toString() ?? '',
     );
     _selectedCrop = savedCrops.isEmpty ? 'Guava' : savedCrops.first;
+    _whatsappOptIn = user['whatsapp_opt_in'] == true;
   }
 
   @override
@@ -114,6 +116,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         'full_name': _nameController.text.trim(),
         'email': _emailController.text.trim(),
         'mobile_number': _mobileController.text.trim(),
+        'whatsapp_opt_in': _whatsappOptIn,
         'village_city': _locationController.text.trim(),
         'district': _districtController.text.trim(),
         'country': _countryController.text.trim(),
@@ -344,6 +347,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       color: AppTheme.accentOnSurface(context),
                     ),
                   ),
+                ),
+                const SizedBox(height: 8),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  value: _whatsappOptIn,
+                  onChanged: (value) => setState(() => _whatsappOptIn = value),
+                  secondary: Icon(Icons.chat_outlined, color: AppTheme.accentOnSurface(context)),
+                  title: Text(l10n.profileWhatsappNotifications),
+                  subtitle: Text(l10n.profileWhatsappNotificationsDescription),
                 ),
                 const Divider(height: 32),
                 _buildSectionHeader(

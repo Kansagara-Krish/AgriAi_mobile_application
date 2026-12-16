@@ -119,6 +119,7 @@ class FarmerProfile(Base):
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     full_name = Column(String(120), nullable=False)
     mobile_number = Column(String(20), nullable=False)
+    whatsapp_opt_in = Column(Boolean, nullable=False, default=False, server_default="0")
     country = Column(String(80), nullable=False, default="India")
     state = Column(String(100), nullable=False, default="Gujarat")
     district = Column(String(100), nullable=True)
