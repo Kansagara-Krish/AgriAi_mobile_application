@@ -3,6 +3,7 @@ import re
 import uuid
 import datetime
 import logging
+import hashlib
 from pathlib import Path
 from typing import List, Dict, Any, Optional, Tuple
 from fastapi import UploadFile, HTTPException, status
@@ -215,7 +216,8 @@ class DocumentProcessingService:
         document_id: str,
         document_name: str,
         crop: Optional[str] = None,
-        topic: Optional[str] = None
+        topic: Optional[str] = None,
+        source_sha256: Optional[str] = None
     ) -> List[Dict[str, Any]]:
         """
         Splits text into chunks of maximum size `self.chunk_size` with strictly `self.chunk_overlap = 20`.
@@ -250,6 +252,7 @@ class DocumentProcessingService:
                             "source": document_name,
                             "crop": crop,
                             "topic": topic,
+                            "source_sha256": source_sha256,
                             "created_at": datetime.datetime.utcnow().isoformat()
                         }
                     })
@@ -289,6 +292,7 @@ class DocumentProcessingService:
                         "source": document_name,
                         "crop": crop,
                         "topic": topic,
+                        "source_sha256": source_sha256,
                         "created_at": datetime.datetime.utcnow().isoformat()
                     }
                 })
@@ -345,6 +349,7 @@ class DocumentProcessingService:
             )
 
         safe_filename = self.validate_pdf(content, file.filename or "document.pdf")
+        source_sha256 = hashlib.sha256(content).hexdigest()
         doc_id = str(uuid.uuid4())
         saved_path = self.docs_dir / f"{doc_id}_{safe_filename}"
 
@@ -386,7 +391,8 @@ class DocumentProcessingService:
                     document_id=doc_id,
                     document_name=safe_filename,
                     crop=doc_record.crop,
-                    topic=topic
+                    topic=topic,
+                    source_sha256=source_sha256
                 )
                 all_chunks.extend(p_chunks)
 

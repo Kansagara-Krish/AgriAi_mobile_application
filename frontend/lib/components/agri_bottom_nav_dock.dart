@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../constants/theme.dart';
 import '../l10n/app_localizations.dart';
+import 'tap_feedback.dart';
 
 class AgriBottomNavDock extends StatefulWidget {
   final int currentIndex;
@@ -128,7 +129,9 @@ class _AgriBottomNavDockState extends State<AgriBottomNavDock>
                             end: isSelected ? activeColor : inactiveColor,
                           ),
                           builder: (context, color, _) {
-                            return Icon(icon, size: 24, color: color);
+                            return TapFeedback(
+                              child: Icon(icon, size: 24, color: color),
+                            );
                           },
                         ),
                       ),
@@ -207,20 +210,25 @@ class _AgriBottomNavDockState extends State<AgriBottomNavDock>
     final isDark = AppTheme.isDark(context);
     return Container(
       decoration: BoxDecoration(
-        color: AppTheme.surfaceCard(context),
+        // A soft sage surface separates the dock from page content without
+        // creating the opaque white strip that looked heavy on mobile.
+        color: isDark ? const Color(0xFF19251E) : const Color(0xFFEAF2EC),
         borderRadius: BorderRadius.circular(32),
-        border: Border.all(color: AppTheme.borderColor(context), width: 1.2),
+        border: Border.all(
+          color: isDark ? const Color(0xFF344B3C) : const Color(0xFFC9D9CD),
+          width: 1,
+        ),
         boxShadow: [
           BoxShadow(
             color: isDark
-                ? Colors.black.withValues(alpha: 0.35)
-                : AppTheme.forestGreen.withValues(alpha: 0.12),
-            blurRadius: 22,
-            offset: const Offset(0, 8),
+                ? Colors.black.withValues(alpha: 0.36)
+                : AppTheme.forestGreen.withValues(alpha: 0.14),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
           ),
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 6,
+            color: Colors.black.withValues(alpha: isDark ? 0.16 : 0.06),
+            blurRadius: 5,
             offset: const Offset(0, 2),
           ),
         ],
@@ -249,9 +257,15 @@ class _AgriBottomNavDockState extends State<AgriBottomNavDock>
                 child: Container(
                   decoration: BoxDecoration(
                     color: isDark
-                        ? const Color(0xFF26402D)
-                        : const Color(0xFFE8F5EE),
+                        ? const Color(0xFF2D4B37)
+                        : const Color(0xFFD5EBDD),
                     borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: isDark
+                          ? const Color(0xFF45664F)
+                          : const Color(0xFFB7D1BF),
+                      width: 0.8,
+                    ),
                     boxShadow: [
                       BoxShadow(
                         color: AppTheme.forestGreen.withValues(alpha: 0.08),

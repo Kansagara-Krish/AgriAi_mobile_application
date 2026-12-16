@@ -130,6 +130,7 @@ class StorageService {
               'is_paired_sample': r.isPairedSample,
               'leaf_disease': r.leafDisease,
               'leaf_confidence': r.leafConfidence,
+              'image_filename': r.imageFilename,
               'gradcam_filename': r.gradcamFilename,
               'soil_status': r.soilStatus,
               'soil_confidence': r.soilConfidence,

@@ -7,21 +7,17 @@ import '../providers/app_provider.dart';
 import '../screens/main_navigation_shell.dart';
 
 class AgriAdaptiveSliverHeader extends StatelessWidget {
-  final String title;
+  final String? title;
   final VoidCallback? onMenuPressed;
   final bool showBackButton;
   final List<Widget>? actions;
-  final double expandedHeight;
-  final double collapsedHeight;
 
   const AgriAdaptiveSliverHeader({
     super.key,
-    required this.title,
+    this.title,
     this.onMenuPressed,
     this.showBackButton = false,
     this.actions,
-    this.expandedHeight = 96.0,
-    this.collapsedHeight = 62.0,
   });
 
   Widget _buildBackendStatus(
@@ -106,11 +102,23 @@ class AgriAdaptiveSliverHeader extends StatelessWidget {
 
     return SliverAppBar(
       pinned: true,
+      title: title == null
+          ? null
+          : Text(
+              title!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+      centerTitle: false,
       elevation: 2,
       shadowColor: (isDark ? AppTheme.darkAccent : AppTheme.forestGreen)
           .withValues(alpha: 0.22),
-      expandedHeight: expandedHeight,
-      toolbarHeight: collapsedHeight,
+      toolbarHeight: 56,
       backgroundColor: isDark ? AppTheme.darkSurface : const Color(0xFF145B44),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.only(
@@ -151,49 +159,18 @@ class AgriAdaptiveSliverHeader extends StatelessWidget {
           child: _buildBackendStatus(context, isOnline, l10n),
         ),
       ],
-      flexibleSpace: LayoutBuilder(
-        builder: (context, constraints) {
-          final topPadding = MediaQuery.paddingOf(context).top;
-          final maxH = expandedHeight + topPadding;
-          final minH = collapsedHeight + topPadding;
-          final currentH = constraints.maxHeight;
-          final progress = maxH > minH
-              ? ((maxH - currentH) / (maxH - minH)).clamp(0.0, 1.0)
-              : 0.0;
-          final expandedOpacity = (1.0 - progress * 2.2).clamp(0.0, 1.0);
-
-          return Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Color(0xFF145B44), Color(0xFF0F4735)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(22),
-                bottomRight: Radius.circular(22),
-              ),
-            ),
-            alignment: Alignment.bottomLeft,
-            padding: EdgeInsets.only(left: 56, right: 16, bottom: 8),
-            child: expandedOpacity > 0.01
-                ? Opacity(
-                    opacity: expandedOpacity,
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                  )
-                : const SizedBox.shrink(),
-          );
-        },
+      flexibleSpace: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFF145B44), Color(0xFF0F4735)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.only(
+            bottomLeft: Radius.circular(22),
+            bottomRight: Radius.circular(22),
+          ),
+        ),
       ),
     );
   }

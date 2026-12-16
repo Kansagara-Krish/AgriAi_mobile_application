@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import '../constants/theme.dart';
@@ -11,21 +13,39 @@ class AgriConfirmDialog {
     String cancelLabel = 'Cancel',
     IconData icon = Icons.warning_amber_rounded,
     bool isDestructive = true,
+    bool blurBackground = false,
   }) async {
     final result = await showGeneralDialog<bool>(
       context: context,
       barrierDismissible: true,
       barrierLabel: cancelLabel,
-      barrierColor: Colors.black.withValues(alpha: 0.45),
+      barrierColor: blurBackground
+          ? Colors.transparent
+          : Colors.black.withValues(alpha: 0.45),
       transitionDuration: const Duration(milliseconds: 280),
       pageBuilder: (ctx, animation, secondaryAnimation) {
-        return _ConfirmDialogCard(
+        final dialog = _ConfirmDialogCard(
           title: title,
           message: message,
           confirmLabel: confirmLabel,
           cancelLabel: cancelLabel,
           icon: icon,
           isDestructive: isDestructive,
+        );
+        if (!blurBackground) return dialog;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+              child: IgnorePointer(
+                child: ColoredBox(
+                  color: Colors.black.withValues(alpha: 0.28),
+                ),
+              ),
+            ),
+            dialog,
+          ],
         );
       },
       transitionBuilder: (ctx, animation, secondaryAnimation, child) {

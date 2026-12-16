@@ -191,29 +191,25 @@ class AuthService {
 
   Future<void> logout() async {
     final token = apiService.authToken;
-    AuthException? requestFailure;
-    if (token != null) {
-      try {
-        _requireSecureCredentialTransport();
-        final response = await _request(
-          () => _sendWithoutRedirect(
-            'POST',
-            Uri.parse('${apiService.baseUrl}/auth/logout'),
-            headers: {'Authorization': 'Bearer $token'},
-          ).timeout(const Duration(seconds: 10)),
-        );
-        if (response.statusCode < 200 || response.statusCode >= 300) {
-          requestFailure = AuthException(
-            _errorCode(response),
-            statusCode: response.statusCode,
-          );
-        }
-      } on AuthException catch (error) {
-        requestFailure = error;
-      }
-    }
+    // Log out locally first so a slow or unreachable server cannot keep the
+    // farmer on an authenticated screen after confirming logout.
     await clearSession();
-    if (requestFailure != null) throw requestFailure;
+    if (token != null) unawaited(_revokeServerSession(token));
+  }
+
+  Future<void> _revokeServerSession(String token) async {
+    try {
+      _requireSecureCredentialTransport();
+      await _request(
+        () => _sendWithoutRedirect(
+          'POST',
+          Uri.parse('${apiService.baseUrl}/auth/logout'),
+          headers: {'Authorization': 'Bearer $token'},
+        ).timeout(const Duration(seconds: 3)),
+      );
+    } catch (_) {
+      // Local credentials are already cleared; remote revocation is best effort.
+    }
   }
 
   Future<void> clearSession() async {

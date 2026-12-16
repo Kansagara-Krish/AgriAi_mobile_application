@@ -6,6 +6,7 @@ import '../constants/theme.dart';
 import '../models/diagnostic_models.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/display_value_localizer.dart';
+import '../components/animated_page_content.dart';
 
 class CropLibraryScreen extends StatefulWidget {
   const CropLibraryScreen({super.key});
@@ -47,10 +48,12 @@ class _CropLibraryScreenState extends State<CropLibraryScreen> {
               itemCount: _crops.length,
               itemBuilder: (context, idx) {
                 final crop = _crops[idx];
-                return Card(
-                  elevation: 3,
-                  margin: const EdgeInsets.symmetric(vertical: 8),
-                  child: ExpansionTile(
+                return AnimatedPageContent(
+                  delay: Duration(milliseconds: idx.clamp(0, 5).toInt() * 75),
+                  child: Card(
+                    elevation: 3,
+                    margin: const EdgeInsets.symmetric(vertical: 8),
+                    child: ExpansionTile(
                     leading: CircleAvatar(
                       backgroundColor: AppTheme.surfaceTint(context),
                       child: Icon(
@@ -124,7 +127,9 @@ class _CropLibraryScreenState extends State<CropLibraryScreen> {
                                             ? const Color(0xFF3A1E1E)
                                             : const Color(0xFFFFEBEE)),
                                   label: Text(
-                                    localizedDiagnosis(d, l10n),
+                                    l10n.localeName.startsWith('en')
+                                        ? (crop.diseaseDisplayNames[d] ?? localizedDiagnosis(d, l10n))
+                                        : localizedDiagnosis(d, l10n),
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: isHealthy
@@ -140,6 +145,7 @@ class _CropLibraryScreenState extends State<CropLibraryScreen> {
                         ),
                       ),
                     ],
+                    ),
                   ),
                 );
               },

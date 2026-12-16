@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     SMTP_SENDER_NAME: str = "AgriAI"
     SMTP_STARTTLS: bool = True
     SMTP_USE_SSL: bool = False
-    SMTP_TIMEOUT_SECONDS: int = 15
+    SMTP_TIMEOUT_SECONDS: int = 60
     EMAIL_RESET_CODE_TTL_MINUTES: int = 15
     EMAIL_RESET_CODE_MAX_ATTEMPTS: int = 5
     EMAIL_RESET_RESEND_COOLDOWN_SECONDS: int = 60
@@ -63,7 +63,7 @@ class Settings(BaseSettings):
     OPENAI_MODEL: str = "gpt-6-luna"
     JUDGE_MODEL: str = "gpt-6.2-sol"
     LLM_TEMPERATURE: float = 0.2
-    LLM_MAX_NEW_TOKENS: int = 1024
+    LLM_MAX_NEW_TOKENS: int = 512
 
     # RAG Configuration
     CHUNK_SIZE: int = 750

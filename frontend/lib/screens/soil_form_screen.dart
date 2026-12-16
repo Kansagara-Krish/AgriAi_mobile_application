@@ -32,9 +32,11 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
     'Nitrogen',
     'Phosphorus',
     'Potassium',
+    'Copper',
+    'Ferrous',
+    'Manganese',
     'Sulphur',
     'Zinc',
-    'Ferrous',
   ];
 
   @override
@@ -58,12 +60,14 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
     final defaults = {
       'pH': '7.2',
       'Conductivity': '1.20',
-      'Nitrogen': '320.0',
-      'Phosphorus': '28.0',
-      'Potassium': '280.0',
-      'Sulphur': '18.0',
-      'Zinc': '1.8',
-      'Ferrous': '12.0',
+      'Nitrogen': '195.1',
+      'Phosphorus': '45.2',
+      'Potassium': '213.0',
+      'Copper': '0.63',
+      'Ferrous': '5.09',
+      'Manganese': '6.38',
+      'Sulphur': '40.3',
+      'Zinc': '1.33',
     };
     defaults.forEach((k, v) {
       _controllers[k]?.text = v;
@@ -78,9 +82,11 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
     _controllers['Nitrogen']?.text = '180.0';
     _controllers['Phosphorus']?.text = '12.0';
     _controllers['Potassium']?.text = '150.0';
+    _controllers['Copper']?.text = '0.63';
+    _controllers['Ferrous']?.text = '5.10';
+    _controllers['Manganese']?.text = '6.38';
     _controllers['Sulphur']?.text = '10.0';
     _controllers['Zinc']?.text = '0.5';
-    _controllers['Ferrous']?.text = '4.0';
     setState(() => _selectedPreset = 'salinity');
   }
 
@@ -90,9 +96,11 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
     _controllers['Nitrogen']?.text = '120.0';
     _controllers['Phosphorus']?.text = '8.0';
     _controllers['Potassium']?.text = '110.0';
+    _controllers['Copper']?.text = '0.63';
+    _controllers['Ferrous']?.text = '5.10';
+    _controllers['Manganese']?.text = '6.38';
     _controllers['Sulphur']?.text = '8.0';
     _controllers['Zinc']?.text = '0.4';
-    _controllers['Ferrous']?.text = '3.5';
     setState(() => _selectedPreset = 'deficient');
   }
 
@@ -104,9 +112,11 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
           'Nitrogen': '140.0',
           'Phosphorus': '12.0',
           'Potassium': '120.0',
+          'Copper': '0.63',
+          'Ferrous': '5.10',
+          'Manganese': '6.38',
           'Sulphur': '8.0',
           'Zinc': '0.5',
-          'Ferrous': '4.0',
         },
       'high' => {
           'pH': '8.4',
@@ -114,19 +124,23 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
           'Nitrogen': '520.0',
           'Phosphorus': '55.0',
           'Potassium': '340.0',
+          'Copper': '0.63',
+          'Ferrous': '5.10',
+          'Manganese': '6.38',
           'Sulphur': '42.0',
           'Zinc': '3.0',
-          'Ferrous': '16.0',
         },
       _ => {
           'pH': '7.2',
           'Conductivity': '1.20',
-          'Nitrogen': '320.0',
-          'Phosphorus': '28.0',
-          'Potassium': '280.0',
-          'Sulphur': '18.0',
-          'Zinc': '1.8',
-          'Ferrous': '12.0',
+          'Nitrogen': '195.1',
+          'Phosphorus': '45.2',
+          'Potassium': '213.0',
+          'Copper': '0.63',
+          'Ferrous': '5.09',
+          'Manganese': '6.38',
+          'Sulphur': '40.3',
+          'Zinc': '1.33',
         },
     };
     values.forEach((k, v) {
@@ -196,7 +210,6 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
         physics: const BouncingScrollPhysics(),
         slivers: [
           AgriAdaptiveSliverHeader(
-            title: l10n.soilScreenTitle,
             showBackButton: true,
             actions: [
               IconButton(
@@ -341,7 +354,13 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
                     childrenPadding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                     children: [
                       _buildFieldGrid(
-                        const ['Sulphur', 'Zinc', 'Ferrous'],
+                        const [
+                          'Copper',
+                          'Ferrous',
+                          'Manganese',
+                          'Sulphur',
+                          'Zinc',
+                        ],
                         l10n,
                       ),
                     ],
@@ -530,7 +549,7 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
       'pH' => '0–14',
       'Conductivity' => 'dS/m',
       'Nitrogen' || 'Phosphorus' || 'Potassium' => 'kg/ha',
-      'Sulphur' || 'Zinc' || 'Ferrous' => 'ppm',
+      'Copper' || 'Ferrous' || 'Manganese' || 'Sulphur' || 'Zinc' => 'ppm',
       _ => '',
     };
   }
@@ -542,6 +561,8 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
       'Nitrogen' => '280–560 kg/ha',
       'Phosphorus' => '25–50 kg/ha',
       'Potassium' => '140–280 kg/ha',
+      'Copper' => '',
+      'Manganese' => '',
       'Sulphur' => '10–45 ppm',
       'Zinc' => '0.6–2.0 ppm',
       'Ferrous' => '4.5–15.0 ppm',

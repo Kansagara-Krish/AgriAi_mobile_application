@@ -63,9 +63,9 @@ class _DiagnosticToolCardState extends State<DiagnosticToolCard> {
             alignment: Alignment.center,
             children: [
               Icon(
-                Icons.center_focus_strong_rounded,
-                size: 40,
-                color: _accentColor.withValues(alpha: 0.55),
+                Icons.photo_camera_back_rounded,
+                size: 34,
+                color: _accentColor.withValues(alpha: 0.68),
               ),
               Icon(
                 Icons.eco_rounded,
@@ -83,19 +83,17 @@ class _DiagnosticToolCardState extends State<DiagnosticToolCard> {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              Positioned(
-                bottom: 2,
-                child: Icon(
-                  Icons.layers_rounded,
-                  size: 32,
-                  color: AppTheme.soilGold,
-                ),
+              Icon(
+                Icons.science_rounded,
+                size: 33,
+                color: AppTheme.soilGold,
               ),
               Positioned(
-                top: 2,
+                right: 1,
+                bottom: 3,
                 child: Icon(
-                  Icons.spa_rounded,
-                  size: 22,
+                  Icons.water_drop_rounded,
+                  size: 16,
                   color: AppTheme.freshLeafGreen,
                 ),
               ),
@@ -103,14 +101,28 @@ class _DiagnosticToolCardState extends State<DiagnosticToolCard> {
           ),
         );
       case DiagnosticCardType.multimodalAdvisory:
-        // Connected neural network nodes
+        // Clear advisory symbol instead of a generic AI network icon.
         return SizedBox(
           width: 44,
           height: 44,
-          child: Icon(
-            Icons.hub_rounded,
-            size: 36,
-            color: AppTheme.tealAccent,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Icon(
+                Icons.lightbulb_rounded,
+                size: 34,
+                color: AppTheme.tealAccent,
+              ),
+              Positioned(
+                right: 1,
+                top: 0,
+                child: Icon(
+                  Icons.auto_awesome_rounded,
+                  size: 13,
+                  color: AppTheme.soilGold,
+                ),
+              ),
+            ],
           ),
         );
     }

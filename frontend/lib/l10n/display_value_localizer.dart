@@ -27,6 +27,7 @@ String localizedSoilStatus(String status, AppLocalizations l10n) {
   return switch (status.trim().toLowerCase()) {
     'healthy' => l10n.soilStatusHealthy,
     'unhealthy' || 'poor' => l10n.soilStatusUnhealthy,
+    'inconclusive' => l10n.soilStatusInconclusive,
     _ => status,
   };
 }
@@ -76,6 +77,63 @@ String localizedPrescriptionCategory(String category, AppLocalizations l10n) {
     return '${localizedSoilFeature(feature, l10n)} ${l10n.displaySupplement}';
   }
   return category;
+}
+
+String localizedAgronomyText(String value, AppLocalizations l10n) {
+  final normalized = value.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+  final translation = switch (normalized) {
+    'validated broad-spectrum bio-fungicide / copper oxychloride' =>
+      l10n.displayProtectionBroadSpectrumCopper,
+    'validated bio-fungicide / copper oxychloride' =>
+      l10n.displayProtectionBiofungicideCopper,
+    'isolate infected foliage and spray in early morning or late evening.' =>
+      l10n.displayProtectionIsolateAndSpray,
+    'agricultural gypsum / organic bio-compost' =>
+      l10n.prescriptionGypsumCompost,
+    'agricultural gypsum / acidifying organic compost' =>
+      l10n.prescriptionGypsumAcidifyingCompost,
+    'counterbalance soil ionic imbalances before planting.' =>
+      l10n.prescriptionCounterbalanceIons,
+    'leach excessive soluble salts before applying mineral fertilizers.' =>
+      l10n.prescriptionLeachSalts,
+    'sensor indices indicate sub-optimal soil condition.' =>
+      l10n.prescriptionSuboptimalSoil,
+    'salinity osmotic barrier prevents root absorption.' =>
+      l10n.prescriptionSalinityBarrier,
+    'no fertilizer' => l10n.prescriptionNoFertilizer,
+    'cease fertilizer application & irrigate' ||
+    'cease fertilizer application and irrigate' =>
+      l10n.prescriptionStopFertilizerIrrigate,
+    _ => null,
+  };
+  if (translation != null) return translation;
+
+  final protectionDosage = RegExp(
+    r'^([\d,.]+)\s*gm\s*/\s*l\s*water(?:\s+(foliar spray))?$',
+  ).firstMatch(normalized);
+  if (protectionDosage != null) {
+    final amount = protectionDosage.group(1)!;
+    return protectionDosage.group(2) == null
+        ? l10n.displayProtectionDosagePerLiter(amount)
+        : l10n.displayProtectionDosageFoliar(amount);
+  }
+
+  final dosage = RegExp(r'^([\d,.]+(?:\s*-\s*[\d,.]+)?)\s*kg/ha broadcast(.*)$')
+      .firstMatch(normalized);
+  if (dosage != null) {
+    final amount = dosage.group(1)!.replaceAll(RegExp(r'\s+'), ' ');
+    final method = dosage.group(2)!.trim();
+    if (method == 'incorporation') {
+      return l10n.prescriptionBroadcastIncorporation(amount);
+    }
+    if (method == 'with heavy irrigation flushing') {
+      return l10n.prescriptionBroadcastFlush(amount);
+    }
+  }
+  return value.replaceAll(
+    RegExp(r'copper\s+oxychloride', caseSensitive: false),
+    l10n.displayCopperOxychloride,
+  );
 }
 
 String localizedUrgency(String urgency, AppLocalizations l10n) {
@@ -142,6 +200,25 @@ String localizedIntegratedWarning(String warning, AppLocalizations l10n) {
       salinity.group(2)!,
     );
   }
+  final soilModelLimit = RegExp(
+    r"SOIL MODEL LIMITATION:\s*(.+?)\s+fall outside the model's training range",
+    caseSensitive: false,
+  ).firstMatch(warning);
+  if (soilModelLimit != null) {
+    final rawFeatures = soilModelLimit.group(1)!.trim();
+    final features =
+        rawFeatures.toLowerCase().contains('one or more measurements')
+        ? switch (l10n.localeName.split('_').first) {
+            'hi' => 'मिट्टी के कुछ माप',
+            'gu' => 'જમીનનાં કેટલાક માપ',
+            _ => 'some soil readings',
+          }
+        : rawFeatures
+              .split(',')
+              .map((feature) => localizedSoilFeature(feature.trim(), l10n))
+              .join(', ');
+    return l10n.integratedWarningSoilModelLimit(features);
+  }
   return warning;
 }
 
@@ -186,9 +263,6 @@ String localizedIntegratedSummary(String summary, AppLocalizations l10n) {
 }
 
 String localizedDiagnosis(String value, AppLocalizations l10n) {
-  if (l10n.localeName.startsWith('en')) {
-    return value.trim().replaceAll('_', ' ');
-  }
   final normalized = value
       .trim()
       .replaceAll('_', ' ')
@@ -204,6 +278,38 @@ String localizedDiagnosis(String value, AppLocalizations l10n) {
   final condition = crop.isEmpty
       ? normalized
       : normalized.substring(crop.length).trim();
+  if (l10n.localeName.startsWith('en')) {
+    final readable = switch (condition) {
+      'healthy' => 'Healthy',
+      'early leaf spot' => 'Early leaf spot',
+      'eggplant wilt disease' || 'wilt' => 'Fusarium / bacterial wilt',
+      'leaf curl' || 'leaf curl viral diseases' => 'Leaf curl virus',
+      'little leaf' => 'Little leaf',
+      'magnessium' || 'magnesium' || 'magnesiuam' => 'Magnesium deficiency',
+      'mosaic' => 'Mosaic / ringspot virus',
+      'nitrogen' => 'Nitrogen deficiency',
+      'pest damage' || 'peast disease' => 'Pest damage',
+      'pottasium' || 'pottassium' => 'Potassium deficiency',
+      'alternia leaf blight' || 'alternatia blight' => 'Alternaria blight',
+      'bacterial leaf blight' => 'Bacterial leaf spot',
+      'cercospera leaf spot' => 'Cercospora leaf spot',
+      'insect infection' => 'Insect damage',
+      'powdery mildew' => 'Powdery mildew',
+      'algal leaf spot' => 'Algal leaf spot',
+      'anthrecnose' => 'Anthracnose',
+      'anthracnose cercospora' => 'Anthracnose / Cercospora leaf spot',
+      'fungal infection' => 'Fungal infection',
+      'phosphorus' => 'Phosphorus deficiency',
+      'bacterial leaf spot' => 'Bacterial leaf spot',
+      'blackspot' => 'Black spot',
+      'rust fungal' || 'rust' => 'Fungal rust',
+      _ => null,
+    };
+    if (readable == null) return value.trim();
+    if (crop.isEmpty) return readable;
+    final cropName = crop[0].toUpperCase() + crop.substring(1);
+    return '$cropName $readable';
+  }
   final translatedCondition = switch (condition) {
     'healthy' => l10n.displayDiseaseHealthy,
     'early leaf spot' => l10n.displayDiseaseEarlyLeafSpot,
@@ -229,7 +335,7 @@ String localizedDiagnosis(String value, AppLocalizations l10n) {
     'cercospera leaf spot' ||
     'cercospora leaf spot' => l10n.displayDiseaseCercosporaSpot,
     'insect infection' => l10n.displayDiseaseInsectInfection,
-    'peast disease' => l10n.displayDiseasePeast,
+    'peast disease' => l10n.displayDiseasePestDamage,
     'powdery mildew' => l10n.displayDiseasePowderyMildew,
     'algal leaf spot' => l10n.displayDiseaseAlgalSpot,
     'anthrecnose' || 'anthracnose' => l10n.displayDiseaseAnthracnose,

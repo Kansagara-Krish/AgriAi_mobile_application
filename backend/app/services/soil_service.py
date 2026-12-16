@@ -5,12 +5,28 @@ import pandas as pd
 import shap
 from app.core.config import settings
 
+
+# Observed min/max in the 2,073-row dataset used by the soil training notebook.
+TRAINING_FEATURE_RANGES = {
+    "pH": (6.15, 8.51),
+    "Conductivity": (1.13, 10025.74),
+    "Nitrogen": (193.34, 196.78),
+    "Phosphorus": (39.99, 50.70),
+    "Potassium": (165.08, 263.57),
+    "Copper": (0.56, 0.71),
+    "Ferrous": (4.73, 5.46),
+    "Manganese": (6.27, 6.50),
+    "Sulphur": (35.07, 45.38),
+    "Zinc": (1.30, 1.36),
+}
+
+
 class SoilHealthService:
     """
     XGBoost Soil Health Classifier (Model 1) with local SHAP feature attribution.
     Target: Soil_Status_Binary (1 = Healthy, 0 = Unhealthy).
-    Schema: 8 core soil physicochemical features (pH, Conductivity, Nitrogen,
-    Phosphorus, Potassium, Sulphur, Zinc, Ferrous).
+    Schema: 10 core soil physicochemical features (pH, Conductivity, Nitrogen,
+    Phosphorus, Potassium, Copper, Ferrous, Manganese, Sulphur, Zinc).
     """
 
     def __init__(self):
@@ -33,17 +49,19 @@ class SoilHealthService:
 
     def preprocess_soil_input(self, crop: str, soil_dict: Dict[str, Any]) -> pd.DataFrame:
         """
-        Aligns raw dictionary readings to the exact 8-feature schema.
+        Aligns raw dictionary readings to the exact 10-feature schema.
         """
         default_sensor_medians = {
-            'pH': 7.2,
-            'Conductivity': 1200.0,
-            'Nitrogen': 320.0,
-            'Phosphorus': 28.0,
-            'Potassium': 280.0,
-            'Sulphur': 18.0,
-            'Zinc': 1.8,
-            'Ferrous': 12.0,
+            'pH': 7.35,
+            'Conductivity': 1104.0,
+            'Nitrogen': 195.1,
+            'Phosphorus': 45.2,
+            'Potassium': 213.0,
+            'Copper': 0.63,
+            'Ferrous': 5.09,
+            'Manganese': 6.38,
+            'Sulphur': 40.3,
+            'Zinc': 1.33,
         }
 
         row = {}
@@ -66,8 +84,22 @@ class SoilHealthService:
         aligned_df = self.preprocess_soil_input(crop, soil_dict)
         prob_healthy = float(self.model.predict_proba(aligned_df)[0, 1])
         pred_class = int(prob_healthy >= 0.5)
-        status = "Healthy" if pred_class == 1 else "Unhealthy"
-        confidence = prob_healthy if pred_class == 1 else (1.0 - prob_healthy)
+        out_of_training_range = [
+            feature
+            for feature, (minimum, maximum) in TRAINING_FEATURE_RANGES.items()
+            if feature in aligned_df
+            and not minimum <= float(aligned_df.iloc[0][feature]) <= maximum
+        ]
+        status = (
+            "Inconclusive"
+            if out_of_training_range
+            else ("Healthy" if pred_class == 1 else "Unhealthy")
+        )
+        confidence = (
+            0.0
+            if out_of_training_range
+            else (prob_healthy if pred_class == 1 else (1.0 - prob_healthy))
+        )
 
         top_shap_features = []
         try:
@@ -92,5 +124,6 @@ class SoilHealthService:
             "class": pred_class,
             "p_healthy": round(prob_healthy, 4),
             "confidence": round(confidence * 100.0, 2),
+            "out_of_training_range": out_of_training_range,
             "top_shap_features": top_shap_features
         }

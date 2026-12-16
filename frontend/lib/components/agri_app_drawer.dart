@@ -17,6 +17,7 @@ import '../screens/main_navigation_shell.dart';
 import '../screens/profile_screen.dart';
 import '../screens/settings_screen.dart';
 import '../screens/soil_form_screen.dart';
+import 'tap_feedback.dart';
 
 class AgriAppDrawer extends StatelessWidget {
   const AgriAppDrawer({super.key});
@@ -31,9 +32,11 @@ class AgriAppDrawer extends StatelessWidget {
         padding: EdgeInsets.zero,
         children: [
           ListTile(
-            leading: Icon(
-              Icons.dashboard,
-              color: AppTheme.accentOnSurface(context),
+            leading: TapFeedback(
+              child: Icon(
+                Icons.dashboard,
+                color: AppTheme.accentOnSurface(context),
+              ),
             ),
             title: Text(l10n.navHome),
             onTap: () {
@@ -44,9 +47,11 @@ class AgriAppDrawer extends StatelessWidget {
             },
           ),
           ListTile(
-            leading: const Icon(
-              Icons.center_focus_strong,
-              color: AppTheme.primaryGreen,
+            leading: TapFeedback(
+              child: Icon(
+                Icons.center_focus_strong,
+                color: AppTheme.accentOnSurface(context),
+              ),
             ),
             title: Text(l10n.diseaseVisionTitle),
             onTap: () {
@@ -61,9 +66,11 @@ class AgriAppDrawer extends StatelessWidget {
             },
           ),
           ListTile(
-            leading: Icon(
-              Icons.terrain,
-              color: AppTheme.accentOnSurface(context),
+            leading: TapFeedback(
+              child: Icon(
+                Icons.terrain,
+                color: AppTheme.accentOnSurface(context),
+              ),
             ),
             title: Text(l10n.soilScreenTitle),
             onTap: () {
@@ -74,9 +81,11 @@ class AgriAppDrawer extends StatelessWidget {
             },
           ),
           ListTile(
-            leading: const Icon(
-              Icons.chat_bubble_outline_rounded,
-              color: AppTheme.primaryGreen,
+            leading: TapFeedback(
+              child: Icon(
+                Icons.chat_bubble_outline_rounded,
+                color: AppTheme.accentOnSurface(context),
+              ),
             ),
             title: Text(l10n.chatTitle),
             onTap: () {
@@ -86,7 +95,9 @@ class AgriAppDrawer extends StatelessWidget {
             },
           ),
           ListTile(
-            leading: Icon(Icons.hub, color: AppTheme.accentOnSurface(context)),
+            leading: TapFeedback(
+              child: Icon(Icons.hub, color: AppTheme.accentOnSurface(context)),
+            ),
             title: Text(l10n.integratedScreenTitle),
             onTap: () {
               Navigator.of(context).pop();
@@ -102,9 +113,11 @@ class AgriAppDrawer extends StatelessWidget {
             },
           ),
           ListTile(
-            leading: Icon(
-              Icons.history,
-              color: AppTheme.accentOnSurface(context),
+            leading: TapFeedback(
+              child: Icon(
+                Icons.history,
+                color: AppTheme.accentOnSurface(context),
+              ),
             ),
             title: Text(l10n.historyScreenTitle),
             onTap: () {
@@ -124,9 +137,11 @@ class AgriAppDrawer extends StatelessWidget {
             },
           ),
           ListTile(
-            leading: const Icon(
-              Icons.library_books,
-              color: AppTheme.primaryGreen,
+            leading: TapFeedback(
+              child: Icon(
+                Icons.library_books,
+                color: AppTheme.accentOnSurface(context),
+              ),
             ),
             title: Text(l10n.cropLibraryTitle),
             onTap: () {
@@ -138,9 +153,11 @@ class AgriAppDrawer extends StatelessWidget {
           ),
           const Divider(),
           ListTile(
-            leading: Icon(
-              Icons.person,
-              color: AppTheme.accentOnSurface(context),
+            leading: TapFeedback(
+              child: Icon(
+                Icons.person,
+                color: AppTheme.accentOnSurface(context),
+              ),
             ),
             title: Text(l10n.navProfile),
             onTap: () {
@@ -151,9 +168,8 @@ class AgriAppDrawer extends StatelessWidget {
             },
           ),
           ListTile(
-            leading: const Icon(
-              Icons.translate,
-              color: AppTheme.secondaryGreen,
+            leading: const TapFeedback(
+              child: Icon(Icons.translate, color: AppTheme.secondaryGreen),
             ),
             title: Text(l10n.settingsLanguage),
             onTap: () {
@@ -164,9 +180,11 @@ class AgriAppDrawer extends StatelessWidget {
             },
           ),
           ListTile(
-            leading: Icon(
-              Icons.settings,
-              color: AppTheme.accentOnSurface(context),
+            leading: TapFeedback(
+              child: Icon(
+                Icons.settings,
+                color: AppTheme.accentOnSurface(context),
+              ),
             ),
             title: Text(l10n.navSettings),
             onTap: () {
@@ -177,9 +195,11 @@ class AgriAppDrawer extends StatelessWidget {
             },
           ),
           ListTile(
-            leading: Icon(
-              Icons.help_outline,
-              color: AppTheme.accentOnSurface(context),
+            leading: TapFeedback(
+              child: Icon(
+                Icons.help_outline,
+                color: AppTheme.accentOnSurface(context),
+              ),
             ),
             title: Text(l10n.navHelp),
             onTap: () {
@@ -189,24 +209,37 @@ class AgriAppDrawer extends StatelessWidget {
             },
           ),
           ListTile(
-            leading: const Icon(Icons.logout, color: AppTheme.alertRed),
+            leading: const TapFeedback(
+              child: Icon(Icons.logout, color: AppTheme.alertRed),
+            ),
             title: Text(l10n.authLogout),
             onTap: () async {
+              final scaffold = Scaffold.of(context);
+              final navigator = Navigator.of(context, rootNavigator: true);
+              final provider = Provider.of<AppProvider>(context, listen: false);
+              scaffold.closeDrawer();
+              await Future<void>.delayed(const Duration(milliseconds: 220));
+              if (!navigator.mounted) return;
+
               final confirmed = await AgriConfirmDialog.show(
-                context,
+                navigator.context,
                 title: l10n.authLogout,
                 message: l10n.authLogoutConfirmMessage,
                 confirmLabel: l10n.authLogout,
                 cancelLabel: l10n.commonCancel,
                 icon: Icons.logout_rounded,
                 isDestructive: true,
+                blurBackground: true,
               );
-              if (!confirmed || !context.mounted) return;
-              Navigator.of(context).pop();
-              final provider = Provider.of<AppProvider>(context, listen: false);
-              await provider.logout();
-              if (!context.mounted) return;
-              Navigator.of(context).pushAndRemoveUntil(
+              if (!confirmed || !navigator.mounted) return;
+              try {
+                await provider.logout();
+              } catch (_) {
+                // AppProvider clears local auth state in its finally block.
+                // Continue to Login even if secure-storage cleanup reports an error.
+              }
+              if (!navigator.mounted) return;
+              navigator.pushAndRemoveUntil(
                 MaterialPageRoute(builder: (_) => const LoginScreen()),
                 (_) => false,
               );

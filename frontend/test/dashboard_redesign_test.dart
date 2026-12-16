@@ -786,11 +786,16 @@ void main() {
           of: find.byType(AgriBottomNavDock),
           matching: find.byType(AnimatedScale),
         );
-        expect(scaleFinders, findsNWidgets(4));
-        final activeScale = tester.widget<AnimatedScale>(scaleFinders.at(2));
-        expect(activeScale.scale, 1.12);
-        final inactiveScale = tester.widget<AnimatedScale>(scaleFinders.at(0));
-        expect(inactiveScale.scale, 1.0);
+        expect(scaleFinders, findsNWidgets(8));
+        expect(
+          find.descendant(
+            of: find.byType(AgriBottomNavDock),
+            matching: find.byWidgetPredicate(
+              (widget) => widget is AnimatedScale && widget.scale == 1.12,
+            ),
+          ),
+          findsOneWidget,
+        );
       },
     );
 

@@ -2,14 +2,16 @@ from typing import List, Dict, Any, Optional
 from pydantic import BaseModel, Field
 
 class SoilReadingsSchema(BaseModel):
-    pH: Optional[float] = Field(default=7.2, description="Soil pH level (4.0 - 10.0)")
-    Conductivity: Optional[float] = Field(default=1200.0, description="Electrical Conductivity in µS/cm")
-    Nitrogen: Optional[float] = Field(default=320.0, description="Available Nitrogen in kg/ha")
-    Phosphorus: Optional[float] = Field(default=28.0, description="Available Phosphorus in kg/ha")
-    Potassium: Optional[float] = Field(default=280.0, description="Available Potassium in kg/ha")
-    Sulphur: Optional[float] = Field(default=18.0, description="Sulphur in ppm")
-    Zinc: Optional[float] = Field(default=1.8, description="Zinc in ppm")
-    Ferrous: Optional[float] = Field(default=12.0, description="Ferrous/Iron in ppm")
+    pH: Optional[float] = Field(default=7.35, description="Soil pH level (4.0 - 10.0)")
+    Conductivity: Optional[float] = Field(default=1104.0, description="Electrical Conductivity in µS/cm")
+    Nitrogen: Optional[float] = Field(default=195.1, description="Available Nitrogen in kg/ha")
+    Phosphorus: Optional[float] = Field(default=45.2, description="Available Phosphorus in kg/ha")
+    Potassium: Optional[float] = Field(default=213.0, description="Available Potassium in kg/ha")
+    Copper: Optional[float] = Field(default=0.63, description="Copper in ppm")
+    Ferrous: Optional[float] = Field(default=5.09, description="Ferrous/Iron in ppm")
+    Manganese: Optional[float] = Field(default=6.38, description="Manganese in ppm")
+    Sulphur: Optional[float] = Field(default=40.3, description="Sulphur in ppm")
+    Zinc: Optional[float] = Field(default=1.33, description="Zinc in ppm")
 
     class Config:
         populate_by_name = True
@@ -53,6 +55,7 @@ class SoilPredictionResponse(BaseModel):
     status: str
     p_healthy: float
     confidence: float
+    out_of_training_range: List[str] = Field(default_factory=list)
     top_shap_features: List[ShapFeatureImpact]
 
 

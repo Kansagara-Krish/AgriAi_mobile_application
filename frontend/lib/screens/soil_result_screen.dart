@@ -31,175 +31,199 @@ class _SoilResultScreenState extends State<SoilResultScreen> {
     super.dispose();
   }
 
-  _FarmerSoilInsight _buildFarmerInsight(ShapImpact sf) {
+  _FarmerSoilInsight _buildFarmerInsight(ShapImpact sf, AppLocalizations l10n) {
     final f = sf.feature;
     final val = sf.measuredValue;
+    String title(String feature, String value, String unit) => l10n
+        .soilInsightFeatureValue(
+          localizedSoilFeature(feature, l10n).split(' (').first,
+          value,
+          unit,
+        )
+        .trimRight();
     if (f == 'Conductivity') {
       final dsm = val / 1000.0;
       if (dsm > 2.0) {
         return _FarmerSoilInsight(
-          title: 'Salt Level (EC): ${dsm.toStringAsFixed(2)} dS/m',
-          badge: 'High ⚠',
+          title: title('Conductivity', dsm.toStringAsFixed(2), 'dS/m'),
+          badge: l10n.soilBadgeHigh,
           color: AppTheme.alertRed,
-          advice: 'High salt blocks nutrient uptake — flush with clean water or apply gypsum.',
+          advice: l10n.soilAdviceEcHigh,
         );
       } else if (dsm < 0.3) {
         return _FarmerSoilInsight(
-          title: 'Salt Level (EC): ${dsm.toStringAsFixed(2)} dS/m',
-          badge: 'Low ⬇',
+          title: title('Conductivity', dsm.toStringAsFixed(2), 'dS/m'),
+          badge: l10n.soilBadgeLow,
           color: AppTheme.accentSalinity,
-          advice: 'Very low dissolved salts — apply balanced organic compost or NPK.',
+          advice: l10n.soilAdviceEcLow,
         );
       }
       return _FarmerSoilInsight(
-        title: 'Salt Level (EC): ${dsm.toStringAsFixed(2)} dS/m',
-        badge: 'Optimal ✓',
+        title: title('Conductivity', dsm.toStringAsFixed(2), 'dS/m'),
+        badge: l10n.soilBadgeOptimal,
         color: AppTheme.accentLeaf,
-        advice: 'Salt level is safe for healthy root growth.',
+        advice: l10n.soilAdviceEcOptimal,
       );
     }
     if (f == 'pH') {
       if (val < 6.0) {
         return _FarmerSoilInsight(
-          title: 'Soil pH: ${val.toStringAsFixed(1)}',
-          badge: 'Acidic (Low) ⬇',
+          title: title('pH', val.toStringAsFixed(1), ''),
+          badge: l10n.soilBadgeAcidicLow,
           color: AppTheme.accentSalinity,
-          advice: 'Soil is acidic — apply agricultural lime to balance pH.',
+          advice: l10n.soilAdvicePhLow,
         );
       } else if (val > 7.8) {
         return _FarmerSoilInsight(
-          title: 'Soil pH: ${val.toStringAsFixed(1)}',
-          badge: 'Alkaline (High) ⚠',
+          title: title('pH', val.toStringAsFixed(1), ''),
+          badge: l10n.soilBadgeAlkalineHigh,
           color: AppTheme.alertRed,
-          advice: 'Soil is alkaline — apply gypsum or organic manure.',
+          advice: l10n.soilAdvicePhHigh,
         );
       }
       return _FarmerSoilInsight(
-        title: 'Soil pH: ${val.toStringAsFixed(1)}',
-        badge: 'Optimal ✓',
+        title: title('pH', val.toStringAsFixed(1), ''),
+        badge: l10n.soilBadgeOptimal,
         color: AppTheme.accentLeaf,
-        advice: 'pH is in the ideal range for nutrient absorption.',
+        advice: l10n.soilAdvicePhOptimal,
       );
     }
     if (f == 'Nitrogen') {
       if (val < 250) {
         return _FarmerSoilInsight(
-          title: 'Nitrogen (N): ${val.toStringAsFixed(0)} kg/ha',
-          badge: 'Low ⬇',
+          title: title('Nitrogen', val.toStringAsFixed(0), 'kg/ha'),
+          badge: l10n.soilBadgeLow,
           color: AppTheme.alertRed,
-          advice: 'Low nitrogen — apply urea or nitrogen-rich organic compost.',
+          advice: l10n.soilAdviceNitrogenLow,
         );
       } else if (val > 560) {
         return _FarmerSoilInsight(
-          title: 'Nitrogen (N): ${val.toStringAsFixed(0)} kg/ha',
-          badge: 'High ⚠',
+          title: title('Nitrogen', val.toStringAsFixed(0), 'kg/ha'),
+          badge: l10n.soilBadgeHigh,
           color: AppTheme.accentSalinity,
-          advice: 'Excess nitrogen — reduce urea to avoid leafy overgrowth.',
+          advice: l10n.soilAdviceNitrogenHigh,
         );
       }
       return _FarmerSoilInsight(
-        title: 'Nitrogen (N): ${val.toStringAsFixed(0)} kg/ha',
-        badge: 'Optimal ✓',
+        title: title('Nitrogen', val.toStringAsFixed(0), 'kg/ha'),
+        badge: l10n.soilBadgeOptimal,
         color: AppTheme.accentLeaf,
-        advice: 'Nitrogen level supports healthy vegetative growth.',
+        advice: l10n.soilAdviceNitrogenOptimal,
       );
     }
     if (f == 'Phosphorus') {
       if (val < 20) {
         return _FarmerSoilInsight(
-          title: 'Phosphorus (P): ${val.toStringAsFixed(0)} kg/ha',
-          badge: 'Low ⬇',
+          title: title('Phosphorus', val.toStringAsFixed(0), 'kg/ha'),
+          badge: l10n.soilBadgeLow,
           color: AppTheme.alertRed,
-          advice: 'Low phosphorus — apply DAP or SSP near the root zone.',
+          advice: l10n.soilAdvicePhosphorusLow,
         );
       }
       return _FarmerSoilInsight(
-        title: 'Phosphorus (P): ${val.toStringAsFixed(0)} kg/ha',
-        badge: 'Optimal ✓',
+        title: title('Phosphorus', val.toStringAsFixed(0), 'kg/ha'),
+        badge: l10n.soilBadgeOptimal,
         color: AppTheme.accentLeaf,
-        advice: 'Phosphorus is sufficient for strong root development.',
+        advice: l10n.soilAdvicePhosphorusOptimal,
       );
     }
     if (f == 'Potassium') {
       if (val < 140) {
         return _FarmerSoilInsight(
-          title: 'Potassium (K): ${val.toStringAsFixed(0)} kg/ha',
-          badge: 'Low ⬇',
+          title: title('Potassium', val.toStringAsFixed(0), 'kg/ha'),
+          badge: l10n.soilBadgeLow,
           color: AppTheme.alertRed,
-          advice: 'Low potassium — apply MOP/SOP to improve fruit quality and disease resistance.',
+          advice: l10n.soilAdvicePotassiumLow,
         );
       }
       return _FarmerSoilInsight(
-        title: 'Potassium (K): ${val.toStringAsFixed(0)} kg/ha',
-        badge: 'Optimal ✓',
+        title: title('Potassium', val.toStringAsFixed(0), 'kg/ha'),
+        badge: l10n.soilBadgeOptimal,
         color: AppTheme.accentLeaf,
-        advice: 'Potassium supports water balance and crop resilience.',
+        advice: l10n.soilAdvicePotassiumOptimal,
       );
     }
     if (f == 'Sulphur') {
       if (val < 10) {
         return _FarmerSoilInsight(
-          title: 'Sulphur (S): ${val.toStringAsFixed(1)} ppm',
-          badge: 'Low ⬇',
+          title: title('Sulphur', val.toStringAsFixed(1), 'ppm'),
+          badge: l10n.soilBadgeLow,
           color: AppTheme.accentSalinity,
-          advice: 'Low sulphur — apply elemental sulphur or gypsum.',
+          advice: l10n.soilAdviceSulphurLow,
         );
       }
       return _FarmerSoilInsight(
-        title: 'Sulphur (S): ${val.toStringAsFixed(1)} ppm',
-        badge: 'Optimal ✓',
+        title: title('Sulphur', val.toStringAsFixed(1), 'ppm'),
+        badge: l10n.soilBadgeOptimal,
         color: AppTheme.accentLeaf,
-        advice: 'Sulphur level is adequate for protein and oil synthesis.',
+        advice: l10n.soilAdviceSulphurOptimal,
       );
     }
     if (f == 'Zinc') {
       if (val < 0.6) {
         return _FarmerSoilInsight(
-          title: 'Zinc (Zn): ${val.toStringAsFixed(2)} ppm',
-          badge: 'Low ⬇',
+          title: title('Zinc', val.toStringAsFixed(2), 'ppm'),
+          badge: l10n.soilBadgeLow,
           color: AppTheme.alertRed,
-          advice: 'Zinc deficiency — apply zinc sulphate (ZnSO4) soil or foliar spray.',
+          advice: l10n.soilAdviceZincLow,
         );
       }
       return _FarmerSoilInsight(
-        title: 'Zinc (Zn): ${val.toStringAsFixed(2)} ppm',
-        badge: 'Optimal ✓',
+        title: title('Zinc', val.toStringAsFixed(2), 'ppm'),
+        badge: l10n.soilBadgeOptimal,
         color: AppTheme.accentLeaf,
-        advice: 'Zinc is in the healthy range.',
+        advice: l10n.soilAdviceZincOptimal,
       );
     }
     if (f == 'Ferrous') {
       if (val < 4.5) {
         return _FarmerSoilInsight(
-          title: 'Iron (Fe): ${val.toStringAsFixed(1)} ppm',
-          badge: 'Low ⬇',
+          title: title('Ferrous', val.toStringAsFixed(1), 'ppm'),
+          badge: l10n.soilBadgeLow,
           color: AppTheme.alertRed,
-          advice: 'Iron deficiency — apply ferrous sulphate (FeSO4) with organic matter.',
+          advice: l10n.soilAdviceIronLow,
         );
       }
       return _FarmerSoilInsight(
-        title: 'Iron (Fe): ${val.toStringAsFixed(1)} ppm',
-        badge: 'Optimal ✓',
+        title: title('Ferrous', val.toStringAsFixed(1), 'ppm'),
+        badge: l10n.soilBadgeOptimal,
         color: AppTheme.accentLeaf,
-        advice: 'Iron level is sufficient for chlorophyll production.',
+        advice: l10n.soilAdviceIronOptimal,
       );
     }
     return _FarmerSoilInsight(
-      title: '$f: ${val.toStringAsFixed(2)}',
-      badge: sf.shapValue >= 0 ? 'Optimal ✓' : 'Check ⚠',
+      title: title(f, val.toStringAsFixed(2), ''),
+      badge: sf.shapValue >= 0 ? l10n.soilBadgeOptimal : l10n.soilBadgeCheck,
       color: sf.shapValue >= 0 ? AppTheme.accentLeaf : AppTheme.accentSalinity,
       advice: sf.shapValue >= 0
-          ? 'Within acceptable range.'
-          : 'Consider soil amendment for this parameter.',
+          ? l10n.soilAdviceGenericOptimal
+          : l10n.soilAdviceGenericCheck,
     );
   }
 
-  String _buildSpeechSummary(SoilPredictionResult result, List<_FarmerSoilInsight> insights) {
+  String _buildSpeechSummary(
+    SoilPredictionResult result,
+    List<_FarmerSoilInsight> insights,
+    AppLocalizations l10n,
+  ) {
     final buffer = StringBuffer();
-    buffer.write('Soil report for ${result.crop}. ');
-    buffer.write('Overall status is ${result.status}, with ${(result.pHealthy * 100).toStringAsFixed(0)} percent health score. ');
+    if (result.status.toLowerCase() == 'inconclusive') {
+      buffer.write(
+        l10n.soilInconclusiveSpeech(localizedCrop(result.crop, l10n)),
+      );
+    } else {
+      buffer.write(
+        l10n.soilResultSpeechSummary(
+          localizedCrop(result.crop, l10n),
+          localizedSoilStatus(result.status, l10n),
+          (result.pHealthy * 100).toStringAsFixed(0),
+        ),
+      );
+    }
     for (final item in insights.take(4)) {
-      buffer.write('${item.title}, ${item.badge.replaceAll(RegExp(r'[✓⚠⬇]'), '')}. ${item.advice} ');
+      buffer.write(
+        ' ${item.title}, ${item.badge.replaceAll(RegExp(r'[✓⚠⬇]'), '')}. ${item.advice}',
+      );
     }
     return buffer.toString();
   }
@@ -220,9 +244,17 @@ class _SoilResultScreenState extends State<SoilResultScreen> {
     final provider = Provider.of<AppProvider>(context);
     final result = widget.result;
     final isHealthy = result.status.toLowerCase() == 'healthy';
-    final statusColor = isHealthy ? AppTheme.accentLeaf : AppTheme.alertRed;
-    final insights = result.topShapFeatures.map(_buildFarmerInsight).toList();
-    final speechText = _buildSpeechSummary(result, insights);
+    final isInconclusive = result.status.toLowerCase() == 'inconclusive';
+    final statusColor = isHealthy
+        ? AppTheme.accentLeaf
+        : (isInconclusive ? AppTheme.accentSalinity : AppTheme.alertRed);
+    final insights = result.topShapFeatures
+        .map((feature) => _buildFarmerInsight(feature, l10n))
+        .toList();
+    final speechText = _buildSpeechSummary(result, insights, l10n);
+    final outOfRangeFeatures = result.outOfTrainingRange
+        .map((feature) => localizedSoilFeature(feature, l10n))
+        .join(', ');
 
     final isDark = AppTheme.isDark(context);
 
@@ -237,6 +269,10 @@ class _SoilResultScreenState extends State<SoilResultScreen> {
               Card(
                 color: isHealthy
                     ? AppTheme.surfaceTint(context)
+                    : isInconclusive
+                    ? AppTheme.accentSalinity.withValues(
+                        alpha: isDark ? 0.14 : 0.08,
+                      )
                     : (isDark
                           ? const Color(0xFF331B1B)
                           : const Color(0xFFFFEBEE)),
@@ -249,7 +285,11 @@ class _SoilResultScreenState extends State<SoilResultScreen> {
                   child: Column(
                     children: [
                       Icon(
-                        isHealthy ? Icons.eco_rounded : Icons.warning_rounded,
+                        isHealthy
+                            ? Icons.eco_rounded
+                            : (isInconclusive
+                                  ? Icons.help_outline_rounded
+                                  : Icons.warning_rounded),
                         size: 54,
                         color: statusColor,
                       ),
@@ -265,17 +305,28 @@ class _SoilResultScreenState extends State<SoilResultScreen> {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Text(
-                        l10n.soilCropHealthyProbability(
-                          localizedCrop(result.crop, l10n),
-                          (result.pHealthy * 100).toStringAsFixed(1),
+                      if (isInconclusive)
+                        Text(
+                          l10n.soilInconclusiveHelp(outOfRangeFeatures),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                            color: AppTheme.textPrimary(context),
+                          ),
+                        )
+                      else
+                        Text(
+                          l10n.soilCropHealthyProbability(
+                            localizedCrop(result.crop, l10n),
+                            (result.pHealthy * 100).toStringAsFixed(1),
+                          ),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                            color: AppTheme.textPrimary(context),
+                          ),
                         ),
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
-                          color: AppTheme.textPrimary(context),
-                        ),
-                      ),
                       const SizedBox(height: 12),
                       FilledButton.tonalIcon(
                         onPressed: () => _toggleSpeak(
@@ -465,7 +516,9 @@ class _SoilResultScreenState extends State<SoilResultScreen> {
                                     child: LinearProgressIndicator(
                                       value: normVal,
                                       minHeight: 8,
-                                      backgroundColor: AppTheme.surfaceTint(context),
+                                      backgroundColor: AppTheme.surfaceTint(
+                                        context,
+                                      ),
                                       valueColor: AlwaysStoppedAnimation<Color>(
                                         barColor,
                                       ),
@@ -493,77 +546,76 @@ class _SoilResultScreenState extends State<SoilResultScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-            if (!isHealthy)
-              ElevatedButton.icon(
-                onPressed: () {
-                  final item = FertilizerPrescriptionItem(
-                    prescriptionType: 'Soil Amendment',
-                    recommendedChemical:
-                        'Agricultural Gypsum / Organic Bio-Compost',
-                    dosage: '500 kg/ha broadcast incorporation',
-                    advisory:
-                        'Counterbalance soil ionic imbalances before planting.',
-                    reason:
-                        'Sensor indices indicate sub-optimal soil condition.',
-                  );
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => FertilizerDetailsScreen(
-                        fertilizerItem: item,
-                        crop: result.crop,
+              if (!isHealthy)
+                ElevatedButton.icon(
+                  onPressed: () {
+                    final item = FertilizerPrescriptionItem(
+                      prescriptionType: 'Soil Amendment',
+                      recommendedChemical:
+                          'Agricultural Gypsum / Organic Bio-Compost',
+                      dosage: '500 kg/ha broadcast incorporation',
+                      advisory: 'Counterbalance soil ionic imbalances before planting.',
+                      reason:
+                          'Sensor indices indicate sub-optimal soil condition.',
+                    );
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => FertilizerDetailsScreen(
+                          fertilizerItem: item,
+                          crop: result.crop,
+                        ),
                       ),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.healing_outlined),
-                label: Text(l10n.soilAmendments),
-              ),
-            if (result.sampleId != null && result.sampleId!.isNotEmpty) ...[
+                    );
+                  },
+                  icon: const Icon(Icons.healing_outlined),
+                  label: Text(l10n.soilAmendments),
+                ),
+              if (result.sampleId != null && result.sampleId!.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => PdfViewerScreen(
+                          sampleId: result.sampleId!,
+                          reportUrl: '/api/reports/${result.sampleId!}',
+                          crop: result.crop,
+                          overallRisk: isHealthy ? 'Low' : 'High',
+                          agronomicSummary:
+                              'Soil health evaluation for ${result.crop}: ${result.status} (${result.confidence.toStringAsFixed(1)}% confidence).',
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.picture_as_pdf_outlined),
+                  label: Text(l10n.commonViewReport),
+                ),
+                const SizedBox(height: 12),
+                EmailReportButton(
+                  sampleId: result.sampleId!,
+                  crop: localizedCrop(result.crop, l10n),
+                ),
+              ],
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (_) => PdfViewerScreen(
-                        sampleId: result.sampleId!,
-                        reportUrl: '/api/reports/${result.sampleId!}',
-                        crop: result.crop,
-                        overallRisk: isHealthy ? 'Low' : 'High',
-                        agronomicSummary:
-                            'Soil health evaluation for ${result.crop}: ${result.status} (${result.confidence.toStringAsFixed(1)}% confidence).',
+                      builder: (_) => ChatScreen(
+                        initialDiagnosisId: result.sampleId,
+                        initialDiagnosisLabel:
+                            '${result.crop} · Soil: ${result.status}',
                       ),
                     ),
                   );
                 },
-                icon: const Icon(Icons.picture_as_pdf_outlined),
-                label: Text(l10n.commonViewReport),
-              ),
-              const SizedBox(height: 12),
-              EmailReportButton(
-                sampleId: result.sampleId!,
-                crop: localizedCrop(result.crop, l10n),
+                icon: const Icon(Icons.auto_awesome_rounded),
+                label: Text(l10n.chatTitle),
               ),
             ],
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => ChatScreen(
-                      initialDiagnosisId: result.sampleId,
-                      initialDiagnosisLabel:
-                          '${result.crop} · Soil: ${result.status}',
-                    ),
-                  ),
-                );
-              },
-              icon: const Icon(Icons.auto_awesome_rounded),
-              label: Text(l10n.chatTitle),
-            ),
-          ],
+          ),
         ),
       ),
-    ),
     );
   }
 }

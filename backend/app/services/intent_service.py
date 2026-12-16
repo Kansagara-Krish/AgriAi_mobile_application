@@ -26,7 +26,14 @@ class IntentService:
         return None
 
     @classmethod
-    def classify_intent(cls, message: str, has_diagnosis: bool = False, has_crop: bool = False) -> str:
+    def classify_intent(
+        cls,
+        message: str,
+        has_diagnosis: bool = False,
+        has_crop: bool = False,
+        has_leaf_diagnosis: bool = False,
+        has_soil_result: bool = False,
+    ) -> str:
         """
         Classifies intent based on query semantics and available session context.
         """
@@ -55,6 +62,18 @@ class IntentService:
             "कॉन्फिडेंस", "सटीकता", "विश्वास", "अनिश्चित", "पक्का"
         ]):
             return "confidence_explanation"
+
+        # Short follow-ups such as "explain in simple terms" refer to the
+        # selected diagnosis. Without this check they fall through to crop_faq
+        # and can expose raw retrieved PDF passages in the chat answer.
+        if has_diagnosis and any(w in text for w in [
+            "explain", "simple term", "simple words", "in simple", "what does this mean",
+            "meaning of this", "explain this", "સમજાવો", "સરળ ભાષા", "સરળ શબ્દો",
+            "આનો અર્થ", "समझाएं", "समझाइए", "आसान भाषा", "सरल शब्द", "इसका मतलब",
+        ]):
+            if has_soil_result and not has_leaf_diagnosis:
+                return "soil_explanation"
+            return "diagnosis_explanation"
 
         # 4. Leaf disease prediction / Diagnosis / Past test explanation
         if any(w in text for w in [

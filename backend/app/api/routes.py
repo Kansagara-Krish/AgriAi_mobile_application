@@ -45,6 +45,7 @@ from app.services.fertilizer_service import AgronomicKnowledgeBase, FertilizerML
 from app.services.integration_service import MultimodalIntegrationService
 from app.services.report_service import ReportService
 from app.services.email_service import EmailService, EmailServiceError
+from app.services.disease_labels import DISEASE_DISPLAY_NAMES
 
 router = APIRouter()
 logger = logging.getLogger("agriai.reports")
@@ -137,6 +138,16 @@ SUPPORTED_CROPS = [
     }
 ]
 
+def _crop_payload(crop: Dict[str, Any]) -> Dict[str, Any]:
+    """Add readable names without changing classifier labels used by clients."""
+    return {
+        **crop,
+        "disease_display_names": {
+            label: DISEASE_DISPLAY_NAMES.get(label, label.replace("_", " "))
+            for label in crop["diseases"]
+        },
+    }
+
 
 def _report_farmer_context(current: Optional[tuple], db: Session) -> tuple[Optional[int], Dict[str, Any]]:
     if current is None:
@@ -190,7 +201,7 @@ def list_crops():
     return {
         "status": "success",
         "total_crops": len(SUPPORTED_CROPS),
-        "crops": SUPPORTED_CROPS
+        "crops": [_crop_payload(crop) for crop in SUPPORTED_CROPS]
     }
 
 
@@ -385,8 +396,18 @@ def predict_soil_health(
         "soil_p_healthy": result["p_healthy"],
         "soil_readings": readings_dict,
         "soil_shap_features": [sf.model_dump() for sf in shap_features],
-        "agronomic_summary": f"Soil health evaluation for {crop_name}: {result['status']} ({result['confidence']}% confidence).",
-        "overall_risk_level": "Low" if result["status"] == "Healthy" else "High",
+        "agronomic_summary": (
+            f"Soil health evaluation for {crop_name}: Inconclusive. "
+            f"Measurements outside model training range: "
+            f"{', '.join(result['out_of_training_range'])}. Confirm with a soil lab."
+            if result["status"] == "Inconclusive"
+            else f"Soil health evaluation for {crop_name}: {result['status']} ({result['confidence']}% confidence)."
+        ),
+        "overall_risk_level": (
+            "Moderate"
+            if result["status"] == "Inconclusive"
+            else ("Low" if result["status"] == "Healthy" else "High")
+        ),
         "report_pdf_filename": f"report_{sample_id}.pdf",
         "user_id": user_id,
         "farmer_details": farmer_details,
@@ -413,6 +434,7 @@ def predict_soil_health(
         status=result["status"],
         p_healthy=result["p_healthy"],
         confidence=result["confidence"],
+        out_of_training_range=result["out_of_training_range"],
         top_shap_features=shap_features
     )
 

@@ -33,7 +33,9 @@ class _HistoryScreenState extends State<HistoryScreen>
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final provider = Provider.of<AppProvider>(context, listen: false);
-      await provider.fetchHistory(crop: _selectedCrop == 'All' ? null : _selectedCrop);
+      await provider.fetchHistory(
+        crop: _selectedCrop == 'All' ? null : _selectedCrop,
+      );
       if (mounted) {
         await provider.markHistoryAsViewed();
       }
@@ -68,7 +70,6 @@ class _HistoryScreenState extends State<HistoryScreen>
         physics: const BouncingScrollPhysics(),
         slivers: [
           AgriAdaptiveSliverHeader(
-            title: l10n.historyScreenTitle,
             actions: [
               IconButton(
                 icon: const Icon(Icons.refresh, color: Colors.white),
@@ -142,52 +143,52 @@ class _HistoryScreenState extends State<HistoryScreen>
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               sliver: SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (context, idx) {
-                    final item = history[idx];
-                    Color riskColor = AppTheme.accentLeaf;
-                    if (item.overallRiskLevel?.toLowerCase() == 'moderate') {
-                      riskColor = Colors.orange;
-                    }
-                    if (item.overallRiskLevel?.toLowerCase() == 'high') {
-                      riskColor = AppTheme.alertRed;
-                    }
-                    if (item.overallRiskLevel?.toLowerCase() == 'severe') {
-                      riskColor = Colors.purple;
-                    }
+                delegate: SliverChildBuilderDelegate((context, idx) {
+                  final item = history[idx];
+                  Color riskColor = AppTheme.accentLeaf;
+                  if (item.overallRiskLevel?.toLowerCase() == 'moderate') {
+                    riskColor = Colors.orange;
+                  }
+                  if (item.overallRiskLevel?.toLowerCase() == 'high') {
+                    riskColor = AppTheme.alertRed;
+                  }
+                  if (item.overallRiskLevel?.toLowerCase() == 'severe') {
+                    riskColor = Colors.purple;
+                  }
 
-                    final dateStr = item.timestamp.contains('T')
-                        ? item.timestamp.split('T').first
-                        : item.timestamp;
+                  final dateStr = item.timestamp.contains('T')
+                      ? item.timestamp.split('T').first
+                      : item.timestamp;
 
-                    final isSoilOnly =
-                        item.diagnosisType == 'soil' ||
-                        (item.soilStatus != null && item.leafDisease == null);
-                    final isLeafOnly =
-                        item.diagnosisType == 'leaf' ||
-                        (item.leafDisease != null && item.soilStatus == null);
-                    final recordIcon = isSoilOnly
-                        ? Icons.terrain_outlined
-                        : isLeafOnly
-                        ? Icons.eco_outlined
-                        : Icons.hub_outlined;
+                  final isSoilOnly =
+                      item.diagnosisType == 'soil' ||
+                      (item.soilStatus != null && item.leafDisease == null);
+                  final isLeafOnly =
+                      item.diagnosisType == 'leaf' ||
+                      (item.leafDisease != null && item.soilStatus == null);
+                  final recordIcon = isSoilOnly
+                      ? Icons.terrain_outlined
+                      : isLeafOnly
+                      ? Icons.eco_outlined
+                      : Icons.hub_outlined;
 
-                    return AnimatedPageContent(
-                      duration: Duration(
-                        milliseconds: (280 + (idx.clamp(0, 6) * 45)),
-                      ),
-                      child: Card(
-                        margin: const EdgeInsets.symmetric(vertical: 6),
-                        child: ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: riskColor.withValues(alpha: 0.15),
-                            child: Icon(recordIcon, color: riskColor),
-                          ),
+                  return AnimatedPageContent(
+                    delay: Duration(milliseconds: idx.clamp(0, 6).toInt() * 55),
+                    duration: Duration(
+                      milliseconds: (280 + (idx.clamp(0, 6) * 45)),
+                    ),
+                    child: Card(
+                      margin: const EdgeInsets.symmetric(vertical: 6),
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: riskColor.withValues(alpha: 0.15),
+                          child: Icon(recordIcon, color: riskColor),
+                        ),
                         title: Text(
                           item.customName != null &&
                                   item.customName!.trim().isNotEmpty
                               ? item.customName!.trim()
-                              : '${localizedCrop(item.crop, l10n)} (${item.sampleId})',
+                              : localizedCrop(item.crop, l10n),
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 15,
@@ -232,9 +233,9 @@ class _HistoryScreenState extends State<HistoryScreen>
                                         child: Text(l10n.commonCancel),
                                       ),
                                       FilledButton(
-                                        onPressed: () => Navigator.of(
-                                          ctx,
-                                        ).pop(controller.text.trim()),
+                                        onPressed: () =>
+                                            Navigator.of(ctx)
+                                                .pop(controller.text.trim()),
                                         child: Text(l10n.commonSave),
                                       ),
                                     ],
@@ -259,8 +260,9 @@ class _HistoryScreenState extends State<HistoryScreen>
                                 final confirm = await AgriConfirmDialog.show(
                                   context,
                                   title: l10n.historyDeleteTitle,
-                                  message:
-                                      l10n.historyDeleteMessage(item.sampleId),
+                                  message: l10n.historyDeleteMessage(
+                                    item.sampleId,
+                                  ),
                                   confirmLabel: l10n.commonDelete,
                                   cancelLabel: l10n.commonCancel,
                                   icon: Icons.delete_outline_rounded,
@@ -283,16 +285,15 @@ class _HistoryScreenState extends State<HistoryScreen>
                         },
                       ),
                     ),
-                    );
-                  },
-                  childCount: history.length,
-                ),
+                  );
+                }, childCount: history.length),
               ),
             ),
         ],
       ),
-      bottomNavigationBar:
-          inShell ? null : const AgriFloatingBottomBar(currentIndex: 3),
+      bottomNavigationBar: inShell
+          ? null
+          : const AgriFloatingBottomBar(currentIndex: 3),
     );
   }
 }

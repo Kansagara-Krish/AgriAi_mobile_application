@@ -6,6 +6,14 @@ import joblib
 import pandas as pd
 from app.core.config import settings
 
+
+def _text_or_default(value: Any, default: str) -> str:
+    if pd.isna(value):
+        return default
+    text = str(value).strip()
+    return text if text else default
+
+
 class AgronomicKnowledgeBase:
     """
     Interface to the validated agronomic knowledge base exported from
@@ -57,15 +65,24 @@ class AgronomicKnowledgeBase:
                     continue
                 matches.append({
                     "CNN_Label_ID": int(row.get("CNN_Label_ID", -1)) if pd.notnull(row.get("CNN_Label_ID")) else None,
-                    "Crop": row.get("Crop"),
-                    "Condition": row.get("Leaf Disease / Condition"),
-                    "Type": row.get("Type"),
-                    "Affected_Parameter": row.get("Affected Parameter"),
-                    "Level": row.get("Parameter Level (Low/High)"),
+                    "Crop": _text_or_default(row.get("Crop"), "Unknown crop"),
+                    "Condition": _text_or_default(row.get("Leaf Disease / Condition"), "Unknown condition"),
+                    "Type": _text_or_default(row.get("Type"), "Unknown"),
+                    "Affected_Parameter": _text_or_default(row.get("Affected Parameter"), "Unknown"),
+                    "Level": _text_or_default(row.get("Parameter Level (Low/High)"), "Unknown"),
                     "Threshold_Value": row.get("Value"),
-                    "Recommended_Chemical": row.get("Recommended Fertilizer / Pesticide"),
-                    "Dosage": row.get("Dosage (gm or ml per liter / plant)"),
-                    "Advisory": row.get("Farmer Advisory / Recovery Suggestion")
+                    "Recommended_Chemical": _text_or_default(
+                        row.get("Recommended Fertilizer / Pesticide"),
+                        "No recommendation listed in the knowledge base.",
+                    ),
+                    "Dosage": _text_or_default(
+                        row.get("Dosage (gm or ml per liter / plant)"),
+                        "No dosage specified in the knowledge base.",
+                    ),
+                    "Advisory": _text_or_default(
+                        row.get("Farmer Advisory / Recovery Suggestion"),
+                        "No advisory listed; consult a local agricultural extension officer.",
+                    )
                 })
         return matches
 
@@ -113,9 +130,18 @@ class AgronomicKnowledgeBase:
                     "level": level_rule,
                     "measured": measured_val,
                     "threshold": val_str,
-                    "chemical": row.get("Recommended Fertilizer / Pesticide"),
-                    "dosage": row.get("Dosage (gm or ml per liter / plant)"),
-                    "advisory": row.get("Farmer Advisory / Recovery Suggestion")
+                    "chemical": _text_or_default(
+                        row.get("Recommended Fertilizer / Pesticide"),
+                        "No recommendation listed in the knowledge base.",
+                    ),
+                    "dosage": _text_or_default(
+                        row.get("Dosage (gm or ml per liter / plant)"),
+                        "No dosage specified in the knowledge base.",
+                    ),
+                    "advisory": _text_or_default(
+                        row.get("Farmer Advisory / Recovery Suggestion"),
+                        "No advisory listed; consult a local agricultural extension officer.",
+                    )
                 })
         return diagnosed_issues
 

@@ -13,12 +13,6 @@ class AppLocalizationsGu extends AppLocalizations {
   String get appTitle => 'એગ્રીએઆઈ નિદાન';
 
   @override
-  String get appBrand => 'એગ્રીએઆઈ';
-
-  @override
-  String get appTagline => 'મલ્ટિમોડલ પાક રોગ અને જમીન આરોગ્ય માર્ગદર્શિકા';
-
-  @override
   String get commonCancel => 'રદ કરો';
 
   @override
@@ -53,6 +47,10 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get chatWelcomeTitle => 'તમારો ખેતી સહાયક';
+
+  @override
+  String get chatWelcomeGreeting =>
+      'નમસ્તે! AgriAI ચેટમાં તમારું સ્વાગત છે. આજે હું તમારી કેવી રીતે મદદ કરી શકું?';
 
   @override
   String get chatWelcomeBody =>
@@ -173,12 +171,6 @@ class AppLocalizationsGu extends AppLocalizations {
   String get soilSelectCrop => 'વાવેલો પાક પસંદ કરો';
 
   @override
-  String get soilSectionMicro => 'સૂક્ષ્મ પોષક તત્વો (ppm)';
-
-  @override
-  String get soilSectionSpectral => 'સ્પેક્ટ્રલ વનસ્પતિ સૂચકાંકો';
-
-  @override
   String get soilPh => 'પીએચ સ્તર (pH)';
 
   @override
@@ -243,6 +235,133 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get soilStatusUnhealthy => 'સુધારવા યોગ્ય અસ્વસ્થ જમીન';
+
+  @override
+  String get soilStatusInconclusive => 'નિષ્કર્ષ અસ્પષ્ટ — લેબમાં તપાસ કરાવો';
+
+  @override
+  String soilInconclusiveHelp(Object features) {
+    return 'આ માપો મોડેલના તાલીમ ડેટાની બહાર છે: $features. મોડેલ વિશ્વસનીય સ્વસ્થ/અસ્વસ્થ પરિણામ આપી શકતું નથી. કૃપા કરીને માટીની લેબમાં તપાસ કરાવો.';
+  }
+
+  @override
+  String soilInconclusiveSpeech(Object crop) {
+    return '$crop માટે જમીન અહેવાલ. આ માપો માટે મોડેલ વિશ્વસનીય પરિણામ આપી શકતું નથી. કૃપા કરીને જમીનની પ્રયોગશાળામાં તપાસ કરાવો.';
+  }
+
+  @override
+  String soilResultSpeechSummary(
+    Object crop,
+    Object status,
+    Object probability,
+  ) {
+    return '$crop માટે જમીન અહેવાલ. એકંદર સ્થિતિ $status છે અને આરોગ્ય ગુણાંક $probability ટકા છે.';
+  }
+
+  @override
+  String soilInsightFeatureValue(Object feature, Object value, Object unit) {
+    return '$feature: $value $unit';
+  }
+
+  @override
+  String get soilBadgeHigh => 'વધુ ⚠';
+
+  @override
+  String get soilBadgeLow => 'ઓછું ⬇';
+
+  @override
+  String get soilBadgeOptimal => 'યોગ્ય ✓';
+
+  @override
+  String get soilBadgeAcidicLow => 'એસિડિક (ઓછું) ⬇';
+
+  @override
+  String get soilBadgeAlkalineHigh => 'આલ્કલાઇન (વધુ) ⚠';
+
+  @override
+  String get soilBadgeCheck => 'તપાસો ⚠';
+
+  @override
+  String get soilAdviceEcHigh =>
+      'વધુ ક્ષાર પોષકતત્ત્વોનું શોષણ અટકાવે છે — સ્વચ્છ પાણીથી ધુઓ અથવા જિપ્સમ આપો.';
+
+  @override
+  String get soilAdviceEcLow =>
+      'ઓગળેલા ક્ષારો ખૂબ ઓછા છે — સંતુલિત સજીવ ખાતર અથવા NPK આપો.';
+
+  @override
+  String get soilAdviceEcOptimal =>
+      'સ્વસ્થ મૂળના વિકાસ માટે ક્ષારનું પ્રમાણ સુરક્ષિત છે.';
+
+  @override
+  String get soilAdvicePhLow =>
+      'જમીન એસિડિક છે — pH સંતુલિત કરવા કૃષિ ચૂનો આપો.';
+
+  @override
+  String get soilAdvicePhHigh =>
+      'જમીન આલ્કલાઇન છે — જિપ્સમ અથવા સજીવ ખાતર આપો.';
+
+  @override
+  String get soilAdvicePhOptimal =>
+      'પોષકતત્ત્વોના શોષણ માટે pH યોગ્ય શ્રેણીમાં છે.';
+
+  @override
+  String get soilAdviceNitrogenLow =>
+      'નાઇટ્રોજન ઓછું છે — યુરિયા અથવા નાઇટ્રોજનયુક્ત સજીવ ખાતર આપો.';
+
+  @override
+  String get soilAdviceNitrogenHigh =>
+      'નાઇટ્રોજન વધુ છે — વધારે પાંદડાંની વૃદ્ધિ અટકાવવા યુરિયા ઘટાડો.';
+
+  @override
+  String get soilAdviceNitrogenOptimal =>
+      'નાઇટ્રોજનનું પ્રમાણ તંદુરસ્ત વનસ્પતિ વૃદ્ધિ માટે યોગ્ય છે.';
+
+  @override
+  String get soilAdvicePhosphorusLow =>
+      'ફોસ્ફરસ ઓછું છે — મૂળ પાસે DAP અથવા SSP આપો.';
+
+  @override
+  String get soilAdvicePhosphorusOptimal =>
+      'મજબૂત મૂળના વિકાસ માટે ફોસ્ફરસ પૂરતું છે.';
+
+  @override
+  String get soilAdvicePotassiumLow =>
+      'પોટેશિયમ ઓછું છે — ફળની ગુણવત્તા અને રોગપ્રતિકારક શક્તિ માટે MOP/SOP આપો.';
+
+  @override
+  String get soilAdvicePotassiumOptimal =>
+      'પોટેશિયમ પાણીનું સંતુલન અને પાકની સહનશક્તિ જાળવે છે.';
+
+  @override
+  String get soilAdviceSulphurLow =>
+      'સલ્ફર ઓછું છે — એલિમેન્ટલ સલ્ફર અથવા જિપ્સમ આપો.';
+
+  @override
+  String get soilAdviceSulphurOptimal =>
+      'પ્રોટીન અને તેલના નિર્માણ માટે સલ્ફર પૂરતું છે.';
+
+  @override
+  String get soilAdviceZincLow =>
+      'ઝિંકની ઉણપ — ઝિંક સલ્ફેટ (ZnSO4) જમીનમાં અથવા પાન પર છાંટો.';
+
+  @override
+  String get soilAdviceZincOptimal => 'ઝિંકનું પ્રમાણ તંદુરસ્ત શ્રેણીમાં છે.';
+
+  @override
+  String get soilAdviceIronLow =>
+      'આયર્નની ઉણપ — સજીવ દ્રવ્ય સાથે ફેરસ સલ્ફેટ (FeSO4) આપો.';
+
+  @override
+  String get soilAdviceIronOptimal =>
+      'હરિતદ્રવ્યના ઉત્પાદન માટે આયર્ન પૂરતું છે.';
+
+  @override
+  String get soilAdviceGenericOptimal => 'સ્વીકાર્ય શ્રેણીમાં છે.';
+
+  @override
+  String get soilAdviceGenericCheck =>
+      'આ માપદંડ માટે જમીનમાં સુધારો કરવાનું વિચારો.';
 
   @override
   String get integratedScreenTitle => 'સંકલિત બહુવિધ કૃષિ સલાહ';
@@ -374,9 +493,6 @@ class AppLocalizationsGu extends AppLocalizations {
   String get authVillageCity => 'ગામ / શહેર (વૈકલ્પિક)';
 
   @override
-  String get authPreferredLanguage => 'પસંદગીની ભાષા';
-
-  @override
   String get authCountry => 'દેશ';
 
   @override
@@ -500,9 +616,6 @@ class AppLocalizationsGu extends AppLocalizations {
   String get authLogout => 'લૉગ આઉટ';
 
   @override
-  String get authLogoutConfirmTitle => 'લૉગ આઉટ કરવું છે?';
-
-  @override
   String get authLogoutConfirmMessage =>
       'શું તમે AgriAI માંથી લૉગ આઉટ કરવા માંગો છો?';
 
@@ -601,6 +714,15 @@ class AppLocalizationsGu extends AppLocalizations {
   String get diseaseTargetCrop => 'લક્ષિત ઉગાડેલો પાક:';
 
   @override
+  String get diseaseStepCrop => 'પાક પસંદ કરો';
+
+  @override
+  String get diseaseStepPhoto => 'પાંદડાનો ફોટો ઉમેરો';
+
+  @override
+  String get diseaseStepAnalyze => 'પરિણામ જુઓ';
+
+  @override
   String diseaseInferenceError(Object details) {
     return 'ઓળખમાં ભૂલ: $details';
   }
@@ -647,10 +769,6 @@ class AppLocalizationsGu extends AppLocalizations {
   @override
   String get soilMicronutrientsDescription =>
       'માપેલી સાંદ્રતા ppm માં દાખલ કરો.';
-
-  @override
-  String get soilSpectralDescription =>
-      'જમીન મોડેલ દ્વારા વપરાતા સેન્સર સૂચકાંકો.';
 
   @override
   String get soilAnalyzing => 'જમીનનું આરોગ્ય તપાસાઈ રહ્યું છે…';
@@ -711,7 +829,7 @@ class AppLocalizationsGu extends AppLocalizations {
       'આ સલાહમાં જમીન અને સ્પેક્ટ્રલનાં 19 પ્રતિનિધિ માપ સામેલ છે.';
 
   @override
-  String get integratedMoreReadings => '+ 14 વધુ માપ';
+  String get integratedMoreReadings => 'માટીના 3 વધુ માપ';
 
   @override
   String get integratedCombining => 'પાક અને જમીનના આંકડા જોડાઈ રહ્યા છે…';
@@ -788,7 +906,10 @@ class AppLocalizationsGu extends AppLocalizations {
   String get gradcamCompare => 'સરખામણી કરો';
 
   @override
-  String get gradcamOnly => 'ફક્ત હીટમેપ';
+  String get gradcamOriginal => 'મૂળ ફોટો';
+
+  @override
+  String get gradcamOnly => 'હીટમેપ';
 
   @override
   String get gradcamIntensity => 'હીટમેપની તીવ્રતા:';
@@ -863,16 +984,6 @@ class AppLocalizationsGu extends AppLocalizations {
   String get pdfShareReport => 'અહેવાલ શેર કરો';
 
   @override
-  String pdfCopiedUrl(Object url) {
-    return 'અહેવાલનું URL નકલ થયું: $url';
-  }
-
-  @override
-  String pdfReportTitle(Object sampleId) {
-    return 'AgriAI નિદાન અહેવાલ: $sampleId';
-  }
-
-  @override
   String pdfCropRisk(Object crop, Object risk) {
     return 'લક્ષિત પાક: $crop  •  જોખમ: $risk';
   }
@@ -943,6 +1054,46 @@ class AppLocalizationsGu extends AppLocalizations {
   @override
   String get prescriptionPrecaution =>
       'ખેતી નિષ્ણાતની સાવચેતી: ઉપયોગ કરતી વખતે રક્ષણાત્મક માસ્ક પહેરો. પાંદડાં દાઝે નહીં તે માટે વહેલી સવારે (6:00–9:00) અથવા મોડી બપોરે છંટકાવ કરો.';
+
+  @override
+  String get prescriptionGypsumCompost => 'કૃષિ જિપ્સમ / સજીવ બાયો-કમ્પોસ્ટ';
+
+  @override
+  String get prescriptionGypsumAcidifyingCompost =>
+      'કૃષિ જિપ્સમ / એસિડિક સજીવ કમ્પોસ્ટ';
+
+  @override
+  String prescriptionBroadcastIncorporation(Object amount) {
+    return '$amount કિગ્રા/હેક્ટર છાંટીને જમીનમાં ભેળવો';
+  }
+
+  @override
+  String prescriptionBroadcastFlush(Object amount) {
+    return '$amount કિગ્રા/હેક્ટર છાંટીને વધુ પિયતથી ક્ષારો ધુઓ';
+  }
+
+  @override
+  String get prescriptionCounterbalanceIons =>
+      'વાવણી પહેલાં જમીનમાં આયનિક અસંતુલન દૂર કરો.';
+
+  @override
+  String get prescriptionLeachSalts =>
+      'ખનિજ ખાતર આપતાં પહેલાં દ્રાવ્ય ક્ષારોને પાણીથી ધુઓ.';
+
+  @override
+  String get prescriptionSuboptimalSoil =>
+      'સેન્સરના માપ જમીનની સ્થિતિ આદર્શ ન હોવાનું દર્શાવે છે.';
+
+  @override
+  String get prescriptionSalinityBarrier =>
+      'ક્ષારતાનો અવરોધ મૂળ દ્વારા શોષણ અટકાવે છે.';
+
+  @override
+  String get prescriptionNoFertilizer => 'ખાતર નહીં';
+
+  @override
+  String get prescriptionStopFertilizerIrrigate =>
+      'ખાતર આપવાનું બંધ કરો અને પિયત આપો';
 
   @override
   String get cropLibraryTitle => 'પાકના રોગોની લાઇબ્રેરી';
@@ -1062,9 +1213,6 @@ class AppLocalizationsGu extends AppLocalizations {
   String get helpSupportedCrops => 'સમર્થિત પાક અને રોગ';
 
   @override
-  String get soilShapTitleResult => 'સ્થાનિક SHAP લક્ષણ યોગદાન';
-
-  @override
   String get diseaseResultTitleScreen => 'પાંદડાનું વિઝન નિદાન';
 
   @override
@@ -1097,7 +1245,23 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get imagePhotoInstructions =>
-      'ફોનમાંથી સ્પષ્ટ JPG અથવા PNG પસંદ કરો અથવા ફોટો લો.';
+      'એક અસરગ્રસ્ત પાંદડાનો સ્પષ્ટ અને પૂરતા પ્રકાશવાળો ફોટો લો. ધૂંધળાપો અને પડછાયાથી બચો.';
+
+  @override
+  String get imageCropTitleOptional => 'ફોટો ક્રોપ કરો (વૈકલ્પિક)';
+
+  @override
+  String get imageCropOptionalHint =>
+      'સૂચવેલો ક્રોપ તૈયાર છે. ફ્રેમ પાંદડાની આસપાસ ગોઠવો અથવા આખો ફોટો વાપરો.';
+
+  @override
+  String get imageUseFullImage => 'આખો ફોટો વાપરો';
+
+  @override
+  String get imageSkipCrop => 'ક્રોપ છોડો';
+
+  @override
+  String get imageCropAndSave => 'ક્રોપ કરો અને સાચવો';
 
   @override
   String prescriptionTargetDosage(Object target, Object dosage) {
@@ -1140,6 +1304,11 @@ class AppLocalizationsGu extends AppLocalizations {
   @override
   String integratedWarningSalinity(Object ec, Object ph) {
     return 'ખારાશ અથવા ક્ષારિયતા વધુ છે (EC $ec µS/cm, pH $ph). રાસાયણિક ખાતર રોકો અને સ્થાનિક ખેતી સલાહ લો.';
+  }
+
+  @override
+  String integratedWarningSoilModelLimit(Object features) {
+    return 'જમીનનાં માપ મોડેલની મર્યાદાની બહાર છે: $features. પરિણામ અનિશ્ચિત છે; જમીન પ્રયોગશાળામાં ચકાસાવો.';
   }
 
   @override
@@ -1250,10 +1419,32 @@ class AppLocalizationsGu extends AppLocalizations {
   String get displayDiseaseRust => 'કાટનો રોગ';
 
   @override
-  String get displayDiseasePeast => 'જીવાત સંબંધિત રોગ';
+  String get displayDiseaseAnthracnoseCercospora => 'એન્થ્રેકનોઝ / સર્કોસ્પોરા';
 
   @override
-  String get displayDiseaseAnthracnoseCercospora => 'એન્થ્રેકનોઝ / સર્કોસ્પોરા';
+  String get displayCopperOxychloride => 'કોપર ઑક્સીક્લોરાઇડ';
+
+  @override
+  String get displayProtectionBroadSpectrumCopper =>
+      'માન્ય વ્યાપક-અસરકારક જૈવ-ફૂગનાશક / કોપર ઑક્સીક્લોરાઇડ';
+
+  @override
+  String get displayProtectionBiofungicideCopper =>
+      'માન્ય જૈવ-ફૂગનાશક / કોપર ઑક્સીક્લોરાઇડ';
+
+  @override
+  String displayProtectionDosagePerLiter(Object amount) {
+    return '$amount gm/L પાણી';
+  }
+
+  @override
+  String displayProtectionDosageFoliar(Object amount) {
+    return '$amount gm/L પાણીમાં પાન પર છંટકાવ';
+  }
+
+  @override
+  String get displayProtectionIsolateAndSpray =>
+      'ચેપગ્રસ્ત પાંદડાંને અલગ કરો અને વહેલી સવારે અથવા મોડી સાંજે છંટકાવ કરો.';
 
   @override
   String reportSummaryTitle(Object sampleId) {
@@ -1343,29 +1534,4 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get imageCrop => 'ક્રોપ કરો';
-
-  @override
-  String get diseaseStepCrop => 'પાક પસંદ કરો';
-
-  @override
-  String get diseaseStepPhoto => 'પાંદડાનો ફોટો ઉમેરો';
-
-  @override
-  String get diseaseStepAnalyze => 'પરિણામ જુઓ';
-
-  @override
-  String get imageCropTitleOptional => 'ફોટો ક્રોપ કરો (વૈકલ્પિક)';
-
-  @override
-  String get imageCropOptionalHint =>
-      'ફ્રેમ પાંદડાની આસપાસ ગોઠવો અથવા આખો ફોટો વાપરો.';
-
-  @override
-  String get imageUseFullImage => 'આખો ફોટો વાપરો';
-
-  @override
-  String get imageSkipCrop => 'ક્રોપ છોડો';
-
-  @override
-  String get imageCropAndSave => 'ક્રોપ કરો અને સાચવો';
 }

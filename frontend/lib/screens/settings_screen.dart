@@ -5,6 +5,7 @@ import '../providers/app_provider.dart';
 import '../constants/theme.dart';
 import '../l10n/app_localizations.dart';
 import '../components/connection_status_badge.dart';
+import '../components/animated_page_content.dart';
 import 'language_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -82,9 +83,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
+      body: AnimatedPageContent(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
           Card(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
@@ -251,7 +253,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               subtitle: Text(l10n.settingsVersionDescription),
             ),
           ),
-        ],
+          ],
+        ),
       ),
     );
   }

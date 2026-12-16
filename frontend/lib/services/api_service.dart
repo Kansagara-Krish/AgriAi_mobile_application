@@ -184,11 +184,15 @@ class ApiService {
         scientificName: 'Psidium guajava',
         description: 'Tropical fruit vulnerable to canker and rust.',
         diseases: [
-          'Guava_Canker',
-          'Guava_Dot',
           'Guava_Healthy',
-          'Guava_Mummification',
-          'Guava_Rust',
+          'Guava_algal_leaf_spot',
+          'Guava_anthrecnose',
+          'Guava_Fungal infection',
+          'Guava_Magnesium',
+          'Guava_Nitrogen',
+          'Guava_phosphorus',
+          'Guava_pottasium',
+          'Guava_Rust_fungal',
         ],
         optimalPhRange: '6.0 - 7.5',
         optimalEcRange: '< 1800 µS/cm',
@@ -198,11 +202,15 @@ class ApiService {
         scientificName: 'Carica papaya',
         description: 'Sensitive to mosaic and anthracnose rot.',
         diseases: [
-          'Papaya_Anthracnose',
-          'Papaya_Black_Spot',
           'Papaya_Healthy',
+          'Papaya_Anthracnose _ Cercospora',
+          'Papaya_Bacterial Leaf Spot',
+          'Papaya_blackspot',
+          'Papaya_Leaf_curl_viral_diseases',
+          'Papaya_magnesiuam',
           'Papaya_Mosaic',
-          'Papaya_Ring_Spot',
+          'Papaya_Nitrogen',
+          'Papaya_Pottasium',
         ],
         optimalPhRange: '6.0 - 7.0',
         optimalEcRange: '< 1500 µS/cm',
@@ -212,11 +220,16 @@ class ApiService {
         scientificName: 'Solanum melongena',
         description: 'Eggplant affected by wilt and little leaf.',
         diseases: [
-          'Brinjal_Bacterial_Wilt',
-          'Brinjal_Cercospora_Leaf_Spot',
           'Brinjal_Healthy',
-          'Brinjal_Little_Leaf',
-          'Brinjal_Tobacco_Mosaic_Virus',
+          'Brinjal_Early_Leaf_spot',
+          'Brinjal_Eggplant Wilt Disease',
+          'Brinjal_Leaf_curl',
+          'Brinjal_Little_leaf',
+          'Brinjal_Magnessium',
+          'Brinjal_Mosaic',
+          'Brinjal_Nitrogen',
+          'Brinjal_pest_damage',
+          'Brinjal_Pottasium',
         ],
         optimalPhRange: '5.5 - 6.8',
         optimalEcRange: '< 2000 µS/cm',
@@ -226,11 +239,13 @@ class ApiService {
         scientificName: 'Ricinus communis',
         description: 'Major oilseed prone to bacterial blight.',
         diseases: [
-          'Castor_Bacterial_Blight',
-          'Castor_Cercospora',
           'Castor_Healthy',
-          'Castor_Rust',
-          'Castor_Seedling_Blight',
+          'Castor_Alternia Leaf Blight',
+          'Castor_Bacterial Leaf Blight',
+          'Castor_Cercospera Leaf Spot',
+          'Castor_Peast_disease',
+          'Castor_Pottassium',
+          'Castor_Wilt',
         ],
         optimalPhRange: '5.5 - 7.0',
         optimalEcRange: '< 2000 µS/cm',
@@ -240,10 +255,11 @@ class ApiService {
         scientificName: 'Cuminum cyminum',
         description: 'Valuable spice vulnerable to wilt and mildew.',
         diseases: [
-          'Cumin_Alternaria_Blight',
-          'Cumin_Fusarium_Wilt',
           'Cumin_Healthy',
+          'Cumin_Alternatia Blight',
+          'Cumin_insect_infection',
           'Cumin_Powdery_Mildew',
+          'Cumin_Wilt',
         ],
         optimalPhRange: '6.8 - 8.2',
         optimalEcRange: '< 1600 µS/cm',
@@ -413,6 +429,11 @@ class ApiService {
     List<String>? imagesBase64,
     required String language,
   }) async {
+    final cleanMessage = message.trim();
+    if (cleanMessage.isEmpty) {
+      throw ArgumentError.value(message, 'message', 'Message cannot be empty.');
+    }
+
     final token = authToken;
     final headers = <String, String>{'Content-Type': 'application/json'};
     if (token != null && token.isNotEmpty) {
@@ -431,7 +452,7 @@ class ApiService {
         : (cleanIds.isNotEmpty ? cleanIds.first : null);
 
     final body = <String, dynamic>{
-      'message': message,
+      'message': cleanMessage,
       'language': language,
       'conversation_id': ?conversationId,
       'diagnosis_id': ?primaryId,

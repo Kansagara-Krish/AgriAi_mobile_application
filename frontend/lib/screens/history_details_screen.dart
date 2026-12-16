@@ -1,13 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../components/animated_page_content.dart';
 import '../components/email_report_button.dart';
+import '../components/gradcam_viewer.dart';
 import '../constants/theme.dart';
 import '../models/diagnostic_models.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/display_value_localizer.dart';
+import '../providers/app_provider.dart';
 import 'pdf_viewer_screen.dart';
 import 'chat_screen.dart';
+
+String _recordAssetUrl(AppProvider provider, String? filename) {
+  if (filename == null || filename.isEmpty) return '';
+  final path = filename.startsWith('/') || filename.startsWith('http')
+      ? filename
+      : '/uploads/$filename';
+  return provider.apiService.getAbsoluteAssetUrl(path);
+}
 
 class HistoryDetailsScreen extends StatelessWidget {
   final DiagnosisRecordModel record;
@@ -17,6 +28,11 @@ class HistoryDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final provider = context.read<AppProvider>();
+    final originalImageUrl = _recordAssetUrl(provider, record.imageFilename);
+    final gradcamUrl = _recordAssetUrl(provider, record.gradcamFilename);
+    final hasDiagnosticImages =
+        originalImageUrl.isNotEmpty || gradcamUrl.isNotEmpty;
     Color riskColor = AppTheme.accentLeaf;
     if (record.overallRiskLevel?.toLowerCase() == 'moderate') {
       riskColor = Colors.orange;
@@ -30,7 +46,11 @@ class HistoryDetailsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.resultRecordTitle(record.sampleId)),
+        title: Text(
+          record.customName?.trim().isNotEmpty == true
+              ? record.customName!.trim()
+              : localizedCrop(record.crop, l10n),
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.picture_as_pdf),
@@ -101,32 +121,33 @@ class HistoryDetailsScreen extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 8),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            l10n.historySampleLabel(record.sampleId),
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppTheme.textSecondary(context),
-                            ),
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: Text(
+                          l10n.historyDateLabel(
+                            record.timestamp.split("T").first,
                           ),
-                          Text(
-                            l10n.historyDateLabel(
-                              record.timestamp.split("T").first,
-                            ),
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppTheme.textSecondary(context),
-                            ),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppTheme.textSecondary(context),
                           ),
-                        ],
+                        ),
                       ),
                     ],
                   ),
                 ),
               ),
               const SizedBox(height: 16),
+
+              if (hasDiagnosticImages) ...[
+                GradCamViewer(
+                  gradcamUrl: gradcamUrl.isNotEmpty ? gradcamUrl : null,
+                  originalImageUrl: originalImageUrl.isNotEmpty
+                      ? originalImageUrl
+                      : null,
+                ),
+                const SizedBox(height: 16),
+              ],
 
               // Leaf Condition
               if (record.leafDisease != null) ...[
@@ -208,48 +229,48 @@ class HistoryDetailsScreen extends StatelessWidget {
                 const Divider(height: 28),
               ],
 
-            ElevatedButton.icon(
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => PdfViewerScreen(
-                      sampleId: record.sampleId,
-                      reportUrl: '/api/reports/${record.id}',
-                      crop: record.crop,
-                      overallRisk: record.overallRiskLevel ?? 'N/A',
-                      agronomicSummary: record.agronomicSummary,
+              ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => PdfViewerScreen(
+                        sampleId: record.sampleId,
+                        reportUrl: '/api/reports/${record.id}',
+                        crop: record.crop,
+                        overallRisk: record.overallRiskLevel ?? 'N/A',
+                        agronomicSummary: record.agronomicSummary,
+                      ),
                     ),
-                  ),
-                );
-              },
-              icon: const Icon(Icons.picture_as_pdf),
-              label: Text(l10n.historyViewOfficialPdf),
-            ),
-            const SizedBox(height: 12),
-            EmailReportButton(
-              sampleId: record.sampleId,
-              crop: localizedCrop(record.crop, l10n),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => ChatScreen(
-                      initialDiagnosisId: record.sampleId,
-                      initialDiagnosisLabel:
-                          '${record.crop} · ${record.sampleId}',
+                  );
+                },
+                icon: const Icon(Icons.picture_as_pdf),
+                label: Text(l10n.historyViewOfficialPdf),
+              ),
+              const SizedBox(height: 12),
+              EmailReportButton(
+                sampleId: record.sampleId,
+                crop: localizedCrop(record.crop, l10n),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => ChatScreen(
+                        initialDiagnosisId: record.sampleId,
+                        initialDiagnosisLabel:
+                            '${record.crop} · ${record.sampleId}',
+                      ),
                     ),
-                  ),
-                );
-              },
-              icon: const Icon(Icons.auto_awesome_rounded),
-              label: Text(l10n.chatTitle),
-            ),
-          ],
+                  );
+                },
+                icon: const Icon(Icons.auto_awesome_rounded),
+                label: Text(l10n.chatTitle),
+              ),
+            ],
+          ),
         ),
       ),
-    ),
     );
   }
 }

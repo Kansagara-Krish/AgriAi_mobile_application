@@ -200,7 +200,13 @@ class ReportService:
             elements.append(Paragraph("Soil Health Analysis (XGBoost & SHAP)", self.section_heading))
             soil_conf = diagnosis_data.get("soil_confidence", 0.0)
             p_health = diagnosis_data.get("soil_p_healthy", 0.0)
-            elements.append(Paragraph(f"<b>Status:</b> {soil_status} | <b>Healthy Probability:</b> {p_health:.2f} | <b>Confidence:</b> {soil_conf:.1f}%", self.body_style))
+            if soil_status == "Inconclusive":
+                elements.append(Paragraph(
+                    "<b>Status:</b> Inconclusive | Entered readings include values outside the model's training range. Confirm with a soil laboratory.",
+                    self.body_style,
+                ))
+            else:
+                elements.append(Paragraph(f"<b>Status:</b> {soil_status} | <b>Healthy Probability:</b> {p_health:.2f} | <b>Confidence:</b> {soil_conf:.1f}%", self.body_style))
 
             shap_features = diagnosis_data.get("soil_shap_features", [])
             if shap_features:

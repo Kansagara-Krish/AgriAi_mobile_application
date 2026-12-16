@@ -8,6 +8,8 @@ import argparse
 import json
 import sys
 import datetime
+import hashlib
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import List, Dict, Any
@@ -426,11 +428,65 @@ EVAL_CASES: List[Dict[str, str]] = [
     },
 ]
 
+KNOWLEDGE_PDFS = {
+    "Brinjal": "Brinjal_Disease_Soil_Fertilizer_Recommendation_Guide.pdf",
+    "Castor": "Castor_Disease_Soil_Fertilizer_Recommendation_Guide.pdf",
+    "Cumin": "Cumin_Disease_Soil_Fertilizer_Recommendation_Guide (1).pdf",
+    "Guava": "guava_disease_soil_fertilizer_guide.pdf",
+    "Papaya": "Papaya_Disease_Soil_Fertilizer_Recommendation_Guide.pdf",
+}
+
+# Store the expected source with every golden case so reports remain traceable.
+for _case in EVAL_CASES:
+    _case["source_pdf"] = KNOWLEDGE_PDFS[_case["crop"]]
+
+
+def validate_evaluation_corpus(vector_store: VectorStoreService) -> Dict[str, int]:
+    """Fail early when the five expected crop PDFs are absent or mis-tagged in Chroma."""
+    source_dir = BACKEND_DIR / "data" / "knowledge_sources"
+    missing_files = [name for name in KNOWLEDGE_PDFS.values() if not (source_dir / name).is_file()]
+    if missing_files:
+        raise RuntimeError(f"Evaluation source PDF(s) missing from {source_dir}: {', '.join(missing_files)}")
+
+    expected_hashes = {
+        crop: hashlib.sha256((source_dir / name).read_bytes()).hexdigest()
+        for crop, name in KNOWLEDGE_PDFS.items()
+    }
+    indexed = vector_store.collection.get(include=["metadatas"])
+    counts: Counter[str] = Counter()
+    stale_crops = set()
+    for metadata in indexed.get("metadatas", []) or []:
+        if not metadata:
+            continue
+        crop = str(metadata.get("crop") or "").strip().casefold()
+        name = str(metadata.get("document_name") or "").strip()
+        for expected_crop, expected_name in KNOWLEDGE_PDFS.items():
+            if crop == expected_crop.casefold() and name == expected_name:
+                if metadata.get("source_sha256") == expected_hashes[expected_crop]:
+                    counts[expected_crop] += 1
+                else:
+                    stale_crops.add(expected_crop)
+    missing_indexed = [crop for crop in KNOWLEDGE_PDFS if counts[crop] == 0]
+    if missing_indexed:
+        raise RuntimeError(
+            "RAG evaluation needs indexed chunks from each bundled crop PDF. Missing or wrongly tagged: "
+            + ", ".join(missing_indexed)
+            + ". Upload/re-index each current PDF with its matching crop metadata, then rerun the evaluation."
+        )
+    if stale_crops:
+        raise RuntimeError(
+            "Stale or unverified indexed PDF chunks detected for: "
+            + ", ".join(sorted(stale_crops))
+            + ". Re-index the current source PDFs before trusting evaluation scores."
+        )
+    return dict(counts)
+
 
 def run_llm_as_judge(
     client: OpenAI,
     question: str,
     answer: str,
+    ground_truth: str,
     contexts: List[str],
     expected_crop: str,
     expected_lang: str,
@@ -443,6 +499,7 @@ Evaluate the assistant's Answer strictly against the Retrieved Contexts.
 Expected Crop: {expected_crop}
 Expected Language Code: {expected_lang} (en=English, gu=Gujarati, hi=Hindi)
 User Question: {question}
+Reference Answer (check its key facts against the source contexts; do not assume it is correct): {ground_truth}
 
 Retrieved Contexts:
 {ctx_block}
@@ -453,10 +510,12 @@ Assistant Answer:
 Return a valid JSON object with integer scores 1 to 5 (5 = best) and a short 1-sentence reason:
 {{
   "grounding_score": <1-5, 5 means every factual claim is supported by Retrieved Contexts with no hallucination>,
+  "reference_support_score": <1-5, 5 means the reference answer's key facts are supported by Retrieved Contexts>,
+  "answer_completeness_score": <1-5, 5 means the answer covers the important supported parts of the reference answer>,
   "crop_isolation_score": <1-5, 5 means answer stays strictly on {expected_crop} and never mixes other crops>,
   "actionability_score": <1-5, 5 means helpful, accurate, directly answers the user question>,
   "language_accuracy_score": <1-5, 5 means strictly written in {expected_lang}>,
-  "verdict": "<PASS or FAIL>",
+  "verdict": "PASS only when every score above is at least 4; otherwise FAIL",
   "reason": "<brief 1-sentence justification>"
 }}"""
 
@@ -562,7 +621,8 @@ def _eval_single_case(
     filtered_hits = ChatOrchestrationService._filter_rag_by_crop(raw_hits, extracted_crop)
     contexts = [h["text"] for h in filtered_hits if h.get("text")]
     returned_crops = sorted({(h.get("metadata") or {}).get("crop", "Unknown") for h in filtered_hits})
-    avg_score = round(sum(h.get("score", 0.0) for h in filtered_hits) / len(filtered_hits), 4) if filtered_hits else 0.0
+    cosine_scores = [h["score"] for h in filtered_hits if h.get("score_type") == "cosine_similarity"]
+    avg_score = round(sum(cosine_scores) / len(cosine_scores), 4) if cosine_scores else 0.0
 
     answer = llm_svc.generate(
         intent=intent,
@@ -578,6 +638,7 @@ def _eval_single_case(
         client=judge_client,
         question=q,
         answer=answer,
+        ground_truth=case["ground_truth"],
         contexts=contexts,
         expected_crop=case["crop"],
         expected_lang=case["language"],
@@ -595,7 +656,13 @@ def _eval_single_case(
             "answer": answer,
             "contexts": contexts,
             "ground_truth": case["ground_truth"],
+            "source_pdf": case["source_pdf"],
             "hits": len(filtered_hits),
+            "cosine_hit_count": len(cosine_scores),
+            "retrieved_sources": sorted({
+                str((h.get("metadata") or {}).get("document_name") or "Unknown")
+                for h in filtered_hits
+            }),
             "returned_crops": returned_crops,
             "avg_retrieval_score": avg_score,
         },
@@ -629,6 +696,8 @@ def main():
     print(f"Initializing AgriAI RAG pipeline for {total} test cases (Embedding + ChromaDB/FAISS + {settings.OPENAI_MODEL})...")
     emb_svc = MultilingualEmbeddingService()
     vs = VectorStoreService()
+    indexed_chunks_by_crop = validate_evaluation_corpus(vs)
+    print("Verified indexed PDF chunks by crop:", json.dumps(indexed_chunks_by_crop))
     llm_svc = OpenAILLMService()
     judge_client = OpenAI(api_key=settings.OPENAI_API_KEY)
 
@@ -670,6 +739,8 @@ def main():
     judge_summary = {
         "total_cases": n,
         "avg_grounding": round(sum(j["grounding_score"] for j in judge_results) / n, 2),
+        "avg_reference_support": round(sum(j["reference_support_score"] for j in judge_results) / n, 2),
+        "avg_answer_completeness": round(sum(j["answer_completeness_score"] for j in judge_results) / n, 2),
         "avg_crop_isolation": round(sum(j["crop_isolation_score"] for j in judge_results) / n, 2),
         "avg_actionability": round(sum(j["actionability_score"] for j in judge_results) / n, 2),
         "avg_language_accuracy": round(sum(j["language_accuracy_score"] for j in judge_results) / n, 2),
@@ -692,6 +763,8 @@ def main():
             ),
             "judge_pass_rate": round(sum(1 for j in c_judges if j["verdict"] == "PASS") / cn * 100, 1),
             "avg_grounding": round(sum(j["grounding_score"] for j in c_judges) / cn, 2),
+            "avg_reference_support": round(sum(j["reference_support_score"] for j in c_judges) / cn, 2),
+            "avg_answer_completeness": round(sum(j["answer_completeness_score"] for j in c_judges) / cn, 2),
         }
 
     report_data = {
@@ -704,6 +777,7 @@ def main():
             "top_k": settings.TOP_K,
             "similarity_threshold": settings.SIMILARITY_THRESHOLD,
             "total_vectors": vs.faiss_index.ntotal if vs.faiss_index else 0,
+            "verified_chunks_by_crop": indexed_chunks_by_crop,
         },
         "ragas_summary": ragas_out["summary"],
         "llm_judge_summary": judge_summary,
@@ -712,6 +786,7 @@ def main():
             {
                 **{k: v for k, v in rec.items() if k != "contexts"},
                 "context_count": len(rec["contexts"]),
+                "retrieved_contexts": rec["contexts"],
                 "llm_judge": j,
             }
             for rec, j in zip(eval_records, judge_results)

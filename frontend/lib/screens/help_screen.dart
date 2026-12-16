@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../constants/theme.dart';
 import '../l10n/app_localizations.dart';
+import '../components/animated_page_content.dart';
 
 class HelpScreen extends StatelessWidget {
   const HelpScreen({super.key});
@@ -11,9 +12,10 @@ class HelpScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.helpTitle)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
+      body: AnimatedPageContent(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
           _buildCard(
             title: l10n.helpMultimodalEngine,
             icon: Icons.psychology,
@@ -97,7 +99,8 @@ class HelpScreen extends StatelessWidget {
               style: TextStyle(fontSize: 13, height: 1.4),
             ),
           ),
-        ],
+          ],
+        ),
       ),
     );
   }

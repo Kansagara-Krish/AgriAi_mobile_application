@@ -10,6 +10,7 @@ from app.services.cnn_service import CNNLeafDiseaseService
 from app.services.soil_service import SoilHealthService
 from app.services.fertilizer_service import AgronomicKnowledgeBase, FertilizerMLModel
 from app.services.integration_service import MultimodalIntegrationService
+from app.schemas.diagnostic import FertilizerPrescription
 
 
 @pytest.fixture(scope="module")
@@ -102,3 +103,20 @@ def test_unverified_sample_pairing(integration_service):
 
     warnings_text = " ".join(res["warnings"])
     assert "UNVERIFIED SAMPLE PAIRING" in warnings_text
+
+
+def test_missing_knowledge_base_advisory_is_safe_for_api_response():
+    kb = AgronomicKnowledgeBase()
+    integration_service = MultimodalIntegrationService(None, None, kb, None)
+
+    result = integration_service.synthesize(
+        crop="Guava",
+        soil_health_result={"status": "Unhealthy"},
+        raw_soil_readings={"Potassium": 100.0},
+    )
+
+    prescription = FertilizerPrescription(**result["fertilizer_prescriptions"][0])
+    assert prescription.advisory == (
+        "No advisory listed; consult a local agricultural extension officer."
+    )
+    assert prescription.recommended_chemical == "MOP or Wood ash"

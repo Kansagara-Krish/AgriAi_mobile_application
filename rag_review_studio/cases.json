@@ -1,0 +1,442 @@
+[
+  {
+    "id": "BRINJAL_01",
+    "crop": "Brinjal",
+    "language": "en",
+    "question": "i am planning to grow brinal give me tips",
+    "ground_truth": "Choose wilt-resistant brinjal varieties or grafted seedlings on resistant Solanum rootstocks, rotate crops for 3+ years with non-solanaceous crops, maintain soil pH 6.0-6.8, avoid excess nitrogen, and manage foliar leaf spots and whitefly vectors early.",
+    "source_pdf": "Brinjal_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "BRINJAL_02",
+    "crop": "Brinjal",
+    "language": "en",
+    "question": "What are the symptoms of Early Leaf Spot in brinjal and how does soil pH relate to it?",
+    "ground_truth": "Early leaf spot causes small circular to irregular chlorotic spots (2-8 mm) on older lower leaves turning greyish-brown with dark margins (Cercospora) or concentric rings with yellow halo (Alternaria). Soil pH does not directly diagnose leaf spot, though brinjal prefers pH 6.0-6.8.",
+    "source_pdf": "Brinjal_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "BRINJAL_03",
+    "crop": "Brinjal",
+    "language": "en",
+    "question": "What are the leaf symptoms of Brinjal Mosaic Virus and how does it spread?",
+    "ground_truth": "Brinjal Mosaic Virus (caused by viruses like CMV, PVY, or TMV) produces alternating dark-green and light-green or yellow mosaic mottling, blistering, puckering, and narrowing of the leaf lamina. CMV and PVY are spread non-persistently by aphids, while TMV spreads via mechanical contact, hands, tools, and infected debris.",
+    "source_pdf": "Brinjal_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "BRINJAL_04",
+    "crop": "Brinjal",
+    "language": "en",
+    "question": "How is Brinjal Leaf Curl virus transmitted and prevented?",
+    "ground_truth": "Leaf curl virus (Begomovirus) causes upward/downward curling, crinkling, and stunted bushy growth. It is transmitted by whiteflies (Bemisia tabaci); raise seedlings in insect-proof net houses, rogue infected plants early, and control whitefly vectors.",
+    "source_pdf": "Brinjal_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "BRINJAL_05",
+    "crop": "Brinjal",
+    "language": "en",
+    "question": "What causes Little Leaf of brinjal and how do you manage it?",
+    "ground_truth": "Little leaf of brinjal is a phytoplasma disorder transmitted by leafhoppers (Hishimonus phycitis), producing tiny, narrow, soft, pale-green leaves and bushy witches-broom shoots. Uproot infected plants and control leafhopper vectors.",
+    "source_pdf": "Brinjal_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "BRINJAL_06",
+    "crop": "Brinjal",
+    "language": "en",
+    "question": "What is the recommended NPK and organic fertilizer practice for brinjal?",
+    "ground_truth": "Apply well-decomposed FYM or compost before planting and balanced NPK based on soil testing; avoid excessive nitrogen because tender shoots attract whiteflies, jassids, and shoot-and-fruit borers.",
+    "source_pdf": "Brinjal_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "BRINJAL_07",
+    "crop": "Brinjal",
+    "language": "en",
+    "question": "How does soil moisture and drainage affect brinjal wilt and foliar diseases?",
+    "ground_truth": "Poor drainage and waterlogging predispose brinjal roots to bacterial/fungal wilt and root stress, while drought stress combined with whitefly feeding accelerates plant decline.",
+    "source_pdf": "Brinjal_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "BRINJAL_08",
+    "crop": "Brinjal",
+    "language": "en",
+    "question": "How do you manage shoot and fruit borer or sucking pests in brinjal?",
+    "ground_truth": "Use pheromone traps, clip and destroy infested shoots and bored fruits, avoid excess nitrogen, use yellow sticky traps for whiteflies/aphids, and apply recommended IPM/insecticides when threshold is reached.",
+    "source_pdf": "Brinjal_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "BRINJAL_09",
+    "crop": "Brinjal",
+    "language": "gu",
+    "question": "રીંગણમાં પાનના ટપકાં અને વાયરસના રોગો કેવી રીતે અટકાવવા?",
+    "ground_truth": "રીંગણમાં પાનના ટપકાં માટે રોગમુક્ત બીજ, પાક ફેરબદલી અને ભલામણ મુજબ ફૂગનાશક છંટકાવ કરવો; વાયરસ માટે સફેદ માખી નિયંત્રણ, નેટ હાઉસમાં ધરૂ ઉછેર અને ચેપગ્રસ્ત છોડ દૂર કરવા.",
+    "source_pdf": "Brinjal_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "BRINJAL_10",
+    "crop": "Brinjal",
+    "language": "hi",
+    "question": "बैंगन की फसल के लिए सही मिट्टी का pH और खाद प्रबंधन क्या है?",
+    "ground_truth": "बैंगन के लिए pH 6.0-6.8 और अच्छी जल निकासी वाली मिट्टी उपयुक्त है। गोबर की खाद तथा मिट्टी परीक्षण के अनुसार संतुलित NPK का उपयोग करें और अधिक नाइट्रोजन से बचें।",
+    "source_pdf": "Brinjal_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "BRINJAL_11",
+    "crop": "Brinjal",
+    "language": "en",
+    "question": "Does soil EC or organic matter directly diagnose viral infection in brinjal?",
+    "ground_truth": "No, EC and organic matter are general soil-health indicators and cannot detect or diagnose viral infections such as Begomovirus in brinjal.",
+    "source_pdf": "Brinjal_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "CASTOR_01",
+    "crop": "Castor",
+    "language": "en",
+    "question": "What causes Fusarium Wilt in castor and how should it be managed?",
+    "ground_truth": "Fusarium Wilt in castor is caused by Fusarium oxysporum f. sp. ricini surviving in soil and seed. Management includes resistant hybrids/varieties, fungicide/Trichoderma seed treatment, crop rotation, and removing wilted plants.",
+    "source_pdf": "Castor_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "CASTOR_02",
+    "crop": "Castor",
+    "language": "en",
+    "question": "What fertilizer and soil management practices are recommended for castor?",
+    "ground_truth": "Apply balanced NPK fertilizer based on soil testing, incorporate organic matter/FYM, avoid excessive nitrogen that causes succulent growth, and ensure well-drained soil.",
+    "source_pdf": "Castor_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "CASTOR_03",
+    "crop": "Castor",
+    "language": "en",
+    "question": "What are the symptoms and spread conditions for Bacterial Leaf Spot in castor?",
+    "ground_truth": "Bacterial Leaf Spot (caused by Xanthomonas axonopodis pv. ricini) starts as small, dark-green, water-soaked, angular spots bounded by leaf veins near tips and margins, turning dark brown to black with yellow halos. It is seed-borne, survives in debris, and spreads rapidly in warm, rainy, windy weather.",
+    "source_pdf": "Castor_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "CASTOR_04",
+    "crop": "Castor",
+    "language": "en",
+    "question": "How is Alternaria leaf blight in castor identified and managed?",
+    "ground_truth": "Alternaria blight causes irregular brown necrotic spots with concentric rings on leaves leading to defoliation. Manage with clean seed, crop rotation, removal of crop debris, and recommended fungicides.",
+    "source_pdf": "Castor_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "CASTOR_05",
+    "crop": "Castor",
+    "language": "en",
+    "question": "How should castor semilooper and capsule borer pests be controlled?",
+    "ground_truth": "Monitor early larval stages, collect and destroy egg masses/larvae, conserve natural enemies, use pheromone/light traps, and apply recommended botanical or selective insecticides at threshold.",
+    "source_pdf": "Castor_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "CASTOR_06",
+    "crop": "Castor",
+    "language": "en",
+    "question": "What soil pH and drainage conditions are ideal for castor?",
+    "ground_truth": "Castor performs best in deep, well-drained loam to sandy-loam soils without waterlogging; extreme pH or salinity impairs nutrient uptake and increases wilt susceptibility.",
+    "source_pdf": "Castor_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "CASTOR_07",
+    "crop": "Castor",
+    "language": "en",
+    "question": "How does excess nitrogen affect castor disease and pest risk?",
+    "ground_truth": "Excess nitrogen produces lush, succulent vegetative growth that increases susceptibility to grey mold, foliar blight, and sucking/defoliating insect pests.",
+    "source_pdf": "Castor_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "CASTOR_08",
+    "crop": "Castor",
+    "language": "en",
+    "question": "What seed treatment is recommended before sowing castor?",
+    "ground_truth": "Treat castor seeds with recommended fungicide or Trichoderma bio-agent before sowing to protect against seed-borne and soil-borne wilt pathogens.",
+    "source_pdf": "Castor_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "CASTOR_09",
+    "crop": "Castor",
+    "language": "gu",
+    "question": "એરંડામાં સુકારો અને અલ્ટરનેરિયા પાનના ડાઘનું નિયંત્રણ કેવી રીતે કરવું?",
+    "ground_truth": "એરંડામાં સુકારા માટે પ્રતિરોધક જાતો, બીજ માવજત (ફૂગનાશક/ટ્રાયકોડર્મા) અને પાક ફેરબદલી અપનાવો; અલ્ટરનેરિયા પાનના ડાઘ માટે રોગમુક્ત બીજ, પાક અવશેષોનો નિકાલ અને ભલામણ કરેલ ફૂગનાશકનો છંટકાવ કરો.",
+    "source_pdf": "Castor_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "CASTOR_10",
+    "crop": "Castor",
+    "language": "hi",
+    "question": "अरंडी की फसल में खाद और मिट्टी प्रबंधन कैसे करें?",
+    "ground_truth": "अरंडी में मिट्टी परीक्षण के अनुसार संतुलित NPK और जैविक खाद का उपयोग करें, अधिक नाइट्रोजन से बचें, और जल भराव से बचाव के लिए अच्छी जल निकासी रखें।",
+    "source_pdf": "Castor_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "CASTOR_11",
+    "crop": "Castor",
+    "language": "en",
+    "question": "What nutrient deficiency symptoms can appear on castor leaves?",
+    "ground_truth": "Nitrogen deficiency causes pale/yellowing older leaves, while potassium or micronutrient imbalances cause marginal chlorosis/necrosis and weak capsule filling; confirm with soil testing.",
+    "source_pdf": "Castor_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "CUMIN_01",
+    "crop": "Cumin",
+    "language": "gu",
+    "question": "જીરું માટે ખાતર અને રોગ નિયંત્રણ જણાવો",
+    "ground_truth": "જીરુંમાં રોગ નિયંત્રણ માટે સંતુલિત ખાતર વ્યવસ્થાપન (માટી પરીક્ષણ મુજબ મર્યાદિત નાઈટ્રોજન અને સંતુલિત પોટેશિયમ), રોગમુક્ત બીજની વાવણી, બીજ માવજત અને વધુ ભેજ/પાણી ભરાવ ટાળવો.",
+    "source_pdf": "Cumin_Disease_Soil_Fertilizer_Recommendation_Guide (1).pdf"
+  },
+  {
+    "id": "CUMIN_02",
+    "crop": "Cumin",
+    "language": "en",
+    "question": "How can I prevent wilt and blight in cumin?",
+    "ground_truth": "Use disease-free certified seed with fungicide/Trichoderma seed treatment, follow 3-year crop rotation, avoid excess irrigation or waterlogging, and spray recommended fungicides early.",
+    "source_pdf": "Cumin_Disease_Soil_Fertilizer_Recommendation_Guide (1).pdf"
+  },
+  {
+    "id": "CUMIN_03",
+    "crop": "Cumin",
+    "language": "en",
+    "question": "What are the symptoms of Alternaria blight in cumin?",
+    "ground_truth": "Alternaria blight causes small dark brown necrotic spots on leaves, stems, and umbels that rapidly turn plants blighted/scorched during cloudy humid weather.",
+    "source_pdf": "Cumin_Disease_Soil_Fertilizer_Recommendation_Guide (1).pdf"
+  },
+  {
+    "id": "CUMIN_04",
+    "crop": "Cumin",
+    "language": "en",
+    "question": "How is powdery mildew in cumin identified and controlled?",
+    "ground_truth": "Powdery mildew forms white powdery fungal patches on leaves, stems, and umbels; manage by avoiding dense canopy/excess moisture and applying recommended sulphur or systemic fungicides early.",
+    "source_pdf": "Cumin_Disease_Soil_Fertilizer_Recommendation_Guide (1).pdf"
+  },
+  {
+    "id": "CUMIN_05",
+    "crop": "Cumin",
+    "language": "en",
+    "question": "How are aphids managed in cumin?",
+    "ground_truth": "Monitor umbels for aphid colonies, avoid excess nitrogen, use yellow sticky traps, conserve predators like ladybird beetles, and apply recommended insecticides at threshold.",
+    "source_pdf": "Cumin_Disease_Soil_Fertilizer_Recommendation_Guide (1).pdf"
+  },
+  {
+    "id": "CUMIN_06",
+    "crop": "Cumin",
+    "language": "en",
+    "question": "What soil pH, drainage, and irrigation practices suit cumin?",
+    "ground_truth": "Cumin requires well-drained sandy-loam to loamy soil; avoid waterlogging and heavy late irrigation because high soil moisture worsens wilt and foliar blights.",
+    "source_pdf": "Cumin_Disease_Soil_Fertilizer_Recommendation_Guide (1).pdf"
+  },
+  {
+    "id": "CUMIN_07",
+    "crop": "Cumin",
+    "language": "en",
+    "question": "What fertilizer recommendations apply to cumin?",
+    "ground_truth": "Apply moderate, soil-test-based nitrogen and balanced phosphorus/potassium with organic matter; excessive nitrogen increases succulent foliage prone to blight, powdery mildew, and aphids.",
+    "source_pdf": "Cumin_Disease_Soil_Fertilizer_Recommendation_Guide (1).pdf"
+  },
+  {
+    "id": "CUMIN_08",
+    "crop": "Cumin",
+    "language": "en",
+    "question": "Why is crop rotation important for cumin Fusarium wilt?",
+    "ground_truth": "Fusarium oxysporum f. sp. cumini persists in soil for years, so rotating cumin with non-host crops reduces soil inoculum buildup.",
+    "source_pdf": "Cumin_Disease_Soil_Fertilizer_Recommendation_Guide (1).pdf"
+  },
+  {
+    "id": "CUMIN_09",
+    "crop": "Cumin",
+    "language": "gu",
+    "question": "જીરુંમાં ચરમી (પાવડરી મિલ્ડ્યુ) અને મોલોમશીનું નિયંત્રણ કેવી રીતે કરવું?",
+    "ground_truth": "જીરુંમાં ચરમી માટે ભલામણ કરેલ સલ્ફર કે ફૂગનાશકનો છંટકાવ કરવો અને મોલોમશી માટે વધુ નાઈટ્રોજન ટાળી પીળા સ્ટીકી ટ્રેપ તથા ભલામણ કરેલ કીટનાશકનો ઉપયોગ કરવો.",
+    "source_pdf": "Cumin_Disease_Soil_Fertilizer_Recommendation_Guide (1).pdf"
+  },
+  {
+    "id": "CUMIN_10",
+    "crop": "Cumin",
+    "language": "hi",
+    "question": "जीरा की फसल में उकठा (विल्ट) और झुलसा रोग से बचाव कैसे करें?",
+    "ground_truth": "जीरा में रोगमुक्त प्रमाणित बीज और बीज उपचार अपनाएं, 3 साल का फसल चक्र रखें, अधिक सिंचाई या जल भराव से बचें और शुरुआती लक्षण दिखने पर अनुशंसित फफूंदनाशी का छिड़काव करें।",
+    "source_pdf": "Cumin_Disease_Soil_Fertilizer_Recommendation_Guide (1).pdf"
+  },
+  {
+    "id": "CUMIN_11",
+    "crop": "Cumin",
+    "language": "en",
+    "question": "Can high soil salinity or EC cause leaf yellowing in cumin?",
+    "ground_truth": "Yes, excessive soil salinity (high EC) causes osmotic stress and nutrient lockout leading to stunted growth and yellowing, though it must be confirmed via soil test.",
+    "source_pdf": "Cumin_Disease_Soil_Fertilizer_Recommendation_Guide (1).pdf"
+  },
+  {
+    "id": "GUAVA_01",
+    "crop": "Guava",
+    "language": "en",
+    "question": "What is the optimal soil pH and nutrient management for guava?",
+    "ground_truth": "Guava grows best in well-drained soil around pH 5.5-7.5; split nutrient applications across the orchard annual nutrient programme, avoid high salinity/EC, and correct deficiencies based on soil testing.",
+    "source_pdf": "guava_disease_soil_fertilizer_guide.pdf"
+  },
+  {
+    "id": "GUAVA_02",
+    "crop": "Guava",
+    "language": "en",
+    "question": "How should fungal leaf diseases and rust in guava be managed?",
+    "ground_truth": "Prune and destroy infected twigs/leaves to reduce inoculum, ensure good orchard airflow and drainage, avoid overhead irrigation, and apply recommended fungicides after confirming diagnosis.",
+    "source_pdf": "guava_disease_soil_fertilizer_guide.pdf"
+  },
+  {
+    "id": "GUAVA_03",
+    "crop": "Guava",
+    "language": "en",
+    "question": "What causes Algal Leaf Spot in guava and how is it recognized and managed?",
+    "ground_truth": "Algal Leaf Spot in guava is caused by the parasitic alga Cephaleuros (such as C. virescens). It appears as circular or irregular orange, reddish-orange, rust-brown, or grey-green patches on leaves; manage by pruning to improve orchard airflow and applying recommended copper-based sprays where advised.",
+    "source_pdf": "guava_disease_soil_fertilizer_guide.pdf"
+  },
+  {
+    "id": "GUAVA_04",
+    "crop": "Guava",
+    "language": "en",
+    "question": "How is Anthracnose in guava leaves and fruits managed?",
+    "ground_truth": "Prune dead twigs, collect fallen infected fruits/leaves, maintain orchard sanitation and spacing for airflow, and spray recommended copper or systemic fungicides.",
+    "source_pdf": "guava_disease_soil_fertilizer_guide.pdf"
+  },
+  {
+    "id": "GUAVA_05",
+    "crop": "Guava",
+    "language": "en",
+    "question": "How do you identify and correct nitrogen or micronutrient deficiency in guava?",
+    "ground_truth": "Nitrogen deficiency causes uniform yellowing of older leaves, while zinc/boron deficiencies cause interveinal chlorosis or bronzing; apply split soil-test-based NPK and foliar micronutrients.",
+    "source_pdf": "guava_disease_soil_fertilizer_guide.pdf"
+  },
+  {
+    "id": "GUAVA_06",
+    "crop": "Guava",
+    "language": "en",
+    "question": "What should be done if guava orchard soil has high electrical conductivity or salinity?",
+    "ground_truth": "High EC causes salinity lockout that blocks nutrient uptake; halt chemical fertilizers, apply agricultural gypsum and organic compost, and leach excess salts with good drainage.",
+    "source_pdf": "guava_disease_soil_fertilizer_guide.pdf"
+  },
+  {
+    "id": "GUAVA_07",
+    "crop": "Guava",
+    "language": "en",
+    "question": "How are Phosphorus and Potassium deficiencies identified and corrected in guava?",
+    "ground_truth": "Phosphorus deficiency causes slow growth, poor root development, and sometimes dark-green or purplish foliage; Potassium deficiency causes yellowing along leaf margins followed by marginal browning or scorching. Correct based on soil testing using balanced NPK, SOP (potassium sulphate) or MOP (muriate of potash, noting chloride caution in saline soils).",
+    "source_pdf": "guava_disease_soil_fertilizer_guide.pdf"
+  },
+  {
+    "id": "GUAVA_08",
+    "crop": "Guava",
+    "language": "en",
+    "question": "Why is pruning and orchard airflow emphasized in guava disease guides?",
+    "ground_truth": "Pruning removes infected wood/leaves (lowering inoculum) and opens the canopy for airflow and sunlight, reducing leaf wetness duration needed for fungal spores.",
+    "source_pdf": "guava_disease_soil_fertilizer_guide.pdf"
+  },
+  {
+    "id": "GUAVA_09",
+    "crop": "Guava",
+    "language": "gu",
+    "question": "જામફળના બગીચામાં ખાતર અને રોગ નિયંત્રણ માટે શું કરવું?",
+    "ground_truth": "જામફળમાં માટી પરીક્ષણ મુજબ NPK અને સૂક્ષ્મ પોષકતત્વોનું વિભાજિત આયોજન કરો, રોગિષ્ઠ ડાળીઓ-પાન કાપીને નાશ કરો, અને સારો નિતાર તથા હવાની અવરજવર જાળવો.",
+    "source_pdf": "guava_disease_soil_fertilizer_guide.pdf"
+  },
+  {
+    "id": "GUAVA_10",
+    "crop": "Guava",
+    "language": "hi",
+    "question": "अमरूद के पत्तों में रस्ट और पोषक तत्वों की कमी का प्रबंधन कैसे करें?",
+    "ground_truth": "अमरूद में संक्रमित पत्तियों की छंटाई करें, बगीचे में हवा का प्रवाह और जल निकासी बनाए रखें, और मिट्टी परीक्षण के आधार पर संतुलित NPK व सूक्ष्म पोषक तत्व दें।",
+    "source_pdf": "guava_disease_soil_fertilizer_guide.pdf"
+  },
+  {
+    "id": "GUAVA_11",
+    "crop": "Guava",
+    "language": "en",
+    "question": "When should chemical fertilizers be applied vs avoided in guava?",
+    "ground_truth": "Apply split soil-test-based NPK during active growth stages, but avoid mineral fertilizers when soil EC is above lockout thresholds (>2200 uS/cm) until salts are leached.",
+    "source_pdf": "guava_disease_soil_fertilizer_guide.pdf"
+  },
+  {
+    "id": "PAPAYA_01",
+    "crop": "Papaya",
+    "language": "hi",
+    "question": "पपीता के पत्तों पर ब्लैक स्पॉट और रिंगस्पॉट/मोज़ेक का प्रबंधन कैसे करें?",
+    "ground_truth": "पपीता में ब्लैक स्पॉट के लिए संक्रमित पुरानी पत्तियों को हटाकर नष्ट करें, बगीचे में हवा का प्रवाह रखें और अनुशंसित फफूंदनाशी का उपयोग करें; मोज़ेक/रिंगस्पॉट के लिए नेट हाउस में पौध तैयार करें, संक्रमित पौधे हटाएं और एफिड वेक्टर नियंत्रित करें।",
+    "source_pdf": "Papaya_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "PAPAYA_02",
+    "crop": "Papaya",
+    "language": "en",
+    "question": "What soil conditions and drainage does papaya require?",
+    "ground_truth": "Papaya requires well-drained, fertile soil free from waterlogging, balanced NPK and organic matter, and careful irrigation to prevent root and collar rot.",
+    "source_pdf": "Papaya_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "PAPAYA_03",
+    "crop": "Papaya",
+    "language": "en",
+    "question": "How is Papaya Ringspot Virus (PRSV) spread and managed?",
+    "ground_truth": "PRSV causes mosaic, mottling, shoestring leaf distortion, and concentric rings on fruits; it is spread by aphids. Raise seedlings under net protection, rogue infected plants early, and manage aphid vectors.",
+    "source_pdf": "Papaya_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "PAPAYA_04",
+    "crop": "Papaya",
+    "language": "en",
+    "question": "What causes Black Spot in papaya and what are its symptoms and control?",
+    "ground_truth": "Black Spot is caused by the fungus Asperisporium caricae, favored by 20-26 C, high humidity, and prolonged leaf wetness. It forms pale-yellow/light-brown spots (2-6 mm) on upper leaf surfaces with distinct black velvety raised spore pustules on the lower surface; remove infected lower leaves, avoid overhead irrigation, and apply recommended fungicides.",
+    "source_pdf": "Papaya_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "PAPAYA_05",
+    "crop": "Papaya",
+    "language": "en",
+    "question": "How is Anthracnose or leaf spot controlled in papaya?",
+    "ground_truth": "Remove and destroy spotted older leaves and infected fruits, avoid overhead irrigation, ensure proper spacing, and apply recommended fungicides.",
+    "source_pdf": "Papaya_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "PAPAYA_06",
+    "crop": "Papaya",
+    "language": "en",
+    "question": "How is Papaya Leaf Curl Virus transmitted and prevented?",
+    "ground_truth": "Papaya Leaf Curl Virus (PaLCuV, a Begomovirus) causes severe downward or inward curling, crinkling, vein thickening, and brittle reduced leaves. It is transmitted persistently by the silverleaf whitefly (Bemisia tabaci); raise seedlings under insect-proof nets, rogue infected plants early, and control whitefly vectors.",
+    "source_pdf": "Papaya_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "PAPAYA_07",
+    "crop": "Papaya",
+    "language": "en",
+    "question": "What is the recommended fertilizer schedule for papaya?",
+    "ground_truth": "Provide regular split applications of balanced NPK along with organic compost/FYM based on soil testing, avoiding waterlogging or excess salinity around the root zone.",
+    "source_pdf": "Papaya_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "PAPAYA_08",
+    "crop": "Papaya",
+    "language": "en",
+    "question": "Why must overhead irrigation be avoided in papaya orchards?",
+    "ground_truth": "Overhead irrigation prolongs leaf wetness and splashes fungal spores, worsening foliar leaf spots, anthracnose, and powdery mildew.",
+    "source_pdf": "Papaya_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "PAPAYA_09",
+    "crop": "Papaya",
+    "language": "gu",
+    "question": "પપૈયામાં રિંગ સ્પોટ વાયરસ અને મૂળના સડાથી કેવી રીતે બચવું?",
+    "ground_truth": "પપૈયામાં રિંગ સ્પોટ માટે નેટ હાઉસમાં ધરૂ ઉછેરો, ચેપગ્રસ્ત છોડ દૂર કરો અને મોલોમશી (એફિડ) નિયંત્રણ કરો; મૂળના સડા માટે જમીનમાં પાણી ભરાતું અટકાવો અને સારો નિતાર રાખો.",
+    "source_pdf": "Papaya_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "PAPAYA_10",
+    "crop": "Papaya",
+    "language": "en",
+    "question": "What are the symptoms and spread of Bacterial Leaf Blight / Spot in papaya?",
+    "ground_truth": "Bacterial Leaf Blight in papaya (associated with Xanthomonas spp. and Erwinia/Pantoea pathogens) begins as small dark-green water-soaked angular lesions bounded by leaf veins near margins and tips, turning dark brown to black and coalescing into necrotic blighted areas; it spreads via rain splash, contaminated pruning tools, and high humidity.",
+    "source_pdf": "Papaya_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  },
+  {
+    "id": "PAPAYA_11",
+    "crop": "Papaya",
+    "language": "en",
+    "question": "What is the ideal soil pH range for growing papaya?",
+    "ground_truth": "Papaya grows best in slightly acidic to neutral, well-drained fertile soils (around pH 6.0-7.0) with adequate organic matter.",
+    "source_pdf": "Papaya_Disease_Soil_Fertilizer_Recommendation_Guide.pdf"
+  }
+]

@@ -1,5 +1,5 @@
 from typing import Optional, List, Dict, Any
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 class ChatRequest(BaseModel):
     message: str = Field(..., min_length=1, description="Farmer question or message in English, Gujarati, or Hindi")
@@ -8,6 +8,14 @@ class ChatRequest(BaseModel):
     diagnosis_ids: Optional[List[str]] = Field(None, description="Optional list of diagnosis/sample IDs to compare or analyze together")
     images_base64: Optional[List[str]] = Field(None, description="Optional base64 leaf images (raw base64 or data URI) for multimodal vision")
     language: str = Field("auto", description="Desired response language: auto, en, gu, or hi")
+
+    @field_validator("message")
+    @classmethod
+    def reject_blank_message(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("message_must_not_be_blank")
+        return cleaned
 
 class SourceReference(BaseModel):
     document_id: str = Field(..., description="Unique ID of source document")

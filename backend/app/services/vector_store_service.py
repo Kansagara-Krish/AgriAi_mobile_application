@@ -283,6 +283,7 @@ class VectorStoreService:
                 "text": doc,
                 "metadata": meta or {},
                 "score": round(base_score, 4),
+                "score_type": "cosine_similarity",
             }
             vector_list.append((cid, rank_score))
         vector_list.sort(key=lambda x: x[1], reverse=True)
@@ -332,6 +333,7 @@ class VectorStoreService:
                     "text": bm["text"],
                     "metadata": bm["metadata"],
                     "score": round(min(0.39 + bm_norm * 0.25, 0.75), 4),
+                    "score_type": "hybrid_estimate",
                 }
             entry["_rrf_score"] = rrf
             fused.append(entry)

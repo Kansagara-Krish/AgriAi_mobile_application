@@ -21,28 +21,36 @@ class FertilizerDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final title =
-        fertilizerItem?.recommendedChemical ??
-        protectionItem?.recommendedProtection ??
-        l10n.prescriptionDefaultTitle;
-    final dosage =
-        fertilizerItem?.dosage ??
-        protectionItem?.dosage ??
-        l10n.prescriptionDefaultDosage;
+    final title = localizedAgronomyText(
+      fertilizerItem?.recommendedChemical ??
+          protectionItem?.recommendedProtection ??
+          l10n.prescriptionDefaultTitle,
+      l10n,
+    );
+    final dosage = localizedAgronomyText(
+      fertilizerItem?.dosage ??
+          protectionItem?.dosage ??
+          l10n.prescriptionDefaultDosage,
+      l10n,
+    );
     final type = fertilizerItem != null
         ? localizedPrescriptionCategory(fertilizerItem!.prescriptionType, l10n)
         : protectionItem != null
         ? localizedUrgency(protectionItem!.urgency, l10n)
         : l10n.prescriptionDefaultAction;
-    final advisory =
-        fertilizerItem?.advisory ??
-        protectionItem?.farmerAdvisory ??
-        l10n.prescriptionDefaultAdvisory;
-    final reason =
-        fertilizerItem?.reason ??
-        l10n.historyLeafDiagnosis(
-          localizedDiagnosis(protectionItem?.targetCondition ?? '', l10n),
-        );
+    final advisory = localizedAgronomyText(
+      fertilizerItem?.advisory ??
+          protectionItem?.farmerAdvisory ??
+          l10n.prescriptionDefaultAdvisory,
+      l10n,
+    );
+    final reason = localizedAgronomyText(
+      fertilizerItem?.reason ??
+          l10n.historyLeafDiagnosis(
+            localizedDiagnosis(protectionItem?.targetCondition ?? '', l10n),
+          ),
+      l10n,
+    );
 
     final isDark = AppTheme.isDark(context);
 

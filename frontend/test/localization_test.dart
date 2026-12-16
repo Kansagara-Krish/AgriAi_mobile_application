@@ -12,8 +12,10 @@ import 'package:frontend/l10n/display_value_localizer.dart';
 import 'package:frontend/models/diagnostic_models.dart';
 import 'package:frontend/providers/app_provider.dart';
 import 'package:frontend/screens/disease_result_screen.dart';
+import 'package:frontend/screens/fertilizer_details_screen.dart';
 import 'package:frontend/screens/language_screen.dart';
 import 'package:frontend/screens/soil_form_screen.dart';
+import 'package:frontend/screens/soil_result_screen.dart';
 import 'package:frontend/services/storage_service.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -124,6 +126,261 @@ void main() {
       expect(localizedDiagnosis('NewModelLabel', english), 'NewModelLabel');
     },
   );
+
+  test('known fertilizer prescription values are localized', () {
+    final gujarati = AppLocalizationsGu();
+    final hindi = AppLocalizationsHi();
+
+    expect(
+      localizedAgronomyText(
+        'Validated Broad-Spectrum Bio-fungicide / Copper Oxychloride',
+        gujarati,
+      ),
+      gujarati.displayProtectionBroadSpectrumCopper,
+    );
+    expect(
+      localizedAgronomyText(
+        'Validated Broad-Spectrum Bio-fungicide / Copper Oxychloride',
+        hindi,
+      ),
+      hindi.displayProtectionBroadSpectrumCopper,
+    );
+    expect(
+      localizedAgronomyText('Copper Oxychloride or Mancozeb', gujarati),
+      'કોપર ઑક્સીક્લોરાઇડ or Mancozeb',
+    );
+    expect(
+      localizedAgronomyText('Copper Oxychloride or Mancozeb', hindi),
+      'कॉपर ऑक्सीक्लोराइड or Mancozeb',
+    );
+    for (final l10n in [gujarati, hindi]) {
+      expect(
+        localizedAgronomyText('2.5 gm/L water', l10n),
+        l10n.displayProtectionDosagePerLiter('2.5'),
+      );
+      expect(
+        localizedAgronomyText('2.5 gm/L water foliar spray', l10n),
+        l10n.displayProtectionDosageFoliar('2.5'),
+      );
+      expect(
+        localizedAgronomyText(
+          'Isolate infected foliage and spray in early morning or late evening.',
+          l10n,
+        ),
+        l10n.displayProtectionIsolateAndSpray,
+      );
+    }
+    expect(
+      localizedAgronomyText(
+        'Agricultural Gypsum / Organic Bio-Compost',
+        gujarati,
+      ),
+      gujarati.prescriptionGypsumCompost,
+    );
+    expect(
+      localizedAgronomyText('500 kg/ha broadcast incorporation', hindi),
+      hindi.prescriptionBroadcastIncorporation('500'),
+    );
+    expect(
+      localizedAgronomyText(
+        'Counterbalance soil ionic imbalances before planting.',
+        gujarati,
+      ),
+      gujarati.prescriptionCounterbalanceIons,
+    );
+    expect(
+      localizedAgronomyText('Unrecognized recommendation', gujarati),
+      'Unrecognized recommendation',
+    );
+  });
+
+  test('soil model guardrail is concise and localized', () {
+    const warning =
+        "SOIL MODEL LIMITATION: Conductivity, pH fall outside the model's training range. "
+        'Its Healthy/Unhealthy prediction is inconclusive; confirm with a soil laboratory.';
+    final hindi = AppLocalizationsHi();
+    final gujarati = AppLocalizationsGu();
+
+    final hindiWarning = localizedIntegratedWarning(warning, hindi);
+    final gujaratiWarning = localizedIntegratedWarning(warning, gujarati);
+
+    expect(
+      hindiWarning,
+      hindi.integratedWarningSoilModelLimit(
+        '${localizedSoilFeature('Conductivity', hindi)}, ${localizedSoilFeature('pH', hindi)}',
+      ),
+    );
+    expect(
+      gujaratiWarning,
+      gujarati.integratedWarningSoilModelLimit(
+        '${localizedSoilFeature('Conductivity', gujarati)}, ${localizedSoilFeature('pH', gujarati)}',
+      ),
+    );
+    expect(hindiWarning, isNot(contains('SOIL MODEL LIMITATION')));
+    expect(gujaratiWarning, isNot(contains('SOIL MODEL LIMITATION')));
+  });
+
+  for (final locale in ['gu', 'hi']) {
+    testWidgets('$locale soil results and prescriptions are localized', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final storage = StorageService();
+      await storage.init();
+      final provider = AppProvider(storageService: storage);
+      final result = SoilPredictionResult(
+        crop: 'Guava',
+        status: 'Unhealthy',
+        pHealthy: 0.18,
+        confidence: 82,
+        topShapFeatures: [
+          ShapImpact(
+            feature: 'Conductivity',
+            shapValue: -0.8,
+            measuredValue: 3200,
+            direction: 'negative',
+          ),
+        ],
+      );
+      final delegates = const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ];
+
+      await tester.pumpWidget(
+        ChangeNotifierProvider.value(
+          value: provider,
+          child: MaterialApp(
+            locale: Locale(locale),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: delegates,
+            home: SoilResultScreen(result: result),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final translations = locale == 'gu'
+          ? AppLocalizationsGu()
+          : AppLocalizationsHi();
+      expect(find.text(translations.soilAdviceEcHigh), findsOneWidget);
+      expect(find.text(translations.soilBadgeHigh), findsOneWidget);
+      expect(
+        find.text(
+          translations.soilInsightFeatureValue(
+            translations.soilConductivity.split(' (').first,
+            '3.20',
+            'dS/m',
+          ),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: Locale(locale),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: delegates,
+          home: FertilizerDetailsScreen(
+            crop: 'Guava',
+            fertilizerItem: FertilizerPrescriptionItem(
+              prescriptionType: 'Soil Amendment',
+              recommendedChemical: 'Agricultural Gypsum / Organic Bio-Compost',
+              dosage: '500 kg/ha broadcast incorporation',
+              advisory: 'Counterbalance soil ionic imbalances before planting.',
+              reason: 'Sensor indices indicate sub-optimal soil condition.',
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(translations.prescriptionGypsumCompost), findsOneWidget);
+      expect(
+        find.text(translations.prescriptionBroadcastIncorporation('500')),
+        findsOneWidget,
+      );
+      expect(
+        find.text(translations.prescriptionCounterbalanceIons),
+        findsOneWidget,
+      );
+      expect(
+        find.text(translations.prescriptionSuboptimalSoil),
+        findsOneWidget,
+      );
+      expect(find.text('500 kg/ha broadcast incorporation'), findsNothing);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: Locale(locale),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: delegates,
+          home: FertilizerDetailsScreen(
+            crop: 'Guava',
+            protectionItem: PlantProtectionItem(
+              targetCondition: 'Anthracnose',
+              recommendedProtection:
+                  'Validated Broad-Spectrum Bio-fungicide / Copper Oxychloride',
+              dosage: '2.5 gm/L water',
+              farmerAdvisory: 'Isolate infected foliage and spray in early morning or late evening.',
+              urgency: 'High',
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(translations.prescriptionTitle), findsOneWidget);
+      expect(find.text(translations.prescriptionDosageTitle), findsOneWidget);
+      expect(find.text(translations.prescriptionAdvisoryTitle), findsOneWidget);
+      expect(
+        find.text(translations.prescriptionRationaleTitle),
+        findsOneWidget,
+      );
+      expect(find.text(translations.prescriptionPrecaution), findsOneWidget);
+      expect(
+        find.text(translations.displayProtectionBroadSpectrumCopper),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          translations.prescriptionCropCategory(
+            localizedCrop('Guava', translations),
+            localizedRisk('High', translations),
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          translations.historyLeafDiagnosis(
+            localizedDiagnosis('Anthracnose', translations),
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(translations.displayProtectionDosagePerLiter('2.5')),
+        findsOneWidget,
+      );
+      expect(
+        find.text(translations.displayProtectionIsolateAndSpray),
+        findsOneWidget,
+      );
+      expect(find.text('2.5 gm/L water'), findsNothing);
+      expect(
+        find.text(
+          'Isolate infected foliage and spray in early morning or late evening.',
+        ),
+        findsNothing,
+      );
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      provider.dispose();
+    });
+  }
 
   test('all CNN class labels have localized Gujarati and Hindi displays', () {
     final metadata = jsonDecode(

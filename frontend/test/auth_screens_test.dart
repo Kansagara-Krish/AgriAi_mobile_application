@@ -80,7 +80,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.text(
-        'Enter a valid HTTP or HTTPS server URL without query parameters or credentials.',
+        'Enter a valid server URL. HTTP is allowed only for local/private hosts; use HTTPS for public servers.',
       ),
       findsOneWidget,
     );
@@ -94,9 +94,15 @@ void main() {
       await tester.pumpWidget(appWithProvider(provider, const LoginScreen()));
 
       expect(find.text('Welcome to AgriAI'), findsOneWidget);
-      await tester.tap(find.byType(DropdownButtonFormField<String>).first);
+      await tester.tap(find.byTooltip('System Settings & Connection'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('ગુજરાતી (Gujarati)').last);
+      await tester.tap(find.text('Application Language'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ગુજરાતી (Gujarati)'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ખાતરી કરો અને આગળ વધો'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
 
       expect(find.text('AgriAI માં આપનું સ્વાગત છે'), findsOneWidget);
@@ -238,55 +244,54 @@ void main() {
     },
   );
 
-  testWidgets(
-    'email report button requires confirmation before sending PDF',
-    (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      final storage = StorageService();
-      await storage.init();
-      final fakeApi = _FakeEmailApiService(baseUrl: storage.getBaseUrl());
-      final fakeAuth = _DelayedAuthService(apiService: fakeApi);
-      final provider = AppProvider(
-        storageService: storage,
-        authService: fakeAuth,
-      );
-      final loginFuture = provider.login(
-        email: 'farmer@example.com',
-        password: 'SecurePass123',
-        rememberMe: false,
-      );
-      fakeAuth.completer.complete({
-        'id': 1,
-        'full_name': 'Test Farmer',
-        'email': 'farmer@example.com',
-      });
-      await loginFuture;
+  testWidgets('email report button requires confirmation before sending PDF', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final storage = StorageService();
+    await storage.init();
+    final fakeApi = _FakeEmailApiService(baseUrl: storage.getBaseUrl());
+    final fakeAuth = _DelayedAuthService(apiService: fakeApi);
+    final provider = AppProvider(
+      storageService: storage,
+      authService: fakeAuth,
+    );
+    final loginFuture = provider.login(
+      email: 'farmer@example.com',
+      password: 'SecurePass123',
+      rememberMe: false,
+    );
+    fakeAuth.completer.complete({
+      'id': 1,
+      'full_name': 'Test Farmer',
+      'email': 'farmer@example.com',
+    });
+    await loginFuture;
 
-      await tester.pumpWidget(
-        appWithProvider(
-          provider,
-          const Scaffold(
-            body: EmailReportButton(sampleId: 'SMP-1234', crop: 'Guava'),
-          ),
+    await tester.pumpWidget(
+      appWithProvider(
+        provider,
+        const Scaffold(
+          body: EmailReportButton(sampleId: 'SMP-1234', crop: 'Guava'),
         ),
-      );
+      ),
+    );
 
-      await tester.tap(find.text('Email report to my account'));
-      await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsOneWidget);
-      expect(find.textContaining('farmer@example.com'), findsOneWidget);
+    await tester.tap(find.text('Email report to my account'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.textContaining('farmer@example.com'), findsOneWidget);
 
-      await tester.tap(find.text('Cancel'));
-      await tester.pumpAndSettle();
-      expect(fakeApi.emailedSampleIds, isEmpty);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(fakeApi.emailedSampleIds, isEmpty);
 
-      await tester.tap(find.text('Email report to my account'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Send Email'));
-      await tester.pumpAndSettle();
-      expect(fakeApi.emailedSampleIds, ['SMP-1234']);
-    },
-  );
+    await tester.tap(find.text('Email report to my account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Send Email'));
+    await tester.pumpAndSettle();
+    expect(fakeApi.emailedSampleIds, ['SMP-1234']);
+  });
 
   testWidgets(
     'forgot password screen verifies email code before showing new password fields',

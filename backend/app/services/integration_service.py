@@ -57,7 +57,8 @@ class MultimodalIntegrationService:
                     f"⚠️ LOW VISION CONFIDENCE ({cnn_result['confidence']}%): Leaf visual diagnosis is uncertain. Recommend capturing clearer leaf photo in natural sunlight."
                 )
                 if risk_level == "Low":
-                    risk_level = "Moderate"
+                    if risk_level == "Low":
+                        risk_level = "Moderate"
 
         # 3. Unverified Sample Pairing Guardrail
         if not is_paired_sample and cnn_result and raw_soil_readings:
@@ -68,6 +69,19 @@ class MultimodalIntegrationService:
         # 4. Analyze Soil Measurements (if present)
         salinity_lockout = False
         soil_issues = []
+        soil_inconclusive = bool(
+            soil_health_result
+            and soil_health_result.get("status") == "Inconclusive"
+        )
+        if soil_inconclusive:
+            out_of_range = soil_health_result.get("out_of_training_range", [])
+            affected_features = ", ".join(out_of_range) or "one or more measurements"
+            warnings.append(
+                f"SOIL MODEL LIMITATION: {affected_features} fall outside the model's training range. "
+                "Its Healthy/Unhealthy prediction is inconclusive; confirm with a soil laboratory."
+            )
+            risk_level = "Moderate"
+
         if raw_soil_readings:
             ec = raw_soil_readings.get("Conductivity", 0.0)
             ph = raw_soil_readings.get("pH", 7.0)
@@ -152,7 +166,7 @@ class MultimodalIntegrationService:
         if is_healthy_leaf and (not soil_health_result or soil_health_result.get("status") == "Healthy") and len(fertilizer_prescriptions) == 0:
             summary = f"OPTIMAL & HEALTHY: {crop_clean} exhibits vigorous leaf canopy and balanced soil parameters. Continue routine cultural practices and standard irrigation schedules."
             risk_level = "Low"
-        elif is_biotic and len(fertilizer_prescriptions) == 0:
+        elif is_biotic and len(fertilizer_prescriptions) == 0 and not soil_inconclusive:
             summary = f"BIOTIC INFECTION DETECTED: Foliar pathogen identified as '{leaf_disease}'. Soil nutrient reserves are stable. Apply targeted plant protection; do not apply extra fertilizers."
         elif len(fertilizer_prescriptions) > 0 and not is_biotic:
             summary = f"SOIL DEFICIENCIES IDENTIFIED: Crop {crop_clean} shows specific nutrient shortages. Apply soil-informed fertilizer amendments as prescribed."

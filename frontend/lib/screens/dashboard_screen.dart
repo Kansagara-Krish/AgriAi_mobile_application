@@ -6,9 +6,11 @@ import '../l10n/display_value_localizer.dart';
 import '../providers/app_provider.dart';
 import '../constants/theme.dart';
 import '../components/diagnostic_tool_card.dart';
+import '../components/animated_page_content.dart';
 import '../components/agri_floating_bottom_bar.dart';
 import '../components/agri_adaptive_header.dart';
 import '../components/agri_app_drawer.dart';
+import '../components/dashboard_welcome_toast.dart';
 import 'main_navigation_shell.dart';
 import 'leaf_disease_screen.dart';
 import 'soil_form_screen.dart';
@@ -28,6 +30,7 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen>
     with AutomaticKeepAliveClientMixin {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  OverlayEntry? _welcomeToastEntry;
 
   @override
   bool get wantKeepAlive => true;
@@ -40,7 +43,64 @@ class _DashboardScreenState extends State<DashboardScreen>
       if (provider.history.isEmpty) {
         provider.fetchHistory();
       }
+      _showWelcomeToast();
     });
+  }
+
+  void _showWelcomeToast() {
+    if (!mounted || _welcomeToastEntry != null) return;
+
+    final l10n = AppLocalizations.of(context);
+    if (l10n == null) return;
+    final provider = context.read<AppProvider>();
+    final profile = provider.profile;
+    final user = provider.currentUser;
+    final farmerName =
+        user?['full_name'] as String? ?? profile['name'] ?? l10n.commonFarmer;
+    final locationParts = <String>{
+      user?['village_city']?.toString().trim() ?? '',
+      user?['district']?.toString().trim() ?? '',
+      user?['state']?.toString().trim() ?? '',
+    }..removeWhere((part) => part.isEmpty);
+    final location = locationParts.isNotEmpty
+        ? locationParts.join(', ')
+        : (profile['location'] ?? 'Gujarat, India').toString();
+
+    _welcomeToastEntry = OverlayEntry(
+      builder: (overlayContext) {
+        final safeTop = MediaQuery.paddingOf(overlayContext).top;
+        return Positioned(
+          top: safeTop + 66,
+          left: 16,
+          right: 16,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 390),
+              child: DashboardWelcomeToast(
+                message: l10n.dashboardWelcomeFarmer(farmerName),
+                location: location,
+                onDismiss: _dismissWelcomeToast,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+    Overlay.of(context, rootOverlay: true).insert(_welcomeToastEntry!);
+  }
+
+  void _dismissWelcomeToast() {
+    final entry = _welcomeToastEntry;
+    if (entry == null) return;
+    _welcomeToastEntry = null;
+    entry.remove();
+    entry.dispose();
+  }
+
+  @override
+  void dispose() {
+    _dismissWelcomeToast();
+    super.dispose();
   }
 
   @override
@@ -49,26 +109,19 @@ class _DashboardScreenState extends State<DashboardScreen>
     final inShell = MainNavigationShell.maybeOf(context) != null;
     final l10n = AppLocalizations.of(context)!;
     final provider = Provider.of<AppProvider>(context);
-    final profile = provider.profile;
-    final user = provider.currentUser;
-    final farmerName =
-        user?['full_name'] as String? ?? profile['name'] ?? l10n.commonFarmer;
-    final location =
-        user?['village_city'] as String? ??
-        user?['state'] as String? ??
-        profile['location'] ??
-        'Gujarat, India';
-
     return Scaffold(
       key: _scaffoldKey,
       drawerEnableOpenDragGesture: !inShell,
+      onDrawerChanged: (isOpen) {
+        if (isOpen) _dismissWelcomeToast();
+      },
       drawer: inShell ? null : const AgriAppDrawer(),
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
           AgriAdaptiveSliverHeader(
-            title: l10n.dashboardTitle,
             onMenuPressed: () {
+              _dismissWelcomeToast();
               if (inShell) {
                 MainNavigationShell.of(context).openDrawer();
               } else {
@@ -82,24 +135,16 @@ class _DashboardScreenState extends State<DashboardScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final isCompact = constraints.maxWidth < 360;
-                      return _buildWelcomeCard(
-                        context,
-                        l10n,
-                        farmerName,
-                        location,
-                        isCompact,
-                      );
-                    },
+                  AnimatedPageContent(
+                    delay: const Duration(milliseconds: 90),
+                    child: _buildChatCard(context, l10n),
                   ),
-                  const SizedBox(height: 18),
-                  _buildChatCard(context, l10n),
                   const SizedBox(height: 24),
 
                   // Diagnostic Tools Section
-                  Row(
+                  AnimatedPageContent(
+                    delay: const Duration(milliseconds: 170),
+                    child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Expanded(
@@ -145,13 +190,19 @@ class _DashboardScreenState extends State<DashboardScreen>
                         ),
                       ),
                     ],
+                    ),
                   ),
                   const SizedBox(height: 14),
-                  _buildDiagnosticCards(context, l10n),
+                  AnimatedPageContent(
+                    delay: const Duration(milliseconds: 230),
+                    child: _buildDiagnosticCards(context, l10n),
+                  ),
                   const SizedBox(height: 24),
 
                   // Supported Cash & Fruit Crops
-                  Row(
+                  AnimatedPageContent(
+                    delay: const Duration(milliseconds: 420),
+                    child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
@@ -182,9 +233,12 @@ class _DashboardScreenState extends State<DashboardScreen>
                         ),
                       ),
                     ],
+                    ),
                   ),
                   const SizedBox(height: 8),
-                  SingleChildScrollView(
+                  AnimatedPageContent(
+                    delay: const Duration(milliseconds: 480),
+                    child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
@@ -215,11 +269,14 @@ class _DashboardScreenState extends State<DashboardScreen>
                         ),
                       ],
                     ),
+                    ),
                   ),
                   const SizedBox(height: 24),
 
                   // Recent Diagnoses List
-                  Row(
+                  AnimatedPageContent(
+                    delay: const Duration(milliseconds: 560),
+                    child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
@@ -256,6 +313,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                         ),
                       ),
                     ],
+                    ),
                   ),
                   const SizedBox(height: 8),
                   if (provider.history.isEmpty)
@@ -387,8 +445,14 @@ class _DashboardScreenState extends State<DashboardScreen>
           return Wrap(
             spacing: 14,
             runSpacing: 14,
-            children: cards
-                .map((card) => SizedBox(width: cardWidth, child: card))
+            children: cards.asMap().entries
+                .map((entry) => SizedBox(
+                      width: cardWidth,
+                      child: AnimatedPageContent(
+                        delay: Duration(milliseconds: entry.key * 85),
+                        child: entry.value,
+                      ),
+                    ))
                 .toList(),
           );
         }
@@ -396,11 +460,17 @@ class _DashboardScreenState extends State<DashboardScreen>
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            cards[0],
+            AnimatedPageContent(child: cards[0]),
             const SizedBox(height: 14),
-            cards[1],
+            AnimatedPageContent(
+              delay: const Duration(milliseconds: 85),
+              child: cards[1],
+            ),
             const SizedBox(height: 14),
-            cards[2],
+            AnimatedPageContent(
+              delay: const Duration(milliseconds: 170),
+              child: cards[2],
+            ),
           ],
         );
       },
@@ -435,9 +505,24 @@ class _DashboardScreenState extends State<DashboardScreen>
                       : const Color(0xFFD6EBDD),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  Icons.chat_bubble_outline_rounded,
-                  color: AppTheme.accentOnSurface(context),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Icon(
+                      Icons.support_agent_rounded,
+                      color: AppTheme.accentOnSurface(context),
+                      size: 27,
+                    ),
+                    Positioned(
+                      right: 1,
+                      top: 2,
+                      child: Icon(
+                        Icons.auto_awesome_rounded,
+                        size: 12,
+                        color: AppTheme.soilGold,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(width: 13),
@@ -475,107 +560,6 @@ class _DashboardScreenState extends State<DashboardScreen>
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildWelcomeCard(
-    BuildContext context,
-    AppLocalizations l10n,
-    String farmerName,
-    String location,
-    bool isCompact,
-  ) {
-    final initial = farmerName.trim().isNotEmpty
-        ? farmerName.trim().substring(0, 1).toUpperCase()
-        : 'F';
-
-    return Container(
-      constraints: BoxConstraints(minHeight: isCompact ? 118 : 138),
-      padding: EdgeInsets.fromLTRB(
-        isCompact ? 16 : 20,
-        isCompact ? 14 : 18,
-        isCompact ? 16 : 20,
-        isCompact ? 14 : 18,
-      ),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF145B44), Color(0xFF0E4A3A)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF145B44).withValues(alpha: 0.18),
-            blurRadius: 14,
-            offset: const Offset(0, 7),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: isCompact ? 68 : 82,
-            height: isCompact ? 68 : 82,
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              initial,
-              style: const TextStyle(
-                color: Color(0xFF145B44),
-                fontSize: 34,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-          SizedBox(width: isCompact ? 12 : 18),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.dashboardWelcomeFarmer(farmerName),
-                  maxLines: isCompact ? 2 : 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: isCompact ? 17 : 20,
-                    height: 1.12,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.location_on_rounded,
-                      color: Color(0xFFFFC44D),
-                      size: 18,
-                    ),
-                    const SizedBox(width: 5),
-                    Expanded(
-                      child: Text(
-                        location,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

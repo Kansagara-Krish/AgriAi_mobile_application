@@ -25,6 +25,7 @@ class DiseaseResultScreen extends StatelessWidget {
     final provider = Provider.of<AppProvider>(context);
     final isHealthy = result.predictedClass.toLowerCase().contains('healthy');
     final statusColor = isHealthy ? AppTheme.accentLeaf : AppTheme.alertRed;
+    final diagnosis = localizedDiagnosis(result.predictedClass, l10n);
 
     final originalFullUrl = provider.apiService.getAbsoluteAssetUrl(
       result.imageUrl,
@@ -66,12 +67,14 @@ class DiseaseResultScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        localizedDiagnosis(result.predictedClass, l10n),
+                        diagnosis,
                         style: TextStyle(
-                          fontSize: 22,
+                          fontSize: diagnosis.length >= 16 ? 18 : 20,
                           fontWeight: FontWeight.bold,
                           color: statusColor,
                         ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 6),
@@ -116,65 +119,7 @@ class DiseaseResultScreen extends StatelessWidget {
                     ? originalFullUrl
                     : null,
               ),
-              const Divider(height: 32),
-              Text(
-                l10n.diseaseTopThree,
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                  color: AppTheme.accentOnSurface(context),
-                ),
-              ),
-              const SizedBox(height: 12),
-              ...result.top3Predictions.map((pred) {
-                final pct = pred.confidence / 100.0;
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 10.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              localizedDiagnosis(pred.cropClass, l10n),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            '${pred.confidence.toStringAsFixed(1)}%',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: LinearProgressIndicator(
-                          value: pct.clamp(0.0, 1.0),
-                          minHeight: 8,
-                          backgroundColor: AppTheme.surfaceTint(context),
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            pred.cropClass.toLowerCase().contains('healthy')
-                                ? AppTheme.accentLeaf
-                                : AppTheme.secondaryGreen,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }),
-              const Divider(height: 28),
+              const SizedBox(height: 16),
             if (!isHealthy)
               ElevatedButton.icon(
                 onPressed: () {

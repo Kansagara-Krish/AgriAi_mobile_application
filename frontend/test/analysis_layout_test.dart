@@ -55,12 +55,9 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(find.byType(SingleChildScrollView), findsWidgets);
-        if (screen.$1 == 'soil health form') {
-          expect(find.byType(TextFormField), findsNWidgets(19));
-        }
+        expect(find.byType(CustomScrollView), findsOneWidget);
 
-        final scrollable = find.byType(SingleChildScrollView).first;
+        final scrollable = find.byType(CustomScrollView);
         await tester.drag(scrollable, const Offset(0, -320));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);

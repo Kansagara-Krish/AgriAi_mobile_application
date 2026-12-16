@@ -13,12 +13,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'AgriAI Diagnostic';
 
   @override
-  String get appBrand => 'AgriAI';
-
-  @override
-  String get appTagline => 'Multimodal Crop Pathology & Soil Intelligence';
-
-  @override
   String get commonCancel => 'Cancel';
 
   @override
@@ -54,6 +48,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatWelcomeTitle => 'Your farming assistant';
+
+  @override
+  String get chatWelcomeGreeting =>
+      'Hello! Welcome to AgriAI Chat. How can I help you today?';
 
   @override
   String get chatWelcomeBody =>
@@ -174,12 +172,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get soilSelectCrop => 'Select Cultivated Crop';
 
   @override
-  String get soilSectionMicro => 'Micronutrients (ppm)';
-
-  @override
-  String get soilSectionSpectral => 'Spectral Vegetation Indices';
-
-  @override
   String get soilPh => 'Soil pH';
 
   @override
@@ -244,6 +236,133 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get soilStatusUnhealthy => 'Unhealthy Soil Condition';
+
+  @override
+  String get soilStatusInconclusive => 'Inconclusive — lab review needed';
+
+  @override
+  String soilInconclusiveHelp(Object features) {
+    return 'These readings fall outside the model\'s training data: $features. The model cannot provide a reliable Healthy/Unhealthy result. Please confirm them with a soil laboratory.';
+  }
+
+  @override
+  String soilInconclusiveSpeech(Object crop) {
+    return 'Soil report for $crop. The model cannot give a reliable result for these readings. Please confirm them with a soil laboratory.';
+  }
+
+  @override
+  String soilResultSpeechSummary(
+    Object crop,
+    Object status,
+    Object probability,
+  ) {
+    return 'Soil report for $crop. Overall status is $status, with $probability percent health score.';
+  }
+
+  @override
+  String soilInsightFeatureValue(Object feature, Object value, Object unit) {
+    return '$feature: $value $unit';
+  }
+
+  @override
+  String get soilBadgeHigh => 'High ⚠';
+
+  @override
+  String get soilBadgeLow => 'Low ⬇';
+
+  @override
+  String get soilBadgeOptimal => 'Optimal ✓';
+
+  @override
+  String get soilBadgeAcidicLow => 'Acidic (Low) ⬇';
+
+  @override
+  String get soilBadgeAlkalineHigh => 'Alkaline (High) ⚠';
+
+  @override
+  String get soilBadgeCheck => 'Check ⚠';
+
+  @override
+  String get soilAdviceEcHigh =>
+      'High salt blocks nutrient uptake — flush with clean water or apply gypsum.';
+
+  @override
+  String get soilAdviceEcLow =>
+      'Very low dissolved salts — apply balanced organic compost or NPK.';
+
+  @override
+  String get soilAdviceEcOptimal =>
+      'Salt level is safe for healthy root growth.';
+
+  @override
+  String get soilAdvicePhLow =>
+      'Soil is acidic — apply agricultural lime to balance pH.';
+
+  @override
+  String get soilAdvicePhHigh =>
+      'Soil is alkaline — apply gypsum or organic manure.';
+
+  @override
+  String get soilAdvicePhOptimal =>
+      'pH is in the ideal range for nutrient absorption.';
+
+  @override
+  String get soilAdviceNitrogenLow =>
+      'Low nitrogen — apply urea or nitrogen-rich organic compost.';
+
+  @override
+  String get soilAdviceNitrogenHigh =>
+      'Excess nitrogen — reduce urea to avoid leafy overgrowth.';
+
+  @override
+  String get soilAdviceNitrogenOptimal =>
+      'Nitrogen level supports healthy vegetative growth.';
+
+  @override
+  String get soilAdvicePhosphorusLow =>
+      'Low phosphorus — apply DAP or SSP near the root zone.';
+
+  @override
+  String get soilAdvicePhosphorusOptimal =>
+      'Phosphorus is sufficient for strong root development.';
+
+  @override
+  String get soilAdvicePotassiumLow =>
+      'Low potassium — apply MOP/SOP to improve fruit quality and disease resistance.';
+
+  @override
+  String get soilAdvicePotassiumOptimal =>
+      'Potassium supports water balance and crop resilience.';
+
+  @override
+  String get soilAdviceSulphurLow =>
+      'Low sulphur — apply elemental sulphur or gypsum.';
+
+  @override
+  String get soilAdviceSulphurOptimal =>
+      'Sulphur level is adequate for protein and oil synthesis.';
+
+  @override
+  String get soilAdviceZincLow =>
+      'Zinc deficiency — apply zinc sulphate (ZnSO4) soil or foliar spray.';
+
+  @override
+  String get soilAdviceZincOptimal => 'Zinc is in the healthy range.';
+
+  @override
+  String get soilAdviceIronLow =>
+      'Iron deficiency — apply ferrous sulphate (FeSO4) with organic matter.';
+
+  @override
+  String get soilAdviceIronOptimal =>
+      'Iron level is sufficient for chlorophyll production.';
+
+  @override
+  String get soilAdviceGenericOptimal => 'Within acceptable range.';
+
+  @override
+  String get soilAdviceGenericCheck =>
+      'Consider soil amendment for this parameter.';
 
   @override
   String get integratedScreenTitle => 'Multimodal Decision Advisory';
@@ -376,9 +495,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authVillageCity => 'Village / City (optional)';
 
   @override
-  String get authPreferredLanguage => 'Preferred language';
-
-  @override
   String get authCountry => 'Country';
 
   @override
@@ -499,9 +615,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authLogout => 'Log out';
 
   @override
-  String get authLogoutConfirmTitle => 'Log out?';
-
-  @override
   String get authLogoutConfirmMessage =>
       'Are you sure you want to log out of AgriAI?';
 
@@ -600,6 +713,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diseaseTargetCrop => 'Target Cultivated Crop:';
 
   @override
+  String get diseaseStepCrop => 'Choose crop';
+
+  @override
+  String get diseaseStepPhoto => 'Add leaf photo';
+
+  @override
+  String get diseaseStepAnalyze => 'Get result';
+
+  @override
   String diseaseInferenceError(Object details) {
     return 'Inference error: $details';
   }
@@ -646,10 +768,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get soilMicronutrientsDescription =>
       'Enter measured concentrations in ppm.';
-
-  @override
-  String get soilSpectralDescription =>
-      'Sensor-derived indicators used by the soil model.';
 
   @override
   String get soilAnalyzing => 'Evaluating soil health…';
@@ -710,7 +828,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'A representative set of 19 soil and spectral readings is included with this advisory.';
 
   @override
-  String get integratedMoreReadings => '+ 14 more readings';
+  String get integratedMoreReadings => '3 more soil readings';
 
   @override
   String get integratedCombining => 'Combining crop and soil data…';
@@ -789,7 +907,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gradcamCompare => 'Compare';
 
   @override
-  String get gradcamOnly => 'Heatmap only';
+  String get gradcamOriginal => 'Original';
+
+  @override
+  String get gradcamOnly => 'Heatmap';
 
   @override
   String get gradcamIntensity => 'Heatmap intensity:';
@@ -864,16 +985,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pdfShareReport => 'Share report';
 
   @override
-  String pdfCopiedUrl(Object url) {
-    return 'Report URL copied: $url';
-  }
-
-  @override
-  String pdfReportTitle(Object sampleId) {
-    return 'AgriAI Diagnostic Report: $sampleId';
-  }
-
-  @override
   String pdfCropRisk(Object crop, Object risk) {
     return 'Target crop: $crop  •  Risk: $risk';
   }
@@ -946,6 +1057,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get prescriptionPrecaution =>
       'Agronomist precaution: Always wear protective masks during application. Spray during early morning (6:00 - 9:00 AM) or late afternoon to avoid leaf scorching.';
+
+  @override
+  String get prescriptionGypsumCompost =>
+      'Agricultural Gypsum / Organic Bio-Compost';
+
+  @override
+  String get prescriptionGypsumAcidifyingCompost =>
+      'Agricultural Gypsum / Acidifying Organic Compost';
+
+  @override
+  String prescriptionBroadcastIncorporation(Object amount) {
+    return '$amount kg/ha broadcast and incorporated into soil';
+  }
+
+  @override
+  String prescriptionBroadcastFlush(Object amount) {
+    return '$amount kg/ha broadcast with heavy irrigation flushing';
+  }
+
+  @override
+  String get prescriptionCounterbalanceIons =>
+      'Counterbalance soil ionic imbalances before planting.';
+
+  @override
+  String get prescriptionLeachSalts =>
+      'Leach excessive soluble salts before applying mineral fertilizers.';
+
+  @override
+  String get prescriptionSuboptimalSoil =>
+      'Sensor indices indicate sub-optimal soil condition.';
+
+  @override
+  String get prescriptionSalinityBarrier =>
+      'Salinity osmotic barrier prevents root absorption.';
+
+  @override
+  String get prescriptionNoFertilizer => 'No fertilizer';
+
+  @override
+  String get prescriptionStopFertilizerIrrigate =>
+      'Cease fertilizer application and irrigate';
 
   @override
   String get cropLibraryTitle => 'Crop Pathology Library';
@@ -1070,9 +1222,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpSupportedCrops => 'Supported Crops & Pathogens';
 
   @override
-  String get soilShapTitleResult => 'Local SHAP Feature Attributions';
-
-  @override
   String get diseaseResultTitleScreen => 'Leaf Vision Diagnosis';
 
   @override
@@ -1105,7 +1254,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get imagePhotoInstructions =>
-      'Choose a clear JPG or PNG from your phone or take a photo.';
+      'Use a clear, well-lit photo of one affected leaf. Avoid blur and shadows.';
+
+  @override
+  String get imageCropTitleOptional => 'Crop photo (optional)';
+
+  @override
+  String get imageCropOptionalHint =>
+      'A suggested crop is ready. Adjust it around the leaf, or use the full photo.';
+
+  @override
+  String get imageUseFullImage => 'Use full photo';
+
+  @override
+  String get imageSkipCrop => 'Skip crop';
+
+  @override
+  String get imageCropAndSave => 'Crop and save';
 
   @override
   String prescriptionTargetDosage(Object target, Object dosage) {
@@ -1148,6 +1313,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String integratedWarningSalinity(Object ec, Object ph) {
     return 'High salinity or alkalinity (EC $ec µS/cm, pH $ph). Stop chemical fertilizers and seek local agronomic advice.';
+  }
+
+  @override
+  String integratedWarningSoilModelLimit(Object features) {
+    return 'Soil readings outside the model range: $features. The result is uncertain; confirm with a soil lab.';
   }
 
   @override
@@ -1258,10 +1428,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get displayDiseaseRust => 'Rust';
 
   @override
-  String get displayDiseasePeast => 'Pest-related disease';
+  String get displayDiseaseAnthracnoseCercospora => 'Anthracnose / Cercospora';
 
   @override
-  String get displayDiseaseAnthracnoseCercospora => 'Anthracnose / Cercospora';
+  String get displayCopperOxychloride => 'Copper oxychloride';
+
+  @override
+  String get displayProtectionBroadSpectrumCopper =>
+      'Validated Broad-Spectrum Bio-fungicide / Copper oxychloride';
+
+  @override
+  String get displayProtectionBiofungicideCopper =>
+      'Validated Bio-Fungicide / Copper oxychloride';
+
+  @override
+  String displayProtectionDosagePerLiter(Object amount) {
+    return '$amount gm/L water';
+  }
+
+  @override
+  String displayProtectionDosageFoliar(Object amount) {
+    return '$amount gm/L water foliar spray';
+  }
+
+  @override
+  String get displayProtectionIsolateAndSpray =>
+      'Isolate infected foliage and spray in early morning or late evening.';
 
   @override
   String reportSummaryTitle(Object sampleId) {
@@ -1350,29 +1542,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get imageCrop => 'Crop';
-
-  @override
-  String get diseaseStepCrop => 'Choose crop';
-
-  @override
-  String get diseaseStepPhoto => 'Add leaf photo';
-
-  @override
-  String get diseaseStepAnalyze => 'Get result';
-
-  @override
-  String get imageCropTitleOptional => 'Crop photo (optional)';
-
-  @override
-  String get imageCropOptionalHint =>
-      'Adjust the frame around the leaf, or use the full photo.';
-
-  @override
-  String get imageUseFullImage => 'Use full photo';
-
-  @override
-  String get imageSkipCrop => 'Skip crop';
-
-  @override
-  String get imageCropAndSave => 'Crop and save';
 }

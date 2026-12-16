@@ -1,7 +1,7 @@
-import json
 from abc import ABC, abstractmethod
 from typing import List, Optional, Dict, Any
 from sqlalchemy.orm import Session
+from app.utils.json_utils import dumps_json
 from app.models.db_models import DiagnosisRecord
 
 class BaseDiagnosisRepository(ABC):
@@ -73,20 +73,20 @@ class SqliteDiagnosisRepository(BaseDiagnosisRepository):
             image_filename=data.get("image_filename"),
             leaf_disease=data.get("leaf_disease"),
             leaf_confidence=data.get("leaf_confidence"),
-            top_3_predictions_json=json.dumps(data.get("top_3_predictions", [])),
+            top_3_predictions_json=dumps_json(data.get("top_3_predictions", [])),
             gradcam_filename=data.get("gradcam_filename"),
             soil_status=data.get("soil_status"),
             soil_confidence=data.get("soil_confidence"),
             soil_p_healthy=data.get("soil_p_healthy"),
-            soil_readings_json=json.dumps(data.get("soil_readings", {})),
-            soil_shap_json=json.dumps(data.get("soil_shap_features", [])),
+            soil_readings_json=dumps_json(data.get("soil_readings", {})),
+            soil_shap_json=dumps_json(data.get("soil_shap_features", [])),
             overall_risk_level=data.get("overall_risk_level"),
-            fertilizer_prescriptions_json=json.dumps(data.get("fertilizer_prescriptions", [])),
-            plant_protection_advisory_json=json.dumps(data.get("plant_protection_advisory", [])),
+            fertilizer_prescriptions_json=dumps_json(data.get("fertilizer_prescriptions", [])),
+            plant_protection_advisory_json=dumps_json(data.get("plant_protection_advisory", [])),
             agronomic_summary=data.get("agronomic_summary"),
-            warnings_json=json.dumps(data.get("warnings", [])),
+            warnings_json=dumps_json(data.get("warnings", [])),
             report_pdf_filename=data.get("report_pdf_filename"),
-            farmer_details_json=json.dumps(data.get("farmer_details", {})),
+            farmer_details_json=dumps_json(data.get("farmer_details", {})),
             user_id=data.get("user_id")
         )
         self.db.add(record)

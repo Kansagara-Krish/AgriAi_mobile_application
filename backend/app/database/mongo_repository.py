@@ -3,6 +3,7 @@ import uuid
 from typing import Dict, Any, List, Optional
 from pymongo.database import Database
 from app.database.repository import BaseDiagnosisRepository
+from app.utils.json_utils import sanitize_json_value
 
 
 class MongoDiagnosisRepository(BaseDiagnosisRepository):
@@ -47,7 +48,7 @@ class MongoDiagnosisRepository(BaseDiagnosisRepository):
         if not include_private:
             res.pop("user_id", None)
             res.pop("farmer_details", None)
-        return res
+        return sanitize_json_value(res)
 
     def create(self, data: Dict[str, Any]) -> Dict[str, Any]:
         record_id = self._get_next_id()
@@ -94,6 +95,7 @@ class MongoDiagnosisRepository(BaseDiagnosisRepository):
             "user_id": data.get("user_id")
         }
 
+        record = sanitize_json_value(record)
         self.collection.replace_one({"sample_id": sample_id}, record, upsert=True)
         return self._sanitize(record)
 

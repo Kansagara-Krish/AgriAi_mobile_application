@@ -104,7 +104,7 @@ class _LeafDiseaseScreenState extends State<LeafDiseaseScreen>
         physics: const BouncingScrollPhysics(),
         slivers: [
           AgriAdaptiveSliverHeader(
-            title: l10n.diseaseVisionTitle,
+            title: l10n.diseaseResultTitleScreen,
           ),
           SliverPadding(
             padding: const EdgeInsets.all(16),
@@ -113,43 +113,6 @@ class _LeafDiseaseScreenState extends State<LeafDiseaseScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          flex: 4,
-                          child: _DiagnosisFlowStep(
-                            number: '1',
-                            label: l10n.diseaseStepCrop,
-                            isActive: true,
-                          ),
-                        ),
-                        Expanded(
-                          flex: 1,
-                          child: _DiagnosisFlowConnector(),
-                        ),
-                        Expanded(
-                          flex: 4,
-                          child: _DiagnosisFlowStep(
-                            number: '2',
-                            label: l10n.diseaseStepPhoto,
-                            isActive: _imageBytes != null,
-                          ),
-                        ),
-                        Expanded(
-                          flex: 1,
-                          child: _DiagnosisFlowConnector(),
-                        ),
-                        Expanded(
-                          flex: 4,
-                          child: _DiagnosisFlowStep(
-                            number: '3',
-                            label: l10n.diseaseStepAnalyze,
-                            isActive: _isDiagnosing,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
               Text(
                 l10n.diseaseTargetCrop,
                 style: TextStyle(
@@ -206,68 +169,3 @@ class _LeafDiseaseScreenState extends State<LeafDiseaseScreen>
   }
 }
 
-class _DiagnosisFlowStep extends StatelessWidget {
-  const _DiagnosisFlowStep({
-    required this.number,
-    required this.label,
-    required this.isActive,
-  });
-
-  final String number;
-  final String label;
-  final bool isActive;
-
-  @override
-  Widget build(BuildContext context) {
-    final activeColor = AppTheme.accentOnSurface(context);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          width: 28,
-          height: 28,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: isActive ? activeColor : AppTheme.surfaceElevated(context),
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: isActive ? activeColor : AppTheme.borderColor(context),
-            ),
-          ),
-          child: Text(
-            number,
-            style: TextStyle(
-              color: isActive ? Colors.white : AppTheme.textSecondary(context),
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-        const SizedBox(height: 5),
-        Text(
-          label,
-          textAlign: TextAlign.center,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: isActive
-                ? AppTheme.textPrimary(context)
-                : AppTheme.textSecondary(context),
-            fontSize: 11,
-            fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-            height: 1.15,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _DiagnosisFlowConnector extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 18),
-    child: Divider(color: AppTheme.borderColor(context), thickness: 1),
-  );
-}

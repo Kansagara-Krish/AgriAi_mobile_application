@@ -1,9 +1,7 @@
 {
   "@@locale": "en",
   "appTitle": "AgriAI Diagnostic",
-  "appBrand": "AgriAI",
-  "appTagline": "Multimodal Crop Pathology & Soil Intelligence",
-  
+
   "commonCancel": "Cancel",
   "commonNext": "Next",
   "commonSave": "Save",
@@ -17,6 +15,7 @@
   "chatThinking": "AgriAI is thinking...",
   "chatSubtitle": "Get practical answers about crop health and farm care.",
   "chatWelcomeTitle": "Your farming assistant",
+  "chatWelcomeGreeting": "Hello! Welcome to AgriAI Chat. How can I help you today?",
   "chatWelcomeBody": "Ask a question in English, Gujarati, or Hindi. Answers are grounded in AgriAI's crop and soil knowledge.",
   "chatTryAsking": "Try asking",
   "chatSuggestionDisease": "How can I identify a leaf disease?",
@@ -65,8 +64,6 @@
 
   "soilScreenTitle": "Soil Health & Nutrient Analysis",
   "soilSelectCrop": "Select Cultivated Crop",
-  "soilSectionMicro": "Micronutrients (ppm)",
-  "soilSectionSpectral": "Spectral Vegetation Indices",
   "soilPh": "Soil pH",
   "soilConductivity": "Conductivity (µS/cm)",
   "soilNitrogen": "Nitrogen (N) kg/ha",
@@ -89,6 +86,62 @@
   "soilResultTitle": "Soil Health Prediction",
   "soilStatusHealthy": "Healthy Soil Condition",
   "soilStatusUnhealthy": "Unhealthy Soil Condition",
+  "soilStatusInconclusive": "Inconclusive — lab review needed",
+  "soilInconclusiveHelp": "These readings fall outside the model's training data: {features}. The model cannot provide a reliable Healthy/Unhealthy result. Please confirm them with a soil laboratory.",
+  "soilInconclusiveSpeech": "Soil report for {crop}. The model cannot give a reliable result for these readings. Please confirm them with a soil laboratory.",
+  "@soilInconclusiveSpeech": {
+    "placeholders": {
+      "crop": {}
+    }
+  },
+  "soilResultSpeechSummary": "Soil report for {crop}. Overall status is {status}, with {probability} percent health score.",
+  "@soilResultSpeechSummary": {
+    "placeholders": {
+      "crop": {},
+      "status": {},
+      "probability": {}
+    }
+  },
+  "soilInsightFeatureValue": "{feature}: {value} {unit}",
+  "@soilInsightFeatureValue": {
+    "placeholders": {
+      "feature": {},
+      "value": {},
+      "unit": {}
+    }
+  },
+  "soilBadgeHigh": "High ⚠",
+  "soilBadgeLow": "Low ⬇",
+  "soilBadgeOptimal": "Optimal ✓",
+  "soilBadgeAcidicLow": "Acidic (Low) ⬇",
+  "soilBadgeAlkalineHigh": "Alkaline (High) ⚠",
+  "soilBadgeCheck": "Check ⚠",
+  "soilAdviceEcHigh": "High salt blocks nutrient uptake — flush with clean water or apply gypsum.",
+  "soilAdviceEcLow": "Very low dissolved salts — apply balanced organic compost or NPK.",
+  "soilAdviceEcOptimal": "Salt level is safe for healthy root growth.",
+  "soilAdvicePhLow": "Soil is acidic — apply agricultural lime to balance pH.",
+  "soilAdvicePhHigh": "Soil is alkaline — apply gypsum or organic manure.",
+  "soilAdvicePhOptimal": "pH is in the ideal range for nutrient absorption.",
+  "soilAdviceNitrogenLow": "Low nitrogen — apply urea or nitrogen-rich organic compost.",
+  "soilAdviceNitrogenHigh": "Excess nitrogen — reduce urea to avoid leafy overgrowth.",
+  "soilAdviceNitrogenOptimal": "Nitrogen level supports healthy vegetative growth.",
+  "soilAdvicePhosphorusLow": "Low phosphorus — apply DAP or SSP near the root zone.",
+  "soilAdvicePhosphorusOptimal": "Phosphorus is sufficient for strong root development.",
+  "soilAdvicePotassiumLow": "Low potassium — apply MOP/SOP to improve fruit quality and disease resistance.",
+  "soilAdvicePotassiumOptimal": "Potassium supports water balance and crop resilience.",
+  "soilAdviceSulphurLow": "Low sulphur — apply elemental sulphur or gypsum.",
+  "soilAdviceSulphurOptimal": "Sulphur level is adequate for protein and oil synthesis.",
+  "soilAdviceZincLow": "Zinc deficiency — apply zinc sulphate (ZnSO4) soil or foliar spray.",
+  "soilAdviceZincOptimal": "Zinc is in the healthy range.",
+  "soilAdviceIronLow": "Iron deficiency — apply ferrous sulphate (FeSO4) with organic matter.",
+  "soilAdviceIronOptimal": "Iron level is sufficient for chlorophyll production.",
+  "soilAdviceGenericOptimal": "Within acceptable range.",
+  "soilAdviceGenericCheck": "Consider soil amendment for this parameter.",
+  "@soilInconclusiveHelp": {
+    "placeholders": {
+      "features": {}
+    }
+  },
 
   "integratedScreenTitle": "Multimodal Decision Advisory",
   "integratedSummary": "Agronomic Synthesis Narrative",
@@ -136,7 +189,6 @@
   "authState": "State",
   "authDistrict": "District (optional)",
   "authVillageCity": "Village / City (optional)",
-  "authPreferredLanguage": "Preferred language",
   "authCountry": "Country",
   "authCountryRequired": "Please enter your country.",
   "authAlreadyAccount": "Already have an account?",
@@ -173,7 +225,6 @@
   "authResetNotConfigured": "Password reset is not configured on this server yet. No email was sent.",
   "authEmailUnavailable": "Email could not be delivered. Please try again later.",
   "authLogout": "Log out",
-  "authLogoutConfirmTitle": "Log out?",
   "authLogoutConfirmMessage": "Are you sure you want to log out of AgriAI?",
   "authLanguageSelectionLabel": "Select language",
   "profileState": "State",
@@ -241,7 +292,6 @@
   "soilChemistrySection": "Nutrients & soil chemistry",
   "soilChemistryDescription": "Core soil readings used to assess fertility and salinity.",
   "soilMicronutrientsDescription": "Enter measured concentrations in ppm.",
-  "soilSpectralDescription": "Sensor-derived indicators used by the soil model.",
   "soilAnalyzing": "Evaluating soil health…",
   "soilAnalyze": "Analyze soil health",
   "soilAssessment": "Soil health assessment",
@@ -274,7 +324,7 @@
   "integratedStepLeaf": "Add a leaf photo",
   "integratedStepSoil": "Soil sensor readings",
   "integratedReadingsHint": "A representative set of 19 soil and spectral readings is included with this advisory.",
-  "integratedMoreReadings": "+ 14 more readings",
+  "integratedMoreReadings": "3 more soil readings",
   "integratedCombining": "Combining crop and soil data…",
   "integratedGenerate": "Generate integrated advisory",
   "integratedIntroTitle": "Integrated farm advisory",
@@ -323,7 +373,8 @@
   "gradcamRenderFailed": "Failed to render heatmap image.",
   "gradcamLoadFailed": "Unable to load heatmap image.",
   "gradcamCompare": "Compare",
-  "gradcamOnly": "Heatmap only",
+  "gradcamOriginal": "Original",
+  "gradcamOnly": "Heatmap",
   "gradcamIntensity": "Heatmap intensity:",
   "gradcamHighInfluence": "High pathological influence (lesion)",
   "gradcamHealthyBackground": "Healthy / leaf background",
@@ -378,18 +429,6 @@
   "historyViewPdf": "View PDF report",
   "historyViewOfficialPdf": "View Official Diagnostic PDF",
   "pdfShareReport": "Share report",
-  "pdfCopiedUrl": "Report URL copied: {url}",
-  "@pdfCopiedUrl": {
-    "placeholders": {
-      "url": {}
-    }
-  },
-  "pdfReportTitle": "AgriAI Diagnostic Report: {sampleId}",
-  "@pdfReportTitle": {
-    "placeholders": {
-      "sampleId": {}
-    }
-  },
   "pdfCropRisk": "Target crop: {crop}  •  Risk: {risk}",
   "@pdfCropRisk": {
     "placeholders": {
@@ -428,6 +467,26 @@
   "prescriptionAdvisoryTitle": "Agronomic Field Advisory",
   "prescriptionRationaleTitle": "Etiological Rationale",
   "prescriptionPrecaution": "Agronomist precaution: Always wear protective masks during application. Spray during early morning (6:00 - 9:00 AM) or late afternoon to avoid leaf scorching.",
+  "prescriptionGypsumCompost": "Agricultural Gypsum / Organic Bio-Compost",
+  "prescriptionGypsumAcidifyingCompost": "Agricultural Gypsum / Acidifying Organic Compost",
+  "prescriptionBroadcastIncorporation": "{amount} kg/ha broadcast and incorporated into soil",
+  "@prescriptionBroadcastIncorporation": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "prescriptionBroadcastFlush": "{amount} kg/ha broadcast with heavy irrigation flushing",
+  "@prescriptionBroadcastFlush": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "prescriptionCounterbalanceIons": "Counterbalance soil ionic imbalances before planting.",
+  "prescriptionLeachSalts": "Leach excessive soluble salts before applying mineral fertilizers.",
+  "prescriptionSuboptimalSoil": "Sensor indices indicate sub-optimal soil condition.",
+  "prescriptionSalinityBarrier": "Salinity osmotic barrier prevents root absorption.",
+  "prescriptionNoFertilizer": "No fertilizer",
+  "prescriptionStopFertilizerIrrigate": "Cease fertilizer application and irrigate",
   "cropLibraryTitle": "Crop Pathology Library",
   "cropOptimalPh": "Optimal pH",
   "cropOptimalEc": "Optimal EC",
@@ -468,7 +527,6 @@
   "helpSalinityHazard": "Salinity & Alkalinity Hazard Alert",
   "helpSalinityDescription": "High electrical conductivity or pH can limit water and nutrient uptake. Follow local agronomic advice before applying amendments.",
   "helpSupportedCrops": "Supported Crops & Pathogens",
-  "soilShapTitleResult": "Local SHAP Feature Attributions",
   "diseaseResultTitleScreen": "Leaf Vision Diagnosis",
   "diseaseVisionTitle": "Leaf Disease Vision",
   "diseaseSelectPhotoFirst": "Please select or capture a leaf photo first.",
@@ -505,7 +563,7 @@
   "imageAddPrompt": "Add a crop leaf photo",
   "imagePhotoInstructions": "Use a clear, well-lit photo of one affected leaf. Avoid blur and shadows.",
   "imageCropTitleOptional": "Crop photo (optional)",
-  "imageCropOptionalHint": "Adjust the frame around the leaf, or use the full photo.",
+  "imageCropOptionalHint": "A suggested crop is ready. Adjust it around the leaf, or use the full photo.",
   "imageUseFullImage": "Use full photo",
   "imageSkipCrop": "Skip crop",
   "imageCropAndSave": "Crop and save",
@@ -541,6 +599,12 @@
     "placeholders": {
       "ec": {},
       "ph": {}
+    }
+  },
+  "integratedWarningSoilModelLimit": "Soil readings outside the model range: {features}. The result is uncertain; confirm with a soil lab.",
+  "@integratedWarningSoilModelLimit": {
+    "placeholders": {
+      "features": {}
     }
   },
   "integratedSummaryOptimal": "{crop} shows healthy foliage and balanced soil. Continue routine crop care and irrigation.",
@@ -591,8 +655,23 @@
   "displayDiseaseBacterialSpot": "Bacterial leaf spot",
   "displayDiseaseBlackSpot": "Black spot",
   "displayDiseaseRust": "Rust",
-  "displayDiseasePeast": "Pest-related disease",
   "displayDiseaseAnthracnoseCercospora": "Anthracnose / Cercospora",
+  "displayCopperOxychloride": "Copper oxychloride",
+  "displayProtectionBroadSpectrumCopper": "Validated Broad-Spectrum Bio-fungicide / Copper oxychloride",
+  "displayProtectionBiofungicideCopper": "Validated Bio-Fungicide / Copper oxychloride",
+  "displayProtectionDosagePerLiter": "{amount} gm/L water",
+  "@displayProtectionDosagePerLiter": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "displayProtectionDosageFoliar": "{amount} gm/L water foliar spray",
+  "@displayProtectionDosageFoliar": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "displayProtectionIsolateAndSpray": "Isolate infected foliage and spray in early morning or late evening.",
   "@integratedSummaryCompleted": {
     "placeholders": {
       "crop": {}

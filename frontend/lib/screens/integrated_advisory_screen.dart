@@ -150,9 +150,7 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
-          AgriAdaptiveSliverHeader(
-            title: l10n.integratedResultTitle,
-          ),
+          AgriAdaptiveSliverHeader(),
           SliverToBoxAdapter(
             child: AnimatedPageContent(
               child: Padding(
@@ -160,198 +158,195 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-              _buildIntroCard(),
-              const SizedBox(height: 14),
-              _buildProgressStepHeader(l10n),
-              const SizedBox(height: 14),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _sectionHeading(
-                        '1',
-                        l10n.integratedStepCrop,
-                        Icons.eco_outlined,
-                      ),
-                      const SizedBox(height: 12),
-                      CropSelectorDropdown(
-                        selectedCrop: _selectedCrop,
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() => _selectedCrop = value);
-                          }
-                        },
-                      ),
-                      const SizedBox(height: 8),
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(
-                          l10n.integratedSameField,
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        subtitle: Text(
-                          l10n.integratedSameFieldHint,
-                          style: TextStyle(fontSize: 12),
-                        ),
-                        value: _isPairedSample,
-                        activeThumbColor: AppTheme.primaryGreen,
-                        onChanged: (value) =>
-                            setState(() => _isPairedSample = value),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              _sectionHeading(
-                '2',
-                l10n.integratedStepLeaf,
-                Icons.add_photo_alternate_outlined,
-              ),
-              const SizedBox(height: 4),
-              ImagePickerComponent(
-                onImageSelected: (bytes, filename) => setState(() {
-                  _imageBytes = bytes;
-                  _filename = filename;
-                }),
-                onClear: () => setState(() {
-                  _imageBytes = null;
-                  _filename = null;
-                }),
-                selectedImageBytes: _imageBytes,
-                selectedFilename: _filename,
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _sectionHeading(
-                              '3',
-                              l10n.integratedStepSoil,
-                              Icons.terrain_outlined,
-                            ),
-                          ),
-                          Switch(
-                            value: _includeSoilData,
-                            activeThumbColor: AppTheme.primaryGreen,
-                            onChanged: (v) =>
-                                setState(() => _includeSoilData = v),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        l10n.integratedReadingsHint,
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                      if (_includeSoilData) ...[
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 6,
+                    _buildIntroCard(),
+                    const SizedBox(height: 14),
+                    _buildProgressStepHeader(l10n),
+                    const SizedBox(height: 14),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(18),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            ActionChip(
-                              label: Text(l10n.soilHealthyPreset),
-                              onPressed: () => _applySoilPreset('healthy'),
+                            _sectionHeading(
+                              '1',
+                              l10n.integratedStepCrop,
+                              Icons.eco_outlined,
                             ),
-                            ActionChip(
-                              label: Text(l10n.integratedSalinePreset),
-                              onPressed: () => _applySoilPreset('saline'),
-                            ),
-                            ActionChip(
-                              label: Text(l10n.soilDeficientPreset),
-                              onPressed: () => _applySoilPreset('deficient'),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        _buildSoilFieldGrid(
-                          const [
-                            'pH',
-                            'Conductivity',
-                            'Nitrogen',
-                            'Phosphorus',
-                            'Potassium',
-                          ],
-                          l10n,
-                        ),
-                        const SizedBox(height: 8),
-                        ExpansionTile(
-                          tilePadding: EdgeInsets.zero,
-                          title: Text(
-                            l10n.integratedMoreReadings,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.accentOnSurface(context),
-                            ),
-                          ),
-                          children: [
-                            const SizedBox(height: 8),
-                            _buildSoilFieldGrid(
-                              const [
-                                'Sulphur',
-                                'Zinc',
-                                'Ferrous',
-                              ],
-                              l10n,
+                            const SizedBox(height: 12),
+                            CropSelectorDropdown(
+                              selectedCrop: _selectedCrop,
+                              onChanged: (value) {
+                                if (value != null) {
+                                  setState(() => _selectedCrop = value);
+                                }
+                              },
                             ),
                             const SizedBox(height: 8),
+                            SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(
+                                l10n.integratedSameField,
+                                style: TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                              subtitle: Text(
+                                l10n.integratedSameFieldHint,
+                                style: TextStyle(fontSize: 12),
+                              ),
+                              value: _isPairedSample,
+                              activeThumbColor: AppTheme.primaryGreen,
+                              onChanged: (value) =>
+                                  setState(() => _isPairedSample = value),
+                            ),
                           ],
                         ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                height: 58,
-                child: ElevatedButton.icon(
-                  onPressed: _isSynthesizing ? null : _runMultimodalSynthesis,
-                  icon: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 200),
-                    child: _isSynthesizing
-                        ? const SizedBox(
-                            key: ValueKey('advisory-loading'),
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2,
-                            ),
-                          )
-                        : const Icon(
-                            Icons.hub_rounded,
-                            key: ValueKey('advisory-ready'),
-                          ),
-                  ),
-                  label: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 200),
-                    child: Text(
-                      _isSynthesizing
-                          ? l10n.integratedCombining
-                          : l10n.integratedGenerate,
-                      key: ValueKey(_isSynthesizing),
+                      ),
                     ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              if (_analysisResult != null)
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 360),
-                  switchInCurve: Curves.easeOutCubic,
-                  child: _buildResultSection(_analysisResult!),
-                ),
+                    const SizedBox(height: 12),
+                    ImagePickerComponent(
+                      header: _sectionHeading(
+                        '2',
+                        l10n.integratedStepLeaf,
+                        Icons.add_photo_alternate_outlined,
+                      ),
+                      onImageSelected: (bytes, filename) => setState(() {
+                        _imageBytes = bytes;
+                        _filename = filename;
+                      }),
+                      onClear: () => setState(() {
+                        _imageBytes = null;
+                        _filename = null;
+                      }),
+                      selectedImageBytes: _imageBytes,
+                      selectedFilename: _filename,
+                    ),
+                    const SizedBox(height: 12),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(18),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _sectionHeading(
+                                    '3',
+                                    l10n.integratedStepSoil,
+                                    Icons.terrain_outlined,
+                                  ),
+                                ),
+                                Switch(
+                                  value: _includeSoilData,
+                                  activeThumbColor: AppTheme.primaryGreen,
+                                  onChanged: (v) =>
+                                      setState(() => _includeSoilData = v),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              l10n.integratedReadingsHint,
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                            if (_includeSoilData) ...[
+                              const SizedBox(height: 10),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 6,
+                                children: [
+                                  ActionChip(
+                                    label: Text(l10n.soilHealthyPreset),
+                                    onPressed: () =>
+                                        _applySoilPreset('healthy'),
+                                  ),
+                                  ActionChip(
+                                    label: Text(l10n.integratedSalinePreset),
+                                    onPressed: () => _applySoilPreset('saline'),
+                                  ),
+                                  ActionChip(
+                                    label: Text(l10n.soilDeficientPreset),
+                                    onPressed: () =>
+                                        _applySoilPreset('deficient'),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                              _buildSoilFieldGrid(const [
+                                'pH',
+                                'Conductivity',
+                                'Nitrogen',
+                                'Phosphorus',
+                                'Potassium',
+                              ], l10n),
+                              const SizedBox(height: 8),
+                              ExpansionTile(
+                                tilePadding: EdgeInsets.zero,
+                                title: Text(
+                                  l10n.integratedMoreReadings,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppTheme.accentOnSurface(context),
+                                  ),
+                                ),
+                                children: [
+                                  const SizedBox(height: 8),
+                                  _buildSoilFieldGrid(const [
+                                    'Sulphur',
+                                    'Zinc',
+                                    'Ferrous',
+                                  ], l10n),
+                                  const SizedBox(height: 8),
+                                ],
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      height: 58,
+                      child: ElevatedButton.icon(
+                        onPressed: _isSynthesizing
+                            ? null
+                            : _runMultimodalSynthesis,
+                        icon: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 200),
+                          child: _isSynthesizing
+                              ? const SizedBox(
+                                  key: ValueKey('advisory-loading'),
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.hub_rounded,
+                                  key: ValueKey('advisory-ready'),
+                                ),
+                        ),
+                        label: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 200),
+                          child: Text(
+                            _isSynthesizing
+                                ? l10n.integratedCombining
+                                : l10n.integratedGenerate,
+                            key: ValueKey(_isSynthesizing),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    if (_analysisResult != null)
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 360),
+                        switchInCurve: Curves.easeOutCubic,
+                        child: _buildResultSection(_analysisResult!),
+                      ),
                   ],
                 ),
               ),
@@ -359,8 +354,9 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
           ),
         ],
       ),
-      bottomNavigationBar:
-          inShell ? null : const AgriFloatingBottomBar(currentIndex: 2),
+      bottomNavigationBar: inShell
+          ? null
+          : const AgriFloatingBottomBar(currentIndex: 2),
     );
   }
 
@@ -687,8 +683,12 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
                     padding: const EdgeInsets.only(bottom: 6.0),
                     child: Text(
                       localizedIntegratedWarning(w, l10n),
+                      maxLines: 5,
+                      overflow: TextOverflow.ellipsis,
+                      softWrap: true,
                       style: TextStyle(
                         fontSize: 13,
+                        height: 1.35,
                         color: AppTheme.textPrimary(context),
                       ),
                     ),
@@ -724,7 +724,7 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
                     ),
                   ),
                   title: Text(
-                    '${localizedPrescriptionCategory(fp.prescriptionType, l10n)}: ${fp.recommendedChemical}',
+                    '${localizedPrescriptionCategory(fp.prescriptionType, l10n)}: ${localizedAgronomyText(fp.recommendedChemical, l10n)}',
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 15,
@@ -773,10 +773,13 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
                     backgroundColor: AppTheme.isDark(context)
                         ? const Color(0xFF3A1E1E)
                         : const Color(0xFFFFEBEE),
-                    child: const Icon(Icons.shield_outlined, color: AppTheme.alertRed),
+                    child: const Icon(
+                      Icons.shield_outlined,
+                      color: AppTheme.alertRed,
+                    ),
                   ),
                   title: Text(
-                    pa.recommendedProtection,
+                    localizedAgronomyText(pa.recommendedProtection, l10n),
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 15,
@@ -785,7 +788,7 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
                   subtitle: Text(
                     l10n.prescriptionTargetDosage(
                       localizedDiagnosis(pa.targetCondition, l10n),
-                      pa.dosage,
+                      localizedAgronomyText(pa.dosage, l10n),
                     ),
                   ),
                   isThreeLine: true,

@@ -1,6 +1,7 @@
 import datetime
 from sqlalchemy import Column, Integer, String, Float, DateTime, Text, Boolean, ForeignKey, Index
 from sqlalchemy.orm import declarative_base
+from app.utils.json_utils import sanitize_json_value
 
 Base = declarative_base()
 
@@ -80,7 +81,7 @@ class DiagnosisRecord(Base):
                 json.loads(self.farmer_details_json) if self.farmer_details_json else {}
             )
             record["user_id"] = self.user_id
-        return record
+        return sanitize_json_value(record)
 
 
 class User(Base):

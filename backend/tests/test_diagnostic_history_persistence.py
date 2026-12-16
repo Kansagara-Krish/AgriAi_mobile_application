@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -7,6 +8,7 @@ from app.api.deps import get_cnn_service, get_diagnosis_repo, get_soil_service
 from app.core.config import settings
 from app.database.repository import SqliteDiagnosisRepository
 from app.database.session import get_db
+from app.models.db_models import DiagnosisRecord
 from app.api import routes as api_routes
 from main import app
 
@@ -112,3 +114,35 @@ def test_soil_result_reports_failure_when_history_cannot_be_saved(
     assert response.json()["detail"] == (
         "Soil diagnosis completed, but could not be saved to history."
     )
+
+
+def test_history_serialization_handles_legacy_non_finite_prescription_values(
+    db_session, monkeypatch
+):
+    repo = SqliteDiagnosisRepository(db_session)
+    created = repo.create({
+        "sample_id": "LEGACY-NAN-PRESCRIPTION",
+        "crop": "Guava",
+        "diagnosis_type": "soil_only",
+        "soil_readings": {"pH": float("nan")},
+        "fertilizer_prescriptions": [{"advisory": float("nan")}],
+    })
+    assert created["soil_readings"]["pH"] is None
+    assert created["fertilizer_prescriptions"][0]["advisory"] is None
+
+    record = db_session.query(DiagnosisRecord).filter_by(id=created["id"]).one()
+    record.fertilizer_prescriptions_json = '[{"advisory": NaN}]'
+    db_session.commit()
+
+    history_record = repo.get_by_id(created["id"])
+    monkeypatch.setattr(api_routes, "get_diagnosis_repo", lambda _: repo)
+    history_response = api_routes.list_history(
+        skip=0,
+        limit=50,
+        crop=None,
+        db=db_session,
+    )
+
+    assert history_record["fertilizer_prescriptions"][0]["advisory"] is None
+    assert history_response["records"][0]["fertilizer_prescriptions"][0]["advisory"] is None
+    json.dumps(history_response, allow_nan=False)

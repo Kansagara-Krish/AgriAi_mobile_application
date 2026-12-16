@@ -1,11 +1,33 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/components/image_picker_component.dart';
 import 'package:image_picker/image_picker.dart';
 
 void main() {
+  testWidgets('selected image hides its internal filename', (tester) async {
+    final imageBytes = (await rootBundle.load('assets/images/agriai_logo.png'))
+        .buffer
+        .asUint8List();
+    final filename = 'scaled_1e67e033-a173-45f2-b527-5fda1df.jpg';
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ImagePickerComponent(
+            selectedImageBytes: imageBytes,
+            selectedFilename: filename,
+            onImageSelected: (_, _) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Selected leaf image'), findsOneWidget);
+    expect(find.text(filename), findsNothing);
+  });
+
   testWidgets('gallery button requests and returns a real selected image', (
     tester,
   ) async {

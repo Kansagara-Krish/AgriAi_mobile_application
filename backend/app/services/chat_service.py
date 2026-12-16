@@ -17,6 +17,7 @@ from app.services.embedding_service import MultilingualEmbeddingService
 from app.services.language_service import LanguageService
 from app.services.intent_service import IntentService
 from app.services.llm_service import LocalLLMService
+from app.services.disease_labels import disease_pdf_terms
 
 logger = logging.getLogger("agriai.chat_service")
 
@@ -158,7 +159,9 @@ class ChatOrchestrationService:
         prelim_intent = IntentService.classify_intent(
             message=user_message,
             has_diagnosis=has_explicit_diag,
-            has_crop=has_crop
+            has_crop=has_crop,
+            has_leaf_diagnosis=bool(agri_context.get("leaf_disease")),
+            has_soil_result=bool(agri_context.get("soil_status")),
         )
 
         if not target_diag_id and prelim_intent != "crop_faq":
@@ -200,7 +203,9 @@ class ChatOrchestrationService:
         intent = IntentService.classify_intent(
             message=user_message,
             has_diagnosis=has_diagnosis,
-            has_crop=has_crop
+            has_crop=has_crop,
+            has_leaf_diagnosis=bool(agri_context.get("leaf_disease")),
+            has_soil_result=bool(agri_context.get("soil_status")),
         )
 
         follow_up_required = (intent == "missing_info")
@@ -209,13 +214,19 @@ class ChatOrchestrationService:
         rag_results = []
         if intent in ["crop_faq", "recommendation_explanation", "diagnosis_explanation", "soil_explanation"]:
             try:
-                q_emb = self.embedding_service.embed_query(user_message)
+                rag_query = user_message
+                diagnosis_label = str((agri_context or {}).get("leaf_disease") or "").strip()
+                if diagnosis_label and "healthy" not in diagnosis_label.casefold():
+                    crop_context = str((agri_context or {}).get("crop") or crop_mentioned or "").strip()
+                    disease_term = disease_pdf_terms(diagnosis_label)
+                    rag_query = f"{user_message}\nCrop: {crop_context}\nRelated disease: {disease_term}"
+                q_emb = self.embedding_service.embed_query(rag_query)
                 rag_results = self.vector_store.search(
                     query_embedding=q_emb,
                     top_k=settings.TOP_K,
                     similarity_threshold=settings.SIMILARITY_THRESHOLD,
                     crop_filter=crop_mentioned,
-                    query_text=user_message,
+                    query_text=rag_query,
                 )
             except Exception as e:
                 logger.error(f"Error during RAG retrieval: {e}")
@@ -263,6 +274,26 @@ class ChatOrchestrationService:
                 warnings=active_warnings,
                 image_data_urls=image_data_urls,
             )
+
+        answer = answer.strip() if isinstance(answer, str) else ""
+        if not answer:
+            logger.error(
+                "Chat generation returned an empty answer (intent=%s, language=%s); using the local empty-response message.",
+                intent,
+                detected_lang,
+            )
+            answer = {
+                "gu": "હમણાં જવાબ તૈયાર થઈ શક્યો નથી. કૃપા કરીને ફરી પ્રયાસ કરો.",
+                "hi": "अभी जवाब तैयार नहीं हो सका। कृपया फिर से कोशिश करें।",
+            }.get(
+                detected_lang,
+                "I couldn't prepare a reply just now. Please try again.",
+            )
+        logger.info(
+            "Chat answer ready (intent=%s, characters=%d).",
+            intent,
+            len(answer),
+        )
 
         # 9. Format Source References
         source_refs = []

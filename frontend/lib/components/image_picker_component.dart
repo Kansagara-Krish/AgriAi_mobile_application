@@ -16,6 +16,7 @@ class ImagePickerComponent extends StatefulWidget {
     this.selectedImageBytes,
     this.selectedFilename,
     this.pickImage,
+    this.header,
   });
 
   final void Function(Uint8List bytes, String filename) onImageSelected;
@@ -23,6 +24,7 @@ class ImagePickerComponent extends StatefulWidget {
   final Uint8List? selectedImageBytes;
   final String? selectedFilename;
   final ImagePickCallback? pickImage;
+  final Widget? header;
 
   @override
   State<ImagePickerComponent> createState() => _ImagePickerComponentState();
@@ -115,6 +117,13 @@ class _ImagePickerComponentState extends State<ImagePickerComponent> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (widget.header != null) ...[
+              Align(
+                alignment: Alignment.centerLeft,
+                child: widget.header!,
+              ),
+              const SizedBox(height: 12),
+            ],
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 280),
               switchInCurve: Curves.easeOutCubic,
@@ -126,7 +135,7 @@ class _ImagePickerComponentState extends State<ImagePickerComponent> {
             if (hasImage) ...[
               const SizedBox(height: 10),
               Text(
-                widget.selectedFilename ?? (l10n?.imageSelected ?? 'Selected leaf image'),
+                l10n?.imageSelected ?? 'Selected leaf image',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,

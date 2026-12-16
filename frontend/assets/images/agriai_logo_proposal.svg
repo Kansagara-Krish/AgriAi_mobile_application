@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <title>AgriAI leaf and field mark</title>
+  <defs>
+    <linearGradient id="leaf" x1="151" y1="88" x2="318" y2="350" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#63B735"/>
+      <stop offset="1" stop-color="#075B35"/>
+    </linearGradient>
+  </defs>
+  <path d="M164 351C128 293 128 220 161 162C201 91 281 66 367 74C376 171 346 251 290 301C255 333 211 351 164 351Z" fill="url(#leaf)"/>
+  <g stroke="#E8F7B2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M164 351C225 277 291 193 367 74" stroke-width="9"/>
+    <path d="M228 278C209 249 192 225 173 202M278 219C304 224 325 234 345 250M318 151C300 134 281 121 261 110" stroke-width="8"/>
+  </g>
+  <g fill="#F6FBEA" stroke="#9FD35A" stroke-width="5">
+    <circle cx="228" cy="278" r="14"/>
+    <circle cx="278" cy="219" r="14"/>
+    <circle cx="318" cy="151" r="14"/>
+    <circle cx="173" cy="202" r="14"/>
+    <circle cx="345" cy="250" r="14"/>
+    <circle cx="261" cy="110" r="14"/>
+  </g>
+  <g stroke="#D89B2D" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M92 383C175 420 338 420 420 383" stroke-width="13"/>
+    <path d="M132 417C198 443 315 443 380 417" stroke-width="13"/>
+    <path d="M183 451C221 466 291 466 329 451" stroke-width="13"/>
+  </g>
+</svg>

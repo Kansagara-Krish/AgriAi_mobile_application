@@ -106,18 +106,6 @@ abstract class AppLocalizations {
   /// **'AgriAI Diagnostic'**
   String get appTitle;
 
-  /// No description provided for @appBrand.
-  ///
-  /// In en, this message translates to:
-  /// **'AgriAI'**
-  String get appBrand;
-
-  /// No description provided for @appTagline.
-  ///
-  /// In en, this message translates to:
-  /// **'Multimodal Crop Pathology & Soil Intelligence'**
-  String get appTagline;
-
   /// No description provided for @commonCancel.
   ///
   /// In en, this message translates to:
@@ -189,6 +177,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your farming assistant'**
   String get chatWelcomeTitle;
+
+  /// No description provided for @chatWelcomeGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello! Welcome to AgriAI Chat. How can I help you today?'**
+  String get chatWelcomeGreeting;
 
   /// No description provided for @chatWelcomeBody.
   ///
@@ -412,18 +406,6 @@ abstract class AppLocalizations {
   /// **'Select Cultivated Crop'**
   String get soilSelectCrop;
 
-  /// No description provided for @soilSectionMicro.
-  ///
-  /// In en, this message translates to:
-  /// **'Micronutrients (ppm)'**
-  String get soilSectionMicro;
-
-  /// No description provided for @soilSectionSpectral.
-  ///
-  /// In en, this message translates to:
-  /// **'Spectral Vegetation Indices'**
-  String get soilSectionSpectral;
-
   /// No description provided for @soilPh.
   ///
   /// In en, this message translates to:
@@ -555,6 +537,202 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unhealthy Soil Condition'**
   String get soilStatusUnhealthy;
+
+  /// No description provided for @soilStatusInconclusive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inconclusive — lab review needed'**
+  String get soilStatusInconclusive;
+
+  /// No description provided for @soilInconclusiveHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'These readings fall outside the model\'s training data: {features}. The model cannot provide a reliable Healthy/Unhealthy result. Please confirm them with a soil laboratory.'**
+  String soilInconclusiveHelp(Object features);
+
+  /// No description provided for @soilInconclusiveSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil report for {crop}. The model cannot give a reliable result for these readings. Please confirm them with a soil laboratory.'**
+  String soilInconclusiveSpeech(Object crop);
+
+  /// No description provided for @soilResultSpeechSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil report for {crop}. Overall status is {status}, with {probability} percent health score.'**
+  String soilResultSpeechSummary(
+    Object crop,
+    Object status,
+    Object probability,
+  );
+
+  /// No description provided for @soilInsightFeatureValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{feature}: {value} {unit}'**
+  String soilInsightFeatureValue(Object feature, Object value, Object unit);
+
+  /// No description provided for @soilBadgeHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High ⚠'**
+  String get soilBadgeHigh;
+
+  /// No description provided for @soilBadgeLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low ⬇'**
+  String get soilBadgeLow;
+
+  /// No description provided for @soilBadgeOptimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Optimal ✓'**
+  String get soilBadgeOptimal;
+
+  /// No description provided for @soilBadgeAcidicLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Acidic (Low) ⬇'**
+  String get soilBadgeAcidicLow;
+
+  /// No description provided for @soilBadgeAlkalineHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Alkaline (High) ⚠'**
+  String get soilBadgeAlkalineHigh;
+
+  /// No description provided for @soilBadgeCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check ⚠'**
+  String get soilBadgeCheck;
+
+  /// No description provided for @soilAdviceEcHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High salt blocks nutrient uptake — flush with clean water or apply gypsum.'**
+  String get soilAdviceEcHigh;
+
+  /// No description provided for @soilAdviceEcLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Very low dissolved salts — apply balanced organic compost or NPK.'**
+  String get soilAdviceEcLow;
+
+  /// No description provided for @soilAdviceEcOptimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Salt level is safe for healthy root growth.'**
+  String get soilAdviceEcOptimal;
+
+  /// No description provided for @soilAdvicePhLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil is acidic — apply agricultural lime to balance pH.'**
+  String get soilAdvicePhLow;
+
+  /// No description provided for @soilAdvicePhHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil is alkaline — apply gypsum or organic manure.'**
+  String get soilAdvicePhHigh;
+
+  /// No description provided for @soilAdvicePhOptimal.
+  ///
+  /// In en, this message translates to:
+  /// **'pH is in the ideal range for nutrient absorption.'**
+  String get soilAdvicePhOptimal;
+
+  /// No description provided for @soilAdviceNitrogenLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low nitrogen — apply urea or nitrogen-rich organic compost.'**
+  String get soilAdviceNitrogenLow;
+
+  /// No description provided for @soilAdviceNitrogenHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Excess nitrogen — reduce urea to avoid leafy overgrowth.'**
+  String get soilAdviceNitrogenHigh;
+
+  /// No description provided for @soilAdviceNitrogenOptimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Nitrogen level supports healthy vegetative growth.'**
+  String get soilAdviceNitrogenOptimal;
+
+  /// No description provided for @soilAdvicePhosphorusLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low phosphorus — apply DAP or SSP near the root zone.'**
+  String get soilAdvicePhosphorusLow;
+
+  /// No description provided for @soilAdvicePhosphorusOptimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Phosphorus is sufficient for strong root development.'**
+  String get soilAdvicePhosphorusOptimal;
+
+  /// No description provided for @soilAdvicePotassiumLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low potassium — apply MOP/SOP to improve fruit quality and disease resistance.'**
+  String get soilAdvicePotassiumLow;
+
+  /// No description provided for @soilAdvicePotassiumOptimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Potassium supports water balance and crop resilience.'**
+  String get soilAdvicePotassiumOptimal;
+
+  /// No description provided for @soilAdviceSulphurLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low sulphur — apply elemental sulphur or gypsum.'**
+  String get soilAdviceSulphurLow;
+
+  /// No description provided for @soilAdviceSulphurOptimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Sulphur level is adequate for protein and oil synthesis.'**
+  String get soilAdviceSulphurOptimal;
+
+  /// No description provided for @soilAdviceZincLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Zinc deficiency — apply zinc sulphate (ZnSO4) soil or foliar spray.'**
+  String get soilAdviceZincLow;
+
+  /// No description provided for @soilAdviceZincOptimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Zinc is in the healthy range.'**
+  String get soilAdviceZincOptimal;
+
+  /// No description provided for @soilAdviceIronLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Iron deficiency — apply ferrous sulphate (FeSO4) with organic matter.'**
+  String get soilAdviceIronLow;
+
+  /// No description provided for @soilAdviceIronOptimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Iron level is sufficient for chlorophyll production.'**
+  String get soilAdviceIronOptimal;
+
+  /// No description provided for @soilAdviceGenericOptimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Within acceptable range.'**
+  String get soilAdviceGenericOptimal;
+
+  /// No description provided for @soilAdviceGenericCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Consider soil amendment for this parameter.'**
+  String get soilAdviceGenericCheck;
 
   /// No description provided for @integratedScreenTitle.
   ///
@@ -802,12 +980,6 @@ abstract class AppLocalizations {
   /// **'Village / City (optional)'**
   String get authVillageCity;
 
-  /// No description provided for @authPreferredLanguage.
-  ///
-  /// In en, this message translates to:
-  /// **'Preferred language'**
-  String get authPreferredLanguage;
-
   /// No description provided for @authCountry.
   ///
   /// In en, this message translates to:
@@ -1024,12 +1196,6 @@ abstract class AppLocalizations {
   /// **'Log out'**
   String get authLogout;
 
-  /// No description provided for @authLogoutConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Log out?'**
-  String get authLogoutConfirmTitle;
-
   /// No description provided for @authLogoutConfirmMessage.
   ///
   /// In en, this message translates to:
@@ -1210,6 +1376,24 @@ abstract class AppLocalizations {
   /// **'Target Cultivated Crop:'**
   String get diseaseTargetCrop;
 
+  /// No description provided for @diseaseStepCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose crop'**
+  String get diseaseStepCrop;
+
+  /// No description provided for @diseaseStepPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add leaf photo'**
+  String get diseaseStepPhoto;
+
+  /// No description provided for @diseaseStepAnalyze.
+  ///
+  /// In en, this message translates to:
+  /// **'Get result'**
+  String get diseaseStepAnalyze;
+
   /// No description provided for @diseaseInferenceError.
   ///
   /// In en, this message translates to:
@@ -1287,12 +1471,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter measured concentrations in ppm.'**
   String get soilMicronutrientsDescription;
-
-  /// No description provided for @soilSpectralDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Sensor-derived indicators used by the soil model.'**
-  String get soilSpectralDescription;
 
   /// No description provided for @soilAnalyzing.
   ///
@@ -1393,7 +1571,7 @@ abstract class AppLocalizations {
   /// No description provided for @integratedMoreReadings.
   ///
   /// In en, this message translates to:
-  /// **'+ 14 more readings'**
+  /// **'3 more soil readings'**
   String get integratedMoreReadings;
 
   /// No description provided for @integratedCombining.
@@ -1522,10 +1700,16 @@ abstract class AppLocalizations {
   /// **'Compare'**
   String get gradcamCompare;
 
+  /// No description provided for @gradcamOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get gradcamOriginal;
+
   /// No description provided for @gradcamOnly.
   ///
   /// In en, this message translates to:
-  /// **'Heatmap only'**
+  /// **'Heatmap'**
   String get gradcamOnly;
 
   /// No description provided for @gradcamIntensity.
@@ -1641,18 +1825,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share report'**
   String get pdfShareReport;
-
-  /// No description provided for @pdfCopiedUrl.
-  ///
-  /// In en, this message translates to:
-  /// **'Report URL copied: {url}'**
-  String pdfCopiedUrl(Object url);
-
-  /// No description provided for @pdfReportTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'AgriAI Diagnostic Report: {sampleId}'**
-  String pdfReportTitle(Object sampleId);
 
   /// No description provided for @pdfCropRisk.
   ///
@@ -1779,6 +1951,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Agronomist precaution: Always wear protective masks during application. Spray during early morning (6:00 - 9:00 AM) or late afternoon to avoid leaf scorching.'**
   String get prescriptionPrecaution;
+
+  /// No description provided for @prescriptionGypsumCompost.
+  ///
+  /// In en, this message translates to:
+  /// **'Agricultural Gypsum / Organic Bio-Compost'**
+  String get prescriptionGypsumCompost;
+
+  /// No description provided for @prescriptionGypsumAcidifyingCompost.
+  ///
+  /// In en, this message translates to:
+  /// **'Agricultural Gypsum / Acidifying Organic Compost'**
+  String get prescriptionGypsumAcidifyingCompost;
+
+  /// No description provided for @prescriptionBroadcastIncorporation.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} kg/ha broadcast and incorporated into soil'**
+  String prescriptionBroadcastIncorporation(Object amount);
+
+  /// No description provided for @prescriptionBroadcastFlush.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} kg/ha broadcast with heavy irrigation flushing'**
+  String prescriptionBroadcastFlush(Object amount);
+
+  /// No description provided for @prescriptionCounterbalanceIons.
+  ///
+  /// In en, this message translates to:
+  /// **'Counterbalance soil ionic imbalances before planting.'**
+  String get prescriptionCounterbalanceIons;
+
+  /// No description provided for @prescriptionLeachSalts.
+  ///
+  /// In en, this message translates to:
+  /// **'Leach excessive soluble salts before applying mineral fertilizers.'**
+  String get prescriptionLeachSalts;
+
+  /// No description provided for @prescriptionSuboptimalSoil.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensor indices indicate sub-optimal soil condition.'**
+  String get prescriptionSuboptimalSoil;
+
+  /// No description provided for @prescriptionSalinityBarrier.
+  ///
+  /// In en, this message translates to:
+  /// **'Salinity osmotic barrier prevents root absorption.'**
+  String get prescriptionSalinityBarrier;
+
+  /// No description provided for @prescriptionNoFertilizer.
+  ///
+  /// In en, this message translates to:
+  /// **'No fertilizer'**
+  String get prescriptionNoFertilizer;
+
+  /// No description provided for @prescriptionStopFertilizerIrrigate.
+  ///
+  /// In en, this message translates to:
+  /// **'Cease fertilizer application and irrigate'**
+  String get prescriptionStopFertilizerIrrigate;
 
   /// No description provided for @cropLibraryTitle.
   ///
@@ -1990,12 +2222,6 @@ abstract class AppLocalizations {
   /// **'Supported Crops & Pathogens'**
   String get helpSupportedCrops;
 
-  /// No description provided for @soilShapTitleResult.
-  ///
-  /// In en, this message translates to:
-  /// **'Local SHAP Feature Attributions'**
-  String get soilShapTitleResult;
-
   /// No description provided for @diseaseResultTitleScreen.
   ///
   /// In en, this message translates to:
@@ -2047,8 +2273,38 @@ abstract class AppLocalizations {
   /// No description provided for @imagePhotoInstructions.
   ///
   /// In en, this message translates to:
-  /// **'Choose a clear JPG or PNG from your phone or take a photo.'**
+  /// **'Use a clear, well-lit photo of one affected leaf. Avoid blur and shadows.'**
   String get imagePhotoInstructions;
+
+  /// No description provided for @imageCropTitleOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop photo (optional)'**
+  String get imageCropTitleOptional;
+
+  /// No description provided for @imageCropOptionalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A suggested crop is ready. Adjust it around the leaf, or use the full photo.'**
+  String get imageCropOptionalHint;
+
+  /// No description provided for @imageUseFullImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Use full photo'**
+  String get imageUseFullImage;
+
+  /// No description provided for @imageSkipCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip crop'**
+  String get imageSkipCrop;
+
+  /// No description provided for @imageCropAndSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop and save'**
+  String get imageCropAndSave;
 
   /// No description provided for @prescriptionTargetDosage.
   ///
@@ -2115,6 +2371,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'High salinity or alkalinity (EC {ec} µS/cm, pH {ph}). Stop chemical fertilizers and seek local agronomic advice.'**
   String integratedWarningSalinity(Object ec, Object ph);
+
+  /// No description provided for @integratedWarningSoilModelLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil readings outside the model range: {features}. The result is uncertain; confirm with a soil lab.'**
+  String integratedWarningSoilModelLimit(Object features);
 
   /// No description provided for @integratedSummaryOptimal.
   ///
@@ -2314,17 +2576,47 @@ abstract class AppLocalizations {
   /// **'Rust'**
   String get displayDiseaseRust;
 
-  /// No description provided for @displayDiseasePeast.
-  ///
-  /// In en, this message translates to:
-  /// **'Pest-related disease'**
-  String get displayDiseasePeast;
-
   /// No description provided for @displayDiseaseAnthracnoseCercospora.
   ///
   /// In en, this message translates to:
   /// **'Anthracnose / Cercospora'**
   String get displayDiseaseAnthracnoseCercospora;
+
+  /// No description provided for @displayCopperOxychloride.
+  ///
+  /// In en, this message translates to:
+  /// **'Copper oxychloride'**
+  String get displayCopperOxychloride;
+
+  /// No description provided for @displayProtectionBroadSpectrumCopper.
+  ///
+  /// In en, this message translates to:
+  /// **'Validated Broad-Spectrum Bio-fungicide / Copper oxychloride'**
+  String get displayProtectionBroadSpectrumCopper;
+
+  /// No description provided for @displayProtectionBiofungicideCopper.
+  ///
+  /// In en, this message translates to:
+  /// **'Validated Bio-Fungicide / Copper oxychloride'**
+  String get displayProtectionBiofungicideCopper;
+
+  /// No description provided for @displayProtectionDosagePerLiter.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} gm/L water'**
+  String displayProtectionDosagePerLiter(Object amount);
+
+  /// No description provided for @displayProtectionDosageFoliar.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} gm/L water foliar spray'**
+  String displayProtectionDosageFoliar(Object amount);
+
+  /// No description provided for @displayProtectionIsolateAndSpray.
+  ///
+  /// In en, this message translates to:
+  /// **'Isolate infected foliage and spray in early morning or late evening.'**
+  String get displayProtectionIsolateAndSpray;
 
   /// No description provided for @reportSummaryTitle.
   ///
@@ -2475,15 +2767,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Crop'**
   String get imageCrop;
-
-  String get diseaseStepCrop;
-  String get diseaseStepPhoto;
-  String get diseaseStepAnalyze;
-  String get imageCropTitleOptional;
-  String get imageCropOptionalHint;
-  String get imageUseFullImage;
-  String get imageSkipCrop;
-  String get imageCropAndSave;
 }
 
 class _AppLocalizationsDelegate

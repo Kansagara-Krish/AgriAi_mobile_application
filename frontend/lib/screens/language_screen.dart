@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../constants/theme.dart';
 import '../l10n/app_localizations.dart';
+import '../components/animated_page_content.dart';
 
 class LanguageScreen extends StatelessWidget {
   const LanguageScreen({super.key});
@@ -16,9 +17,10 @@ class LanguageScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.languageChooseTitle)),
-      body: ListView(
-        padding: const EdgeInsets.all(20.0),
-        children: [
+      body: AnimatedPageContent(
+        child: ListView(
+          padding: const EdgeInsets.all(20.0),
+          children: [
           Text(
             l10n.languagePreferred,
             style: TextStyle(
@@ -63,7 +65,8 @@ class LanguageScreen extends StatelessWidget {
             onPressed: () => Navigator.of(context).pop(),
             child: Text(l10n.languageConfirm),
           ),
-        ],
+          ],
+        ),
       ),
     );
   }

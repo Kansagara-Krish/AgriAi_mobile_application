@@ -24,6 +24,7 @@ dependencies:
   open_filex: ^5.0.0
   crop_your_image: ^2.0.1
   flutter_markdown_plus: ^1.0.12
+  speech_to_text: ^7.4.0
 
 dev_dependencies:
   flutter_test:

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../components/animated_page_content.dart';
-import '../components/auth_language_picker.dart';
+import '../components/auth_visuals.dart';
 import '../constants/theme.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
@@ -25,6 +25,8 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _emailFocusNode = FocusNode();
+  final _passwordFocusNode = FocusNode();
   bool _rememberMe = true;
   bool _passwordVisible = false;
   String? _errorCode;
@@ -39,6 +41,8 @@ class _LoginScreenState extends State<LoginScreen> {
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _emailFocusNode.dispose();
+    _passwordFocusNode.dispose();
     super.dispose();
   }
 
@@ -101,52 +105,18 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     Align(
                       alignment: AlignmentDirectional.centerEnd,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const SizedBox(
-                            width: 190,
-                            child: AuthLanguagePicker(),
+                      child: IconButton(
+                        tooltip: l10n.settingsScreenTitle,
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const SettingsScreen(),
                           ),
-                          IconButton(
-                            tooltip: l10n.settingsScreenTitle,
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => const SettingsScreen(),
-                              ),
-                            ),
-                            icon: const Icon(Icons.settings_outlined),
-                          ),
-                        ],
+                        ),
+                        icon: const Icon(Icons.settings_outlined),
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Center(
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: AppTheme.surfaceCard(context),
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(
-                            color: AppTheme.borderColor(context),
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppTheme.primaryDarkGreen.withValues(
-                                alpha: AppTheme.isDark(context) ? 0.28 : 0.12,
-                              ),
-                              blurRadius: 18,
-                              offset: const Offset(0, 6),
-                            ),
-                          ],
-                        ),
-                        child: Image.asset(
-                          'assets/images/agriai_logo.png',
-                          width: 92,
-                          height: 92,
-                        ),
-                      ),
-                    ),
+                    const Center(child: AuthLogoGlow()),
                     const SizedBox(height: 20),
                     Text(
                       l10n.authWelcomeTitle,
@@ -166,6 +136,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 28),
                   TextFormField(
                     controller: _emailController,
+                    focusNode: _emailFocusNode,
                     keyboardType: TextInputType.emailAddress,
                     textInputAction: TextInputAction.next,
                     autofillHints: const [
@@ -174,7 +145,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     ],
                     decoration: InputDecoration(
                       labelText: l10n.authEmailLabel,
-                      prefixIcon: const Icon(Icons.email_outlined),
+                      prefixIcon: AuthAnimatedFieldIcon(
+                        icon: Icons.email_outlined,
+                        focusNode: _emailFocusNode,
+                      ),
                     ),
                     validator: (value) {
                       final email = value?.trim() ?? '';
@@ -189,13 +163,17 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _passwordController,
+                    focusNode: _passwordFocusNode,
                     obscureText: !_passwordVisible,
                     textInputAction: TextInputAction.done,
                     autofillHints: const [AutofillHints.password],
                     onFieldSubmitted: (_) => isLoading ? null : _login(),
                     decoration: InputDecoration(
                       labelText: l10n.authPasswordLabel,
-                      prefixIcon: const Icon(Icons.lock_outline),
+                      prefixIcon: AuthAnimatedFieldIcon(
+                        icon: Icons.lock_outline,
+                        focusNode: _passwordFocusNode,
+                      ),
                       suffixIcon: IconButton(
                         tooltip: _passwordVisible
                             ? l10n.authHidePassword

@@ -100,8 +100,8 @@ class _LeafImageCropDialogState extends State<LeafImageCropDialog> {
                   viewportRect,
                   imageRect,
                 ) {
-                  final insetX = (imageRect.width * 0.08).clamp(16.0, 36.0);
-                  final insetY = (imageRect.height * 0.08).clamp(16.0, 36.0);
+                  final insetX = (imageRect.width * 0.10).clamp(18.0, 64.0);
+                  final insetY = (imageRect.height * 0.10).clamp(18.0, 64.0);
                   return Rect.fromLTRB(
                     imageRect.left + insetX,
                     imageRect.top + insetY,
