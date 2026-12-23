@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -12,6 +13,7 @@ import '../components/agri_adaptive_header.dart';
 import '../components/agri_app_drawer.dart';
 import '../components/dashboard_welcome_toast.dart';
 import '../components/farm_planner_entry_card.dart';
+import '../services/device_location_service.dart';
 import 'main_navigation_shell.dart';
 import 'leaf_disease_screen.dart';
 import 'soil_form_screen.dart';
@@ -33,6 +35,9 @@ class _DashboardScreenState extends State<DashboardScreen>
     with AutomaticKeepAliveClientMixin {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   OverlayEntry? _welcomeToastEntry;
+  Map<String, dynamic>? _weatherPreview;
+  bool _weatherPreviewLoading = false;
+  final DeviceLocationService _deviceLocation = DeviceLocationService();
 
   @override
   bool get wantKeepAlive => true;
@@ -45,8 +50,41 @@ class _DashboardScreenState extends State<DashboardScreen>
       if (provider.history.isEmpty) {
         provider.fetchHistory();
       }
+      _loadWeatherPreview();
       _showWelcomeToast();
     });
+  }
+
+  Future<void> _loadWeatherPreview() async {
+    final apiService = context.read<AppProvider>().apiService;
+    try {
+      const consentKey = 'agriai_approximate_location_weather_consent_v1';
+      final preferences = await SharedPreferences.getInstance();
+      if (!(preferences.getBool(consentKey) ?? false)) return;
+      if (await _deviceLocation.permissionStatus() != 'granted' ||
+          !await _deviceLocation.isLocationEnabled()) {
+        return;
+      }
+      if (!mounted) return;
+      setState(() => _weatherPreviewLoading = true);
+      final location = await _deviceLocation.currentPosition();
+      final planner = await apiService.getFarmPlanner(
+        latitude: location.latitude,
+        longitude: location.longitude,
+        locationLabel: location.city,
+      );
+      if (mounted) setState(() => _weatherPreview = planner);
+    } catch (_) {
+      // Keep the dashboard calm and let the planner show recovery details.
+    } finally {
+      if (mounted) setState(() => _weatherPreviewLoading = false);
+    }
+  }
+
+  Future<void> _openFarmPlanner() async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const FarmPlannerScreen()));
+    if (mounted) await _loadWeatherPreview();
   }
 
   void _showWelcomeToast() {
@@ -138,19 +176,19 @@ class _DashboardScreenState extends State<DashboardScreen>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   AnimatedPageContent(
+                    delay: const Duration(milliseconds: 40),
+                    duration: const Duration(milliseconds: 320),
+                    child: _buildWeatherPreviewCard(context, l10n),
+                  ),
+                  const SizedBox(height: 14),
+                  AnimatedPageContent(
                     delay: const Duration(milliseconds: 90),
                     child: _buildChatCard(context, l10n),
                   ),
                   const SizedBox(height: 16),
                   AnimatedPageContent(
                     delay: const Duration(milliseconds: 130),
-                    child: FarmPlannerEntryCard(
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const FarmPlannerScreen(),
-                        ),
-                      ),
-                    ),
+                    child: FarmPlannerEntryCard(onTap: _openFarmPlanner),
                   ),
                   const SizedBox(height: 24),
 
@@ -158,51 +196,53 @@ class _DashboardScreenState extends State<DashboardScreen>
                   AnimatedPageContent(
                     delay: const Duration(milliseconds: 170),
                     child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.dashboardDiagnosticTools,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 21,
-                                fontWeight: FontWeight.w800,
-                                color: AppTheme.textPrimary(context),
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.dashboardDiagnosticTools,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 21,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppTheme.textPrimary(context),
+                                ),
                               ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        OutlinedButton(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const LeafDiseaseScreen(),
+                              ),
+                            );
+                          },
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 44),
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            side: BorderSide(
+                              color: AppTheme.borderColor(context),
                             ),
-                          ],
+                            foregroundColor: AppTheme.accentOnSurface(context),
+                            shape: const StadiumBorder(),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(l10n.dashboardViewAll),
+                              const SizedBox(width: 4),
+                              const Icon(Icons.arrow_forward_rounded, size: 18),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      OutlinedButton(
-                        onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => const LeafDiseaseScreen(),
-                            ),
-                          );
-                        },
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(0, 44),
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          side: BorderSide(color: AppTheme.borderColor(context)),
-                          foregroundColor: AppTheme.accentOnSurface(context),
-                          shape: const StadiumBorder(),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(l10n.dashboardViewAll),
-                            const SizedBox(width: 4),
-                            const Icon(Icons.arrow_forward_rounded, size: 18),
-                          ],
-                        ),
-                      ),
-                    ],
+                      ],
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -216,72 +256,72 @@ class _DashboardScreenState extends State<DashboardScreen>
                   AnimatedPageContent(
                     delay: const Duration(milliseconds: 420),
                     child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l10n.dashboardSupportedModels,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.textPrimary(context),
-                          ),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => const CropLibraryScreen(),
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.dashboardSupportedModels,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: AppTheme.textPrimary(context),
                             ),
-                          );
-                        },
-                        child: Text(
-                          l10n.dashboardViewAll,
-                          style: const TextStyle(
-                            color: AppTheme.secondaryGreen,
                           ),
                         ),
-                      ),
-                    ],
+                        TextButton(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const CropLibraryScreen(),
+                              ),
+                            );
+                          },
+                          child: Text(
+                            l10n.dashboardViewAll,
+                            style: const TextStyle(
+                              color: AppTheme.secondaryGreen,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 8),
                   AnimatedPageContent(
                     delay: const Duration(milliseconds: 480),
                     child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        _cropChip(
-                          l10n.cropGuava.split(' (').first,
-                          'Psidium guajava',
-                          Icons.eco,
-                        ),
-                        _cropChip(
-                          l10n.cropPapaya.split(' (').first,
-                          'Carica papaya',
-                          Icons.spa,
-                        ),
-                        _cropChip(
-                          l10n.cropBrinjal.split(' (').first,
-                          'Solanum melongena',
-                          Icons.grass,
-                        ),
-                        _cropChip(
-                          l10n.cropCastor.split(' (').first,
-                          'Ricinus communis',
-                          Icons.energy_savings_leaf,
-                        ),
-                        _cropChip(
-                          l10n.cropCumin.split(' (').first,
-                          'Cuminum cyminum',
-                          Icons.grain,
-                        ),
-                      ],
-                    ),
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          _cropChip(
+                            l10n.cropGuava.split(' (').first,
+                            'Psidium guajava',
+                            Icons.eco,
+                          ),
+                          _cropChip(
+                            l10n.cropPapaya.split(' (').first,
+                            'Carica papaya',
+                            Icons.spa,
+                          ),
+                          _cropChip(
+                            l10n.cropBrinjal.split(' (').first,
+                            'Solanum melongena',
+                            Icons.grass,
+                          ),
+                          _cropChip(
+                            l10n.cropCastor.split(' (').first,
+                            'Ricinus communis',
+                            Icons.energy_savings_leaf,
+                          ),
+                          _cropChip(
+                            l10n.cropCumin.split(' (').first,
+                            'Cuminum cyminum',
+                            Icons.grain,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -290,42 +330,42 @@ class _DashboardScreenState extends State<DashboardScreen>
                   AnimatedPageContent(
                     delay: const Duration(milliseconds: 560),
                     child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l10n.dashboardRecentFieldDiagnoses,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.textPrimary(context),
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.dashboardRecentFieldDiagnoses,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: AppTheme.textPrimary(context),
+                            ),
                           ),
                         ),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          final shell = MainNavigationShell.maybeOf(context);
-                          if (shell != null) {
-                            shell.switchTab(3);
-                          } else {
-                            provider.markHistoryAsViewed();
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => const HistoryScreen(),
-                              ),
-                            );
-                          }
-                        },
-                        child: Text(
-                          l10n.dashboardArchives,
-                          style: const TextStyle(
-                            color: AppTheme.secondaryGreen,
+                        TextButton(
+                          onPressed: () {
+                            final shell = MainNavigationShell.maybeOf(context);
+                            if (shell != null) {
+                              shell.switchTab(3);
+                            } else {
+                              provider.markHistoryAsViewed();
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => const HistoryScreen(),
+                                ),
+                              );
+                            }
+                          },
+                          child: Text(
+                            l10n.dashboardArchives,
+                            style: const TextStyle(
+                              color: AppTheme.secondaryGreen,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -403,6 +443,177 @@ class _DashboardScreenState extends State<DashboardScreen>
     );
   }
 
+  Widget _buildWeatherPreviewCard(BuildContext context, AppLocalizations l10n) {
+    final weather = _weatherPreview?['weather'] is Map
+        ? Map<String, dynamic>.from(_weatherPreview!['weather'] as Map)
+        : null;
+    final available =
+        _weatherPreview?['weather_status'] == 'available' && weather != null;
+    final current = weather?['current'] is Map
+        ? Map<String, dynamic>.from(weather!['current'] as Map)
+        : const <String, dynamic>{};
+    final alerts =
+        (_weatherPreview?['weather_alerts'] as List<dynamic>? ?? const [])
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList();
+    final firstAlert = alerts.isEmpty ? null : alerts.first;
+    final temperature = current['temperature_c'];
+    final temperatureText = temperature is num
+        ? '${temperature.toStringAsFixed(0)}°C'
+        : '—°C';
+    final location = weather?['location']?.toString().trim() ?? '';
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: _openFarmPlanner,
+        child: Ink(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppTheme.surfaceCard(context),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: AppTheme.borderColor(context)),
+            boxShadow: [
+              BoxShadow(
+                color: AppTheme.forestGreen.withValues(alpha: 0.06),
+                blurRadius: 14,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: _weatherPreviewLoading
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.wb_cloudy_outlined,
+                          color: AppTheme.accentOnSurface(context),
+                        ),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Text(
+                            l10n.farmPlannerWeatherTitle,
+                            style: TextStyle(
+                              color: AppTheme.textPrimary(context),
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 13),
+                    const LinearProgressIndicator(minHeight: 3),
+                  ],
+                )
+              : Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: AppTheme.forestGreen.withValues(alpha: 0.10),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Icon(
+                        available
+                            ? _dashboardWeatherIcon(current['weather_code'])
+                            : Icons.location_on_outlined,
+                        color: AppTheme.accentOnSurface(context),
+                        size: 25,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            available
+                                ? (location.isEmpty
+                                      ? l10n.farmPlannerWeatherTitle
+                                      : location)
+                                : l10n.dashboardWeatherSetup,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: AppTheme.textPrimary(context),
+                              fontWeight: FontWeight.w800,
+                              fontSize: 15,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            available
+                                ? (firstAlert?['title']?.toString() ??
+                                      current['condition']?.toString() ??
+                                      l10n.dashboardWeatherToday)
+                                : l10n.dashboardWeatherSetupSubtitle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: AppTheme.textSecondary(context),
+                              fontSize: 12,
+                              height: 1.3,
+                            ),
+                          ),
+                          if (available && firstAlert != null) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              firstAlert['message']?.toString() ?? '',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: AppTheme.soilGold,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    if (available)
+                      Text(
+                        temperatureText,
+                        style: TextStyle(
+                          color: AppTheme.textPrimary(context),
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      )
+                    else
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        color: AppTheme.textSecondary(context),
+                      ),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+
+  IconData _dashboardWeatherIcon(dynamic value) {
+    final code = value is num ? value.toInt() : int.tryParse('$value');
+    if (code == null) return Icons.cloud_outlined;
+    if (code >= 95) return Icons.thunderstorm_outlined;
+    if (code >= 80) return Icons.cloudy_snowing;
+    if (code >= 61) return Icons.umbrella_outlined;
+    if (code >= 45) return Icons.foggy;
+    if (code >= 3) return Icons.cloud_outlined;
+    return Icons.wb_sunny_outlined;
+  }
+
   Widget _buildDiagnosticCards(BuildContext context, AppLocalizations l10n) {
     final cards = [
       DiagnosticToolCard(
@@ -458,14 +669,18 @@ class _DashboardScreenState extends State<DashboardScreen>
           return Wrap(
             spacing: 14,
             runSpacing: 14,
-            children: cards.asMap().entries
-                .map((entry) => SizedBox(
-                      width: cardWidth,
-                      child: AnimatedPageContent(
-                        delay: Duration(milliseconds: entry.key * 85),
-                        child: entry.value,
-                      ),
-                    ))
+            children: cards
+                .asMap()
+                .entries
+                .map(
+                  (entry) => SizedBox(
+                    width: cardWidth,
+                    child: AnimatedPageContent(
+                      delay: Duration(milliseconds: entry.key * 85),
+                      child: entry.value,
+                    ),
+                  ),
+                )
                 .toList(),
           );
         }

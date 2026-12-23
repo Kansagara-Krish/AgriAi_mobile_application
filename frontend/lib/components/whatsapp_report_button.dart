@@ -27,9 +27,12 @@ Future<bool> confirmAndSendReportWhatsApp({
 
   final user = provider.currentUser ?? const <String, dynamic>{};
   final number = user['mobile_number']?.toString() ?? '';
-  if (user['whatsapp_opt_in'] != true) {
+  if (number.trim().isEmpty || user['whatsapp_opt_in'] != true) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.pdfWhatsAppConsentRequired), backgroundColor: AppTheme.alertRed),
+      SnackBar(
+        content: Text(l10n.pdfWhatsAppSetupRequired),
+        backgroundColor: AppTheme.alertRed,
+      ),
     );
     return false;
   }
@@ -144,16 +147,35 @@ class _WhatsAppReportButtonState extends State<WhatsAppReportButton> {
       return const SizedBox.shrink();
     }
 
-    return OutlinedButton.icon(
+    return OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(46),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+      ),
       onPressed: _isSending ? null : _handlePressed,
-      icon: _isSending
-          ? const SizedBox(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (_isSending)
+            const SizedBox(
               width: 18,
               height: 18,
               child: CircularProgressIndicator(strokeWidth: 2),
             )
-          : const Icon(Icons.chat_outlined),
-      label: Text(l10n.pdfEmailReport),
+          else
+            const Icon(Icons.chat_outlined, size: 18),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              l10n.pdfEmailReport,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 12),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

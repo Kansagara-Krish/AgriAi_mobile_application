@@ -5,7 +5,7 @@ import '../constants/theme.dart';
 import '../models/diagnostic_models.dart';
 import '../providers/app_provider.dart';
 import '../components/animated_page_content.dart';
-import '../components/whatsapp_report_button.dart';
+import '../components/diagnostic_result_action_bar.dart';
 import '../services/tts_service.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/display_value_localizer.dart';
@@ -545,76 +545,63 @@ class _SoilResultScreenState extends State<SoilResultScreen> {
                     }),
                 ],
               ),
-              const SizedBox(height: 16),
-              if (!isHealthy)
-                ElevatedButton.icon(
-                  onPressed: () {
-                    final item = FertilizerPrescriptionItem(
-                      prescriptionType: 'Soil Amendment',
-                      recommendedChemical:
-                          'Agricultural Gypsum / Organic Bio-Compost',
-                      dosage: '500 kg/ha broadcast incorporation',
-                      advisory: 'Counterbalance soil ionic imbalances before planting.',
-                      reason:
-                          'Sensor indices indicate sub-optimal soil condition.',
-                    );
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => FertilizerDetailsScreen(
-                          fertilizerItem: item,
-                          crop: result.crop,
-                        ),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.healing_outlined),
-                  label: Text(l10n.soilAmendments),
-                ),
-              if (result.sampleId != null && result.sampleId!.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => PdfViewerScreen(
-                          sampleId: result.sampleId!,
-                          reportUrl: '/api/reports/${result.sampleId!}',
-                          crop: result.crop,
-                          overallRisk: isHealthy ? 'Low' : 'High',
-                          agronomicSummary:
-                              'Soil health evaluation for ${result.crop}: ${result.status} (${result.confidence.toStringAsFixed(1)}% confidence).',
-                        ),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.picture_as_pdf_outlined),
-                  label: Text(l10n.commonViewReport),
-                ),
-                const SizedBox(height: 12),
-                WhatsAppReportButton(
-                  sampleId: result.sampleId!,
-                  crop: localizedCrop(result.crop, l10n),
-                ),
-              ],
               const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => ChatScreen(
-                        initialDiagnosisId: result.sampleId,
-                        initialDiagnosisLabel:
-                            '${result.crop} · Soil: ${result.status}',
-                      ),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.auto_awesome_rounded),
-                label: Text(l10n.chatTitle),
-              ),
             ],
           ),
         ),
+      ),
+      bottomNavigationBar: DiagnosticResultActionBar(
+        primaryLabel: !isHealthy && !isInconclusive
+            ? l10n.resultViewFertilizerPlan
+            : l10n.resultAskAgriai,
+        primaryIcon: !isHealthy && !isInconclusive
+            ? Icons.healing_outlined
+            : Icons.auto_awesome_rounded,
+        onPrimaryPressed: () {
+          if (isHealthy || isInconclusive) {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => ChatScreen(
+                  initialDiagnosisId: result.sampleId,
+                  initialDiagnosisLabel:
+                      '${result.crop} · Soil: ${result.status}',
+                ),
+              ),
+            );
+            return;
+          }
+          final item = FertilizerPrescriptionItem(
+            prescriptionType: 'Soil Amendment',
+            recommendedChemical: 'Agricultural Gypsum / Organic Bio-Compost',
+            dosage: '500 kg/ha broadcast incorporation',
+            advisory: 'Counterbalance soil ionic imbalances before planting.',
+            reason: 'Sensor indices indicate sub-optimal soil condition.',
+          );
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => FertilizerDetailsScreen(
+                fertilizerItem: item,
+                crop: result.crop,
+              ),
+            ),
+          );
+        },
+        sampleId: result.sampleId,
+        crop: localizedCrop(result.crop, l10n),
+        onOpenReport: result.sampleId == null || result.sampleId!.isEmpty
+            ? null
+            : () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => PdfViewerScreen(
+                    sampleId: result.sampleId!,
+                    reportUrl: '/api/reports/${result.sampleId!}',
+                    crop: result.crop,
+                    overallRisk: isHealthy ? 'Low' : 'High',
+                    agronomicSummary:
+                        'Soil health evaluation for ${result.crop}: ${result.status} (${result.confidence.toStringAsFixed(1)}% confidence).',
+                  ),
+                ),
+              ),
       ),
     );
   }

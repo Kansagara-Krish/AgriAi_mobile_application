@@ -163,21 +163,34 @@ class ApiService {
     throw Exception('Failed to fetch model status: ${response.statusCode}');
   }
 
-  Future<Map<String, dynamic>> getFarmPlanner({String? crop}) async {
+  Future<Map<String, dynamic>> getFarmPlanner({
+    String? crop,
+    required double latitude,
+    required double longitude,
+    String? locationLabel,
+  }) async {
     final token = authToken;
     if (token == null || token.isEmpty) {
       throw StateError('Authentication is required to open the Farm Planner.');
     }
     _requireSecureCredentialTransport();
-    final uri = Uri.parse('$baseUrl/farm/planner').replace(
-      queryParameters: crop == null || crop.trim().isEmpty
-          ? null
-          : {'crop': crop.trim()},
-    );
+    final uri = Uri.parse('$baseUrl/farm/planner');
+    // Send only approximate coordinates (~1 km); keep them out of URL/access logs.
+    final body = <String, dynamic>{
+      'latitude': double.parse(latitude.toStringAsFixed(2)),
+      'longitude': double.parse(longitude.toStringAsFixed(2)),
+      if (locationLabel != null && locationLabel.trim().isNotEmpty)
+        'location_label': locationLabel.trim(),
+      if (crop != null && crop.trim().isNotEmpty) 'crop': crop.trim(),
+    };
     final response = await _responseWithoutRedirect(
-      'GET',
+      'POST',
       uri,
-      headers: {'Authorization': 'Bearer $token'},
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: json.encode(body),
     ).timeout(const Duration(seconds: 15));
     if (response.statusCode == 200) {
       final decoded = json.decode(utf8.decode(response.bodyBytes));

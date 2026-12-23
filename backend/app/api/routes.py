@@ -9,6 +9,8 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, Q
 from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field
 
 from app.api.auth_routes import extract_user_identity, get_current_user, get_optional_current_user
 from app.core.config import settings
@@ -53,6 +55,19 @@ from app.services.disease_labels import DISEASE_DISPLAY_NAMES
 
 router = APIRouter()
 logger = logging.getLogger("agriai.reports")
+
+
+class FarmPlannerLocationRequest(BaseModel):
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    crop: Optional[str] = None
+    location_label: Optional[str] = Field(default=None, max_length=100)
+
+
+class FarmPlannerLocationRequest(BaseModel):
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    crop: Optional[str] = None
 
 SUPPORTED_CROPS = [
     {
@@ -244,6 +259,54 @@ def get_farm_planner(
         state=get_value("state"),
         country=get_value("country"),
         language=result["language"],
+    )
+    result["weather_status"] = weather["status"]
+    result["weather"] = weather if weather["status"] == "available" else None
+    result["weather_alerts"] = weather.get("alerts", [])
+    result["weather_message"] = weather.get("message")
+    return result
+
+
+@router.post("/farm/planner", tags=["Farm Planner"])
+def get_farm_planner_at_device_location(
+    payload: FarmPlannerLocationRequest,
+    current: tuple[Any, dict] = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    guidance_service: FarmGuidanceService = Depends(get_farm_guidance_service),
+    weather_service: OpenMeteoService = Depends(get_weather_service),
+):
+    """Returns the signed-in farmer's plan and approximate-location forecast."""
+    target = current[0]
+    if isinstance(target, tuple) and len(target) == 2 and isinstance(target[0], dict):
+        profile = target[1]
+    else:
+        identity = extract_user_identity(target)
+        profile = db.get(FarmerProfile, identity.id)
+    if profile is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="farmer_profile_missing")
+
+    get_value = profile.get if isinstance(profile, dict) else lambda key: getattr(profile, key, None)
+    result = guidance_service.build(
+        crops=get_value("crops_cultivated"),
+        language=get_value("preferred_language"),
+        selected_crop=payload.crop,
+    )
+    profile_location = ", ".join(
+        str(value).strip()
+        for value in (get_value("village_city"), get_value("district"), get_value("state"))
+        if value and str(value).strip()
+    )
+    location = (payload.location_label or profile_location or "Current farm area").strip()[:100]
+    result["location"] = location
+    weather = weather_service.get_forecast(
+        village=None,
+        district=None,
+        state=None,
+        country=get_value("country"),
+        language=result["language"],
+        latitude=payload.latitude,
+        longitude=payload.longitude,
+        location_label=location,
     )
     result["weather_status"] = weather["status"]
     result["weather"] = weather if weather["status"] == "available" else None

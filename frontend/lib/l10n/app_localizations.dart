@@ -130,6 +130,12 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get commonDelete;
 
+  /// No description provided for @commonMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get commonMore;
+
   /// No description provided for @commonViewReport.
   ///
   /// In en, this message translates to:
@@ -391,7 +397,7 @@ abstract class AppLocalizations {
   /// No description provided for @diseaseRunInference.
   ///
   /// In en, this message translates to:
-  /// **'Diagnose Leaf Pathogen'**
+  /// **'Check leaf health'**
   String get diseaseRunInference;
 
   /// No description provided for @soilScreenTitle.
@@ -980,6 +986,12 @@ abstract class AppLocalizations {
   /// **'Enable WhatsApp notifications in your profile before sending reports.'**
   String get pdfWhatsAppConsentRequired;
 
+  /// No description provided for @pdfWhatsAppSetupRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a WhatsApp number and enable report delivery in your profile first.'**
+  String get pdfWhatsAppSetupRequired;
+
   /// No description provided for @pdfWhatsAppConfirm.
   ///
   /// In en, this message translates to:
@@ -1352,6 +1364,72 @@ abstract class AppLocalizations {
   /// **'Diagnostic AI Tools'**
   String get dashboardDiagnosticTools;
 
+  /// No description provided for @dashboardWeatherSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up local weather'**
+  String get dashboardWeatherSetup;
+
+  /// No description provided for @dashboardWeatherSetupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'See today’s conditions and useful alerts.'**
+  String get dashboardWeatherSetupSubtitle;
+
+  /// No description provided for @dashboardWeatherToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather today'**
+  String get dashboardWeatherToday;
+
+  /// No description provided for @resultViewCareSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'View care steps'**
+  String get resultViewCareSteps;
+
+  /// No description provided for @resultViewFertilizerPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'View fertilizer plan'**
+  String get resultViewFertilizerPlan;
+
+  /// No description provided for @resultAskAgriai.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask AgriAI'**
+  String get resultAskAgriai;
+
+  /// No description provided for @resultOpenPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Open / download PDF'**
+  String get resultOpenPdf;
+
+  /// No description provided for @resultSavedToHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your history'**
+  String get resultSavedToHistory;
+
+  /// No description provided for @leafStagePreparingImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing image'**
+  String get leafStagePreparingImage;
+
+  /// No description provided for @leafStageCheckingLeaf.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking leaf'**
+  String get leafStageCheckingLeaf;
+
+  /// No description provided for @leafStagePreparingResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing result'**
+  String get leafStagePreparingResult;
+
   /// No description provided for @dashboardLeafTool.
   ///
   /// In en, this message translates to:
@@ -1445,7 +1523,7 @@ abstract class AppLocalizations {
   /// No description provided for @diseaseRunningInference.
   ///
   /// In en, this message translates to:
-  /// **'Running EfficientNetB0 inference...'**
+  /// **'Checking your leaf for signs of disease…'**
   String get diseaseRunningInference;
 
   /// No description provided for @diseaseTopThree.
@@ -1505,7 +1583,7 @@ abstract class AppLocalizations {
   /// No description provided for @soilChemistryDescription.
   ///
   /// In en, this message translates to:
-  /// **'Core soil readings used to assess fertility and salinity.'**
+  /// **'Enter pH, conductivity, and the main nutrients from your soil test.'**
   String get soilChemistryDescription;
 
   /// No description provided for @soilMicronutrientsDescription.
@@ -1535,7 +1613,7 @@ abstract class AppLocalizations {
   /// No description provided for @soilAssessmentDescription.
   ///
   /// In en, this message translates to:
-  /// **'Enter all 19 readings. The model checks nutrients, soil chemistry, and spectral indices.'**
+  /// **'Enter the 10 measurements from your soil test. Use the units shown beside each field.'**
   String get soilAssessmentDescription;
 
   /// No description provided for @soilStatusLabel.
@@ -2735,8 +2813,32 @@ abstract class AppLocalizations {
   /// No description provided for @soilAdvancedReadings.
   ///
   /// In en, this message translates to:
-  /// **'Advanced Soil Readings (Micronutrients)'**
+  /// **'Micronutrients'**
   String get soilAdvancedReadings;
+
+  /// No description provided for @soilReadingsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of 10 readings entered'**
+  String soilReadingsProgress(int count);
+
+  /// No description provided for @soilPhRangeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a pH value from 0 to 14.'**
+  String get soilPhRangeError;
+
+  /// No description provided for @soilNonNegativeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter zero or a positive value.'**
+  String get soilNonNegativeError;
+
+  /// No description provided for @soilClearInputs.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all soil readings'**
+  String get soilClearInputs;
 
   /// No description provided for @integratedProgressStep.
   ///
@@ -2819,7 +2921,7 @@ abstract class AppLocalizations {
   /// No description provided for @farmPlannerSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Local guidance for your crops and growing season.'**
+  /// **'Local weather, crop calendar, and pest guidance for your farm.'**
   String get farmPlannerSubtitle;
 
   /// No description provided for @farmPlannerOpen.
@@ -2879,7 +2981,7 @@ abstract class AppLocalizations {
   /// No description provided for @farmPlannerWeatherPrivacyNotice.
   ///
   /// In en, this message translates to:
-  /// **'Your saved village or city and district are sent to Open-Meteo to find this forecast.'**
+  /// **'Approximate location (about 1 km) is sent to AgriAI and Open-Meteo for this forecast.'**
   String get farmPlannerWeatherPrivacyNotice;
 
   /// No description provided for @farmPlannerWeatherSource.
@@ -3019,6 +3121,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a supported crop in your profile to personalize this planner.'**
   String get farmPlannerNoCrop;
+
+  /// No description provided for @locationAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your farm area'**
+  String get locationAccessTitle;
+
+  /// No description provided for @locationAccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'AgriAI needs foreground location access to show local weather, the crop calendar, and pest guidance. Your approximate location (about 1 km) is sent to AgriAI and Open-Meteo for the forecast. It is not saved to your farmer profile. If you cancel or deny access, planner details will not be loaded.'**
+  String get locationAccessMessage;
+
+  /// No description provided for @locationPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission needed'**
+  String get locationPermissionTitle;
+
+  /// No description provided for @locationPermissionMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location while using AgriAI to load your local farm planner. You can try again whenever you open this feature.'**
+  String get locationPermissionMessage;
+
+  /// No description provided for @locationPermissionSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location in Settings'**
+  String get locationPermissionSettingsTitle;
+
+  /// No description provided for @locationPermissionSettingsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Location access was previously blocked. Open AgriAI app settings, allow location while using the app, then return and tap Try again.'**
+  String get locationPermissionSettingsMessage;
+
+  /// No description provided for @locationServicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on device location'**
+  String get locationServicesTitle;
+
+  /// No description provided for @locationServicesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Device location is turned off. Turn it on to load local planner details. AgriAI will not fetch them if you cancel.'**
+  String get locationServicesMessage;
+
+  /// No description provided for @locationCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get locationCancel;
+
+  /// No description provided for @locationContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get locationContinue;
+
+  /// No description provided for @locationTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get locationTryAgain;
+
+  /// No description provided for @locationEnableGps.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location'**
+  String get locationEnableGps;
+
+  /// No description provided for @locationOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open app settings'**
+  String get locationOpenSettings;
+
+  /// No description provided for @farmReminderPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow farm reminders'**
+  String get farmReminderPermissionTitle;
+
+  /// No description provided for @farmReminderPermissionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'AgriAI can remind you about field checks, pest follow-ups, and irrigation at the time you choose. Reminders use your device’s notification sound and vibration settings.'**
+  String get farmReminderPermissionBody;
+
+  /// No description provided for @farmReminderLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get farmReminderLater;
+
+  /// No description provided for @farmReminderEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable notifications'**
+  String get farmReminderEnable;
+
+  /// No description provided for @farmReminderPestCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Pest check'**
+  String get farmReminderPestCheck;
+
+  /// No description provided for @farmReminderIrrigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Irrigation'**
+  String get farmReminderIrrigation;
+
+  /// No description provided for @farmReminderCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Other task'**
+  String get farmReminderCustom;
+
+  /// No description provided for @farmReminderFieldCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Field check'**
+  String get farmReminderFieldCheck;
+
+  /// No description provided for @farmReminderAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add reminder'**
+  String get farmReminderAdd;
+
+  /// No description provided for @farmReminderEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit reminder'**
+  String get farmReminderEdit;
+
+  /// No description provided for @farmReminderTaskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What should you remember?'**
+  String get farmReminderTaskTitle;
+
+  /// No description provided for @farmReminderTaskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Check leaves for pests'**
+  String get farmReminderTaskHint;
+
+  /// No description provided for @farmReminderTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reminder title'**
+  String get farmReminderTitleRequired;
+
+  /// No description provided for @farmReminderCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Task type'**
+  String get farmReminderCategory;
+
+  /// No description provided for @farmReminderCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop (optional)'**
+  String get farmReminderCrop;
+
+  /// No description provided for @farmReminderLocalOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this device. Notifications can appear while AgriAI is closed.'**
+  String get farmReminderLocalOnly;
+
+  /// No description provided for @farmReminderChooseFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time in the future for this reminder.'**
+  String get farmReminderChooseFuture;
+
+  /// No description provided for @farmReminderNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{crop} farm reminder'**
+  String farmReminderNotificationTitle(String crop);
+
+  /// No description provided for @farmReminderNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It’s time to: {task}'**
+  String farmReminderNotificationBody(String task);
+
+  /// No description provided for @farmReminderYourFarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Your farm'**
+  String get farmReminderYourFarm;
+
+  /// No description provided for @farmReminderSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder saved and notification scheduled.'**
+  String get farmReminderSaved;
+
+  /// No description provided for @farmReminderSavedWithoutNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder saved. Turn on notifications to receive an alert.'**
+  String get farmReminderSavedWithoutNotification;
+
+  /// No description provided for @farmReminderCalendarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Farm reminders'**
+  String get farmReminderCalendarTitle;
+
+  /// No description provided for @farmReminderNotificationsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Device notifications are on'**
+  String get farmReminderNotificationsOn;
+
+  /// No description provided for @farmReminderNotificationsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications to receive reminders'**
+  String get farmReminderNotificationsOff;
+
+  /// No description provided for @farmReminderEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan your next field task'**
+  String get farmReminderEmptyTitle;
+
+  /// No description provided for @farmReminderEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a reminder for a field check, pest follow-up, or irrigation.'**
+  String get farmReminderEmptyBody;
+
+  /// No description provided for @farmReminderCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get farmReminderCompleted;
+
+  /// No description provided for @farmReminderOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get farmReminderOverdue;
+
+  /// No description provided for @farmReminderSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to tomorrow morning'**
+  String get farmReminderSnooze;
+
+  /// No description provided for @farmReminderDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete reminder?'**
+  String get farmReminderDeleteTitle;
+
+  /// No description provided for @farmReminderDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{task}” and its scheduled notification?'**
+  String farmReminderDeleteMessage(String task);
 }
 
 class _AppLocalizationsDelegate

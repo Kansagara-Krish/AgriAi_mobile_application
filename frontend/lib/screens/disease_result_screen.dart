@@ -6,8 +6,8 @@ import '../constants/theme.dart';
 import '../models/diagnostic_models.dart';
 import '../services/tts_service.dart';
 import '../components/animated_page_content.dart';
-import '../components/whatsapp_report_button.dart';
 import '../components/gradcam_viewer.dart';
+import '../components/diagnostic_result_action_bar.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/display_value_localizer.dart';
 import 'fertilizer_details_screen.dart';
@@ -120,75 +120,66 @@ class DiseaseResultScreen extends StatelessWidget {
                     : null,
               ),
               const SizedBox(height: 16),
-            if (!isHealthy)
-              ElevatedButton.icon(
-                onPressed: () {
-                  final item = PlantProtectionItem(
-                    targetCondition: result.predictedClass,
-                    recommendedProtection:
-                        'Validated Bio-Fungicide / Copper Oxychloride',
-                    dosage: '2.5 gm/L water foliar spray',
-                    farmerAdvisory: 'Spray immediately upon lesion observation in morning hours.',
-                    urgency: 'High',
-                  );
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => FertilizerDetailsScreen(
-                        protectionItem: item,
-                        crop: result.crop,
-                      ),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.medical_services_outlined),
-                label: Text(l10n.diseaseProtectionRemedy),
-              ),
-            if (result.sampleId != null && result.sampleId!.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => PdfViewerScreen(
-                        sampleId: result.sampleId!,
-                        reportUrl: '/api/reports/${result.sampleId!}',
-                        crop: result.crop,
-                        overallRisk: isHealthy ? 'Low' : 'High',
-                        agronomicSummary:
-                            'Leaf vision diagnosis: ${result.predictedClass} with ${result.confidence.toStringAsFixed(1)}% confidence.',
-                      ),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.picture_as_pdf_outlined),
-                label: Text(l10n.commonViewReport),
-              ),
-              const SizedBox(height: 12),
-              WhatsAppReportButton(
-                sampleId: result.sampleId!,
-                crop: localizedCrop(result.crop, l10n),
-              ),
+              const SizedBox(height: 24),
             ],
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => ChatScreen(
-                      initialDiagnosisId: result.sampleId,
-                      initialDiagnosisLabel:
-                          '${result.crop} · ${result.predictedClass}',
-                    ),
-                  ),
-                );
-              },
-              icon: const Icon(Icons.auto_awesome_rounded),
-              label: Text(l10n.chatTitle),
-            ),
-          ],
+          ),
         ),
       ),
-    ),
+      bottomNavigationBar: DiagnosticResultActionBar(
+        primaryLabel: isHealthy
+            ? l10n.resultAskAgriai
+            : l10n.resultViewCareSteps,
+        primaryIcon: isHealthy
+            ? Icons.auto_awesome_rounded
+            : Icons.medical_services_outlined,
+        onPrimaryPressed: () {
+          if (isHealthy) {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => ChatScreen(
+                  initialDiagnosisId: result.sampleId,
+                  initialDiagnosisLabel:
+                      '${result.crop} · ${result.predictedClass}',
+                ),
+              ),
+            );
+            return;
+          }
+          final item = PlantProtectionItem(
+            targetCondition: result.predictedClass,
+            recommendedProtection:
+                'Validated Bio-Fungicide / Copper Oxychloride',
+            dosage: '2.5 gm/L water foliar spray',
+            farmerAdvisory:
+                'Spray immediately upon lesion observation in morning hours.',
+            urgency: 'High',
+          );
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => FertilizerDetailsScreen(
+                protectionItem: item,
+                crop: result.crop,
+              ),
+            ),
+          );
+        },
+        sampleId: result.sampleId,
+        crop: localizedCrop(result.crop, l10n),
+        onOpenReport: result.sampleId == null || result.sampleId!.isEmpty
+            ? null
+            : () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => PdfViewerScreen(
+                    sampleId: result.sampleId!,
+                    reportUrl: '/api/reports/${result.sampleId!}',
+                    crop: result.crop,
+                    overallRisk: isHealthy ? 'Low' : 'High',
+                    agronomicSummary:
+                        'Leaf vision diagnosis: ${result.predictedClass} with ${result.confidence.toStringAsFixed(1)}% confidence.',
+                  ),
+                ),
+              ),
+      ),
     );
   }
 }

@@ -21,7 +21,6 @@ class SoilFormScreen extends StatefulWidget {
 class _SoilFormScreenState extends State<SoilFormScreen> {
   final _formKey = GlobalKey<FormState>();
   String _selectedCrop = 'Guava';
-  String _selectedPreset = 'healthy';
   bool _isAnalyzing = false;
 
   final Map<String, TextEditingController> _controllers = {};
@@ -45,7 +44,6 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
     for (var k in _paramKeys) {
       _controllers[k] = TextEditingController();
     }
-    _loadTypicalDefaults();
   }
 
   @override
@@ -54,99 +52,6 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
       c.dispose();
     }
     super.dispose();
-  }
-
-  void _loadTypicalDefaults({bool refresh = false}) {
-    final defaults = {
-      'pH': '7.2',
-      'Conductivity': '1.20',
-      'Nitrogen': '195.1',
-      'Phosphorus': '45.2',
-      'Potassium': '213.0',
-      'Copper': '0.63',
-      'Ferrous': '5.09',
-      'Manganese': '6.38',
-      'Sulphur': '40.3',
-      'Zinc': '1.33',
-    };
-    defaults.forEach((k, v) {
-      _controllers[k]?.text = v;
-    });
-    _selectedPreset = 'healthy';
-    if (refresh && mounted) setState(() {});
-  }
-
-  void _loadSalinityLockoutPreset() {
-    _controllers['Conductivity']?.text = '2.65';
-    _controllers['pH']?.text = '8.6';
-    _controllers['Nitrogen']?.text = '180.0';
-    _controllers['Phosphorus']?.text = '12.0';
-    _controllers['Potassium']?.text = '150.0';
-    _controllers['Copper']?.text = '0.63';
-    _controllers['Ferrous']?.text = '5.10';
-    _controllers['Manganese']?.text = '6.38';
-    _controllers['Sulphur']?.text = '10.0';
-    _controllers['Zinc']?.text = '0.5';
-    setState(() => _selectedPreset = 'salinity');
-  }
-
-  void _loadDeficientPreset() {
-    _controllers['Conductivity']?.text = '0.65';
-    _controllers['pH']?.text = '6.2';
-    _controllers['Nitrogen']?.text = '120.0';
-    _controllers['Phosphorus']?.text = '8.0';
-    _controllers['Potassium']?.text = '110.0';
-    _controllers['Copper']?.text = '0.63';
-    _controllers['Ferrous']?.text = '5.10';
-    _controllers['Manganese']?.text = '6.38';
-    _controllers['Sulphur']?.text = '8.0';
-    _controllers['Zinc']?.text = '0.4';
-    setState(() => _selectedPreset = 'deficient');
-  }
-
-  void _applyQuickLevel(String level) {
-    final values = switch (level) {
-      'low' => {
-          'pH': '5.8',
-          'Conductivity': '0.55',
-          'Nitrogen': '140.0',
-          'Phosphorus': '12.0',
-          'Potassium': '120.0',
-          'Copper': '0.63',
-          'Ferrous': '5.10',
-          'Manganese': '6.38',
-          'Sulphur': '8.0',
-          'Zinc': '0.5',
-        },
-      'high' => {
-          'pH': '8.4',
-          'Conductivity': '2.65',
-          'Nitrogen': '520.0',
-          'Phosphorus': '55.0',
-          'Potassium': '340.0',
-          'Copper': '0.63',
-          'Ferrous': '5.10',
-          'Manganese': '6.38',
-          'Sulphur': '42.0',
-          'Zinc': '3.0',
-        },
-      _ => {
-          'pH': '7.2',
-          'Conductivity': '1.20',
-          'Nitrogen': '195.1',
-          'Phosphorus': '45.2',
-          'Potassium': '213.0',
-          'Copper': '0.63',
-          'Ferrous': '5.09',
-          'Manganese': '6.38',
-          'Sulphur': '40.3',
-          'Zinc': '1.33',
-        },
-    };
-    values.forEach((k, v) {
-      _controllers[k]?.text = v;
-    });
-    setState(() => _selectedPreset = 'level_$level');
   }
 
   void _submitAnalysis() async {
@@ -180,9 +85,7 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
         final errorMsg = localizedErrorDetails(e.toString(), l10n);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              l10n.soilAnalysisError(errorMsg),
-            ),
+            content: Text(l10n.soilAnalysisError(errorMsg)),
             backgroundColor: AppTheme.alertRed,
             duration: const Duration(seconds: 6),
             action: SnackBarAction(
@@ -214,8 +117,13 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
             actions: [
               IconButton(
                 icon: const Icon(Icons.refresh, color: Colors.white),
-                tooltip: l10n.soilResetDefaults,
-                onPressed: () => _loadTypicalDefaults(refresh: true),
+                tooltip: l10n.soilClearInputs,
+                onPressed: () {
+                  for (final controller in _controllers.values) {
+                    controller.clear();
+                  }
+                  setState(() {});
+                },
               ),
             ],
           ),
@@ -228,132 +136,48 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                _buildIntroCard(),
-                const SizedBox(height: 16),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _sectionHeader(l10n.soilSelectCrop, Icons.eco),
-                        CropSelectorDropdown(
-                          selectedCrop: _selectedCrop,
-                          onChanged: (val) {
-                            if (val != null) {
-                              setState(() => _selectedCrop = val);
-                            }
-                          },
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          l10n.soilStartWithSample,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            ChoiceChip(
-                              avatar: const Icon(
-                                Icons.check_circle_outline,
-                                size: 18,
+                      _buildIntroCard(),
+                      const SizedBox(height: 16),
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _sectionHeader(l10n.soilSelectCrop, Icons.eco),
+                              CropSelectorDropdown(
+                                selectedCrop: _selectedCrop,
+                                onChanged: (val) {
+                                  if (val != null) {
+                                    setState(() => _selectedCrop = val);
+                                  }
+                                },
                               ),
-                              label: Text(l10n.soilHealthyPreset),
-                              selected: _selectedPreset == 'healthy',
-                              onSelected: (_) =>
-                                  _loadTypicalDefaults(refresh: true),
-                            ),
-                            ChoiceChip(
-                              avatar: const Icon(
-                                Icons.warning_amber,
-                                size: 18,
-                                color: AppTheme.accentSalinity,
-                              ),
-                              label: Text(l10n.soilSalinityPreset),
-                              selected: _selectedPreset == 'salinity',
-                              onSelected: (_) => _loadSalinityLockoutPreset(),
-                            ),
-                            ChoiceChip(
-                              avatar: const Icon(
-                                Icons.trending_down_rounded,
-                                size: 18,
-                                color: AppTheme.alertRed,
-                              ),
-                              label: Text(l10n.soilDeficientPreset),
-                              selected: _selectedPreset == 'deficient',
-                              onSelected: (_) => _loadDeficientPreset(),
-                            ),
-                          ],
+                              const SizedBox(height: 16),
+                              const SizedBox(height: 10),
+                              _readingsProgress(l10n),
+                            ],
+                          ),
                         ),
-                        const SizedBox(height: 12),
-                        Text(
-                          l10n.soilQuickFillLabel,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        const SizedBox(height: 6),
-                        Wrap(
-                          spacing: 8,
-                          children: [
-                            ChoiceChip(
-                              label: Text(l10n.soilLevelLow),
-                              selected: _selectedPreset == 'level_low',
-                              onSelected: (_) => _applyQuickLevel('low'),
-                            ),
-                            ChoiceChip(
-                              label: Text(l10n.soilLevelMedium),
-                              selected: _selectedPreset == 'level_medium',
-                              onSelected: (_) => _applyQuickLevel('medium'),
-                            ),
-                            ChoiceChip(
-                              label: Text(l10n.soilLevelHigh),
-                              selected: _selectedPreset == 'level_high',
-                              onSelected: (_) => _applyQuickLevel('high'),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                _buildFieldSection(
-                  l10n.soilChemistrySection,
-                  l10n.soilChemistryDescription,
-                  Icons.science_outlined,
-                  [
-                    'pH',
-                    'Conductivity',
-                    'Nitrogen',
-                    'Phosphorus',
-                    'Potassium',
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Card(
-                  child: ExpansionTile(
-                    initiallyExpanded: false,
-                    leading: Icon(
-                      Icons.grain,
-                      size: 20,
-                      color: AppTheme.accentOnSurface(context),
-                    ),
-                    title: Text(
-                      l10n.soilAdvancedReadings,
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
-                        color: AppTheme.accentOnSurface(context),
                       ),
-                    ),
-                    subtitle: Text(
-                      l10n.soilMicronutrientsDescription,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    childrenPadding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                    children: [
-                      _buildFieldGrid(
+                      const SizedBox(height: 12),
+                      _buildFieldSection(
+                        l10n.soilChemistrySection,
+                        l10n.soilChemistryDescription,
+                        Icons.science_outlined,
+                        [
+                          'pH',
+                          'Conductivity',
+                          'Nitrogen',
+                          'Phosphorus',
+                          'Potassium',
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      _buildFieldSection(
+                        l10n.soilAdvancedReadings,
+                        l10n.soilMicronutrientsDescription,
+                        Icons.grain,
                         const [
                           'Copper',
                           'Ferrous',
@@ -361,51 +185,89 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
                           'Sulphur',
                           'Zinc',
                         ],
-                        l10n,
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        height: 58,
+                        child: ElevatedButton.icon(
+                          onPressed: _isAnalyzing ? null : _submitAnalysis,
+                          icon: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 200),
+                            child: _isAnalyzing
+                                ? const SizedBox(
+                                    key: ValueKey('soil-loading'),
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(
+                                    Icons.analytics_rounded,
+                                    key: ValueKey('soil-ready'),
+                                  ),
+                          ),
+                          label: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 200),
+                            child: Text(
+                              _isAnalyzing
+                                  ? l10n.soilAnalyzing
+                                  : l10n.soilAnalyze,
+                              key: ValueKey(_isAnalyzing),
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  height: 58,
-                  child: ElevatedButton.icon(
-                    onPressed: _isAnalyzing ? null : _submitAnalysis,
-                    icon: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 200),
-                      child: _isAnalyzing
-                          ? const SizedBox(
-                              key: ValueKey('soil-loading'),
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : const Icon(
-                              Icons.analytics_rounded,
-                              key: ValueKey('soil-ready'),
-                            ),
-                    ),
-                    label: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 200),
-                      child: Text(
-                        _isAnalyzing ? l10n.soilAnalyzing : l10n.soilAnalyze,
-                        key: ValueKey(_isAnalyzing),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
-    ),
-  ],
-),
-);
+    );
+  }
+
+  Widget _readingsProgress(AppLocalizations l10n) {
+    final completed = _controllers.values.where((controller) {
+      final value = double.tryParse(controller.text.trim());
+      return value != null && value.isFinite;
+    }).length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(
+              Icons.fact_check_outlined,
+              size: 18,
+              color: AppTheme.accentOnSurface(context),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                l10n.soilReadingsProgress(completed),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(99),
+          child: LinearProgressIndicator(
+            value: completed / _paramKeys.length,
+            minHeight: 6,
+            backgroundColor: AppTheme.borderColor(context)
+                .withValues(alpha: 0.45),
+            color: AppTheme.freshLeafGreen,
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _buildIntroCard() {
@@ -474,10 +336,7 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
   Widget _buildFieldGrid(List<String> keys, AppLocalizations l10n) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columns = (constraints.maxWidth / 155).floor().clamp(
-          1,
-          3,
-        );
+        final columns = (constraints.maxWidth / 155).floor().clamp(1, 3);
         const spacing = 10.0;
         final fieldWidth =
             (constraints.maxWidth - spacing * (columns - 1)) / columns;
@@ -495,8 +354,7 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
                 decoration: InputDecoration(
                   labelText: _localizedParameterName(key, l10n),
                   suffixText: _unitForParameter(key),
-                  helperText: _idealRangeForParameter(key, l10n),
-                  helperMaxLines: 2,
+                  prefixIcon: Icon(_iconForParameter(key), size: 19),
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -507,11 +365,19 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
                   if (value == null || value.trim().isEmpty) {
                     return l10n.commonRequired;
                   }
-                  if (double.tryParse(value.trim()) == null) {
+                  final parsed = double.tryParse(value.trim());
+                  if (parsed == null || !parsed.isFinite) {
                     return l10n.commonEnterNumber;
+                  }
+                  if (key == 'pH' && (parsed < 0 || parsed > 14)) {
+                    return l10n.soilPhRangeError;
+                  }
+                  if (key != 'pH' && parsed < 0) {
+                    return l10n.soilNonNegativeError;
                   }
                   return null;
                 },
+                onChanged: (_) => setState(() {}),
               ),
             );
           }).toList(),
@@ -554,22 +420,19 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
     };
   }
 
-  String _idealRangeForParameter(String key, AppLocalizations l10n) {
-    final range = switch (key) {
-      'pH' => '6.5–7.5',
-      'Conductivity' => '0.5–2.0 dS/m',
-      'Nitrogen' => '280–560 kg/ha',
-      'Phosphorus' => '25–50 kg/ha',
-      'Potassium' => '140–280 kg/ha',
-      'Copper' => '',
-      'Manganese' => '',
-      'Sulphur' => '10–45 ppm',
-      'Zinc' => '0.6–2.0 ppm',
-      'Ferrous' => '4.5–15.0 ppm',
-      _ => '',
-    };
-    return range.isEmpty ? '' : l10n.integratedIdealRange(range);
-  }
+  IconData _iconForParameter(String key) => switch (key) {
+    'pH' => Icons.science_outlined,
+    'Conductivity' => Icons.bolt_outlined,
+    'Nitrogen' => Icons.eco_outlined,
+    'Phosphorus' => Icons.grain_outlined,
+    'Potassium' => Icons.spa_outlined,
+    'Copper' => Icons.circle_outlined,
+    'Ferrous' => Icons.water_drop_outlined,
+    'Manganese' => Icons.terrain_outlined,
+    'Sulphur' => Icons.brightness_5_outlined,
+    'Zinc' => Icons.hexagon_outlined,
+    _ => Icons.science_outlined,
+  };
 
   String _localizedParameterName(String key, AppLocalizations l10n) {
     return switch (key) {

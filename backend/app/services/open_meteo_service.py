@@ -161,17 +161,38 @@ class OpenMeteoService:
         state: str | None,
         country: str | None,
         language: str | None,
+        latitude: float | None = None,
+        longitude: float | None = None,
+        location_label: str | None = None,
     ) -> dict[str, Any]:
         lang = self._language(language)
         words = _COPY[lang]
-        queries = self._queries(village, district, state)
-        if not queries:
+        if (latitude is None) != (longitude is None):
+            return self._unavailable("invalid_location", words["unavailable"])
+        if latitude is not None and longitude is not None:
+            if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
+                return self._unavailable("invalid_location", words["unavailable"])
+            # Coarsen again on the server as a second privacy boundary.
+            latitude = round(float(latitude), 2)
+            longitude = round(float(longitude), 2)
+            queries: list[tuple[str, str]] = []
+            place = {
+                "name": (location_label or "Current farm area").strip(),
+                "latitude": latitude,
+                "longitude": longitude,
+                "timezone": None,
+                "precision": "approximate_gps",
+            }
+            key_parts = [lang, "approximate_gps", f"{latitude:.2f}", f"{longitude:.2f}"]
+        else:
+            queries = self._queries(village, district, state)
+            place = None
+            key_parts = [lang, country or "", *(name for name, _ in queries)]
+        if not queries and place is None:
             return self._unavailable("no_location", words["no_location"])
 
-        # The key is a one-way digest; location text is not persisted to disk.
-        cache_key = hashlib.sha256(
-            "|".join([lang, country or "", *(name for name, _ in queries)]).casefold().encode("utf-8")
-        ).hexdigest()
+        # Only a digest is used as the in-memory cache key; coordinates are not persisted.
+        cache_key = hashlib.sha256("|".join(key_parts).casefold().encode("utf-8")).hexdigest()
         now = time.monotonic()
         stale_result: dict[str, Any] | None = None
         stale_created_at: float | None = None
@@ -189,7 +210,8 @@ class OpenMeteoService:
 
         country_code = self._country_code(country)
         try:
-            place = self._geocode(queries, country_code, lang)
+            if place is None:
+                place = self._geocode(queries, country_code, lang)
             if place is None:
                 if stale_result is not None and stale_created_at is not None:
                     return self._mark_stale(cache_key, stale_result, stale_created_at, words)

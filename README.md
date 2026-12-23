@@ -41,6 +41,19 @@ Supported crops include **Guava**, **Papaya**, **Brinjal**, **Castor**, and **Cu
 - **Animated Active Indicator:** Smooth, moving dock indicator for active tab transitions.
 - **Adaptive Collapsible Header:** Scroll-driven responsive contraction/expansion with backend connectivity status indicator.
 
+### 7. Farm Planner & Local Reminders
+- **Local planning:** Farm Planner combines location-aware weather, a crop calendar, pest and disease guidance, and recent diagnosis context.
+- **Farm reminders:** Farmers can create, edit, complete, snooze, and delete reminders for field checks, pest checks, irrigation, or another task. Each reminder can include a crop and a date/time.
+- **Language-aware messages:** Reminder labels and notification text use the app's selected English, Gujarati, or Hindi language when the notification is scheduled.
+- **Private device storage:** Reminder records are stored locally on the device with Flutter SharedPreferences; they are not uploaded or synchronized between devices.
+- **Location-independent access:** The reminder calendar remains available if a farmer skips or denies location access. Weather, crop-calendar, and pest guidance still require location access.
+
+### 8. Android Notifications
+- Android asks for notification permission when the farmer first creates a reminder. A saved reminder can exist without an alert if permission is declined; notifications can be enabled later from Farm Planner.
+- Scheduled reminders can appear while AgriAI is closed. They use Android's notification channel, the device's configured notification sound and vibration, and are restored after a device restart.
+- Delivery uses Android's inexact, battery-aware scheduling. Battery saver and manufacturer background limits can delay alerts; a force-stopped app may not deliver them until it is opened again.
+- This release schedules farmer-created reminders. It does not send live weather or pest alerts while the app is closed; that requires a remote push service and server-side alert setup.
+
 ---
 
 ## RAG & AI Model Specifications
@@ -150,6 +163,18 @@ Interactive Swagger API docs will be accessible at:
    ```powershell
    flutter run
    ```
+
+#### Build the Android APK
+
+From `frontend/`, build a release APK with:
+
+```powershell
+flutter pub get
+flutter gen-l10n
+flutter build apk --release
+```
+
+The generated APK is `frontend/build/app/outputs/flutter-apk/app-release.apk`. The current project copy is also available at `AgriAI_latest.apk` in the repository root. Install it on an Android device, open Farm Planner, and allow notifications when prompted to receive scheduled reminders.
 
 ---
 

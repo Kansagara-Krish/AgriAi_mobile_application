@@ -1,17 +1,31 @@
-# frontend
+# AgriAI Flutter frontend
 
-A new Flutter project.
+The Flutter client provides AgriAI's farmer dashboard, leaf diagnosis, soil assessment, advisory tools, history, and Farm Planner.
 
-## Getting Started
+## Run the app
 
-This project is a starting point for a Flutter application.
+From this directory:
 
-A few resources to get you started if this is your first Flutter project:
+```powershell
+flutter pub get
+flutter gen-l10n
+flutter run
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+For a browser preview, run `flutter run -d chrome --web-port=8080`.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Farm Planner reminders
+
+Farmers can save field-check, pest-check, irrigation, and custom reminders with a crop label and due date/time. Reminders are stored on the current device and remain available even when location access is denied. The app asks for Android notification permission when a notification is first requested. If permission is enabled, Android can show a reminder while AgriAI is closed and restore its scheduled alerts after a device restart.
+
+Notification text follows the selected English, Gujarati, or Hindi language when scheduled. Alerts use Android's configured notification sound and vibration. Delivery is battery-aware and may be delayed by Android battery saver or device-specific background restrictions. Reminders are local to the device and do not sync to another phone. Live weather alerts while the app is closed are not part of this release.
+
+## Build a release APK
+
+```powershell
+flutter pub get
+flutter gen-l10n
+flutter build apk --release
+```
+
+The APK is written to `build/app/outputs/flutter-apk/app-release.apk`.

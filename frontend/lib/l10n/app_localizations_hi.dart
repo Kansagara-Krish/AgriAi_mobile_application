@@ -25,6 +25,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get commonDelete => 'हटाएं';
 
   @override
+  String get commonMore => 'और विकल्प';
+
+  @override
   String get commonViewReport => 'पीडीएफ रिपोर्ट देखें';
 
   @override
@@ -162,7 +165,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get cropCumin => 'जीरा (Cumin)';
 
   @override
-  String get diseaseRunInference => 'रोग की पहचान करें';
+  String get diseaseRunInference => 'पत्ती का स्वास्थ्य जाँचें';
 
   @override
   String get soilScreenTitle => 'मिट्टी स्वास्थ्य और पोषक तत्व विश्लेषण';
@@ -496,6 +499,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'रिपोर्ट भेजने से पहले प्रोफ़ाइल में WhatsApp सूचनाएँ चालू करें।';
 
   @override
+  String get pdfWhatsAppSetupRequired =>
+      'पहले प्रोफ़ाइल में WhatsApp नंबर जोड़ें और रिपोर्ट भेजने की अनुमति दें।';
+
+  @override
   String pdfWhatsAppConfirm(Object crop, Object sampleId, Object number) {
     return '$crop की निदान PDF (नमूना $sampleId) WhatsApp नंबर $number पर भेजें?';
   }
@@ -702,6 +709,40 @@ class AppLocalizationsHi extends AppLocalizations {
   String get dashboardDiagnosticTools => 'निदान के AI उपकरण';
 
   @override
+  String get dashboardWeatherSetup => 'स्थानीय मौसम सेट करें';
+
+  @override
+  String get dashboardWeatherSetupSubtitle =>
+      'आज का मौसम और उपयोगी चेतावनियाँ देखें।';
+
+  @override
+  String get dashboardWeatherToday => 'आज का मौसम';
+
+  @override
+  String get resultViewCareSteps => 'देखभाल के तरीके देखें';
+
+  @override
+  String get resultViewFertilizerPlan => 'खाद की योजना देखें';
+
+  @override
+  String get resultAskAgriai => 'AgriAI से पूछें';
+
+  @override
+  String get resultOpenPdf => 'PDF खोलें / डाउनलोड करें';
+
+  @override
+  String get resultSavedToHistory => 'आपके इतिहास में सहेजा गया';
+
+  @override
+  String get leafStagePreparingImage => 'तस्वीर तैयार हो रही है';
+
+  @override
+  String get leafStageCheckingLeaf => 'पत्ते की जाँच हो रही है';
+
+  @override
+  String get leafStagePreparingResult => 'नतीजा तैयार हो रहा है';
+
+  @override
   String get dashboardLeafTool => 'पत्ती रोग विज़न पहचान';
 
   @override
@@ -753,7 +794,8 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get diseaseRunningInference => 'EfficientNetB0 पहचान चल रही है...';
+  String get diseaseRunningInference =>
+      'पत्ती में बीमारी के लक्षण जाँच रहे हैं…';
 
   @override
   String get diseaseTopThree => 'शीर्ष 3 संभावित परिणाम';
@@ -789,7 +831,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get soilChemistryDescription =>
-      'उर्वरता और लवणता के मूल्यांकन के लिए मुख्य मिट्टी रीडिंग।';
+      'मिट्टी जाँच से pH, चालकता और मुख्य पोषक तत्व दर्ज करें।';
 
   @override
   String get soilMicronutrientsDescription =>
@@ -806,7 +848,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get soilAssessmentDescription =>
-      'सभी 19 रीडिंग दर्ज करें। मॉडल पोषक तत्व, मिट्टी का रसायन और स्पेक्ट्रल सूचकांक जाँचता है।';
+      'मिट्टी जाँच के 10 माप दर्ज करें। हर फ़ील्ड के पास दिए गए इकाइयों का उपयोग करें।';
 
   @override
   String soilStatusLabel(Object status) {
@@ -1521,7 +1563,21 @@ class AppLocalizationsHi extends AppLocalizations {
   String get soilLevelHigh => 'अधिक';
 
   @override
-  String get soilAdvancedReadings => 'उन्नत मिट्टी रीडिंग (सूक्ष्म पोषक तत्व)';
+  String get soilAdvancedReadings => 'सूक्ष्म पोषक तत्व';
+
+  @override
+  String soilReadingsProgress(int count) {
+    return '10 में से $count माप दर्ज';
+  }
+
+  @override
+  String get soilPhRangeError => 'pH का मान 0 से 14 के बीच दर्ज करें।';
+
+  @override
+  String get soilNonNegativeError => 'शून्य या धनात्मक मान दर्ज करें।';
+
+  @override
+  String get soilClearInputs => 'मिट्टी के सभी माप साफ़ करें';
 
   @override
   String integratedProgressStep(Object current, Object total) {
@@ -1569,7 +1625,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get farmPlannerSubtitle =>
-      'आपकी फसलों और मौसम के लिए स्थानीय मार्गदर्शन।';
+      'आपके खेत के लिए स्थानीय मौसम, फसल कैलेंडर और कीट मार्गदर्शन।';
 
   @override
   String get farmPlannerOpen => 'प्लानर खोलें';
@@ -1605,7 +1661,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get farmPlannerWeatherPrivacyNotice =>
-      'पूर्वानुमान पाने के लिए आपका सहेजा गया गाँव/शहर और जिला Open-Meteo को भेजा जाता है।';
+      'इस पूर्वानुमान के लिए अनुमानित स्थान (लगभग 1 किमी) AgriAI और Open-Meteo को भेजा जाता है।';
 
   @override
   String get farmPlannerWeatherSource =>
@@ -1678,4 +1734,155 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get farmPlannerNoCrop =>
       'इस प्लानर को आपके लिए उपयोगी बनाने हेतु प्रोफ़ाइल में समर्थित फसल जोड़ें।';
+
+  @override
+  String get locationAccessTitle => 'अपने खेत का स्थान इस्तेमाल करें';
+
+  @override
+  String get locationAccessMessage =>
+      'स्थानीय मौसम, फसल कैलेंडर और कीट मार्गदर्शन दिखाने के लिए AgriAI को ऐप इस्तेमाल करते समय स्थान की अनुमति चाहिए। अनुमानित स्थान (लगभग 1 किमी) पूर्वानुमान के लिए AgriAI और Open-Meteo को भेजा जाएगा। इसे किसान प्रोफ़ाइल में सहेजा नहीं जाएगा। रद्द करने या अनुमति न देने पर प्लानर की जानकारी लोड नहीं होगी।';
+
+  @override
+  String get locationPermissionTitle => 'स्थान की अनुमति चाहिए';
+
+  @override
+  String get locationPermissionMessage =>
+      'स्थानीय फार्म प्लानर लोड करने के लिए AgriAI इस्तेमाल करते समय स्थान की अनुमति दें। यह सुविधा फिर खोलने पर दोबारा कोशिश कर सकते हैं।';
+
+  @override
+  String get locationPermissionSettingsTitle =>
+      'सेटिंग्स में स्थान की अनुमति दें';
+
+  @override
+  String get locationPermissionSettingsMessage =>
+      'स्थान की अनुमति पहले ब्लॉक की गई थी। AgriAI ऐप सेटिंग्स खोलें, ऐप इस्तेमाल करते समय स्थान की अनुमति दें, फिर लौटकर दोबारा कोशिश करें।';
+
+  @override
+  String get locationServicesTitle => 'डिवाइस लोकेशन चालू करें';
+
+  @override
+  String get locationServicesMessage =>
+      'डिवाइस लोकेशन बंद है। स्थानीय प्लानर जानकारी लोड करने के लिए इसे चालू करें। रद्द करने पर AgriAI जानकारी नहीं मँगाएगा।';
+
+  @override
+  String get locationCancel => 'रद्द करें';
+
+  @override
+  String get locationContinue => 'जारी रखें';
+
+  @override
+  String get locationTryAgain => 'फिर कोशिश करें';
+
+  @override
+  String get locationEnableGps => 'लोकेशन चालू करें';
+
+  @override
+  String get locationOpenSettings => 'ऐप सेटिंग्स खोलें';
+
+  @override
+  String get farmReminderPermissionTitle => 'खेत के रिमाइंडर चालू करें';
+
+  @override
+  String get farmReminderPermissionBody =>
+      'AgriAI आपके चुने हुए समय पर खेत की जाँच, कीट की दोबारा जाँच और सिंचाई याद दिला सकता है। आवाज़ और कंपन आपके फ़ोन की सूचना सेटिंग के अनुसार होंगे।';
+
+  @override
+  String get farmReminderLater => 'बाद में';
+
+  @override
+  String get farmReminderEnable => 'सूचनाएँ चालू करें';
+
+  @override
+  String get farmReminderPestCheck => 'कीट जाँच';
+
+  @override
+  String get farmReminderIrrigation => 'सिंचाई';
+
+  @override
+  String get farmReminderCustom => 'अन्य काम';
+
+  @override
+  String get farmReminderFieldCheck => 'खेत की जाँच';
+
+  @override
+  String get farmReminderAdd => 'रिमाइंडर जोड़ें';
+
+  @override
+  String get farmReminderEdit => 'रिमाइंडर बदलें';
+
+  @override
+  String get farmReminderTaskTitle => 'क्या याद रखना है?';
+
+  @override
+  String get farmReminderTaskHint => 'जैसे: पत्तों पर कीट जाँचें';
+
+  @override
+  String get farmReminderTitleRequired => 'रिमाइंडर का शीर्षक लिखें';
+
+  @override
+  String get farmReminderCategory => 'काम का प्रकार';
+
+  @override
+  String get farmReminderCrop => 'फसल (वैकल्पिक)';
+
+  @override
+  String get farmReminderLocalOnly =>
+      'इस फ़ोन पर सहेजा जाता है। AgriAI बंद होने पर भी सूचना आ सकती है।';
+
+  @override
+  String get farmReminderChooseFuture => 'रिमाइंडर के लिए आगे का समय चुनें।';
+
+  @override
+  String farmReminderNotificationTitle(String crop) {
+    return '$crop खेत का रिमाइंडर';
+  }
+
+  @override
+  String farmReminderNotificationBody(String task) {
+    return 'यह काम करने का समय है: $task';
+  }
+
+  @override
+  String get farmReminderYourFarm => 'आपका खेत';
+
+  @override
+  String get farmReminderSaved => 'रिमाइंडर सहेजा और सूचना तय की गई।';
+
+  @override
+  String get farmReminderSavedWithoutNotification =>
+      'रिमाइंडर सहेजा गया। सूचना पाने के लिए नोटिफ़िकेशन चालू करें।';
+
+  @override
+  String get farmReminderCalendarTitle => 'खेत के रिमाइंडर';
+
+  @override
+  String get farmReminderNotificationsOn => 'फ़ोन की सूचनाएँ चालू हैं';
+
+  @override
+  String get farmReminderNotificationsOff =>
+      'रिमाइंडर पाने के लिए सूचनाएँ चालू करें';
+
+  @override
+  String get farmReminderEmptyTitle => 'अगला खेत का काम तय करें';
+
+  @override
+  String get farmReminderEmptyBody =>
+      'खेत की जाँच, कीट की दोबारा जाँच या सिंचाई के लिए रिमाइंडर जोड़ें।';
+
+  @override
+  String get farmReminderCompleted => 'पूरा हुआ';
+
+  @override
+  String get farmReminderOverdue => 'बाकी';
+
+  @override
+  String get farmReminderSnooze => 'कल सुबह के लिए रखें';
+
+  @override
+  String get farmReminderDeleteTitle => 'रिमाइंडर हटाएँ?';
+
+  @override
+  String farmReminderDeleteMessage(String task) {
+    return '“$task” और उसकी तय सूचना हटाएँ?';
+  }
 }

@@ -25,6 +25,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonDelete => 'Delete';
 
   @override
+  String get commonMore => 'More options';
+
+  @override
   String get commonViewReport => 'View Diagnostic PDF Report';
 
   @override
@@ -163,7 +166,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cropCumin => 'Cumin (Cuminum cyminum)';
 
   @override
-  String get diseaseRunInference => 'Diagnose Leaf Pathogen';
+  String get diseaseRunInference => 'Check leaf health';
 
   @override
   String get soilScreenTitle => 'Soil Health & Nutrient Analysis';
@@ -498,6 +501,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enable WhatsApp notifications in your profile before sending reports.';
 
   @override
+  String get pdfWhatsAppSetupRequired =>
+      'Add a WhatsApp number and enable report delivery in your profile first.';
+
+  @override
   String pdfWhatsAppConfirm(Object crop, Object sampleId, Object number) {
     return 'Send the diagnostic PDF for $crop (Sample $sampleId) to WhatsApp number $number?';
   }
@@ -704,6 +711,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardDiagnosticTools => 'Diagnostic AI Tools';
 
   @override
+  String get dashboardWeatherSetup => 'Set up local weather';
+
+  @override
+  String get dashboardWeatherSetupSubtitle =>
+      'See today’s conditions and useful alerts.';
+
+  @override
+  String get dashboardWeatherToday => 'Weather today';
+
+  @override
+  String get resultViewCareSteps => 'View care steps';
+
+  @override
+  String get resultViewFertilizerPlan => 'View fertilizer plan';
+
+  @override
+  String get resultAskAgriai => 'Ask AgriAI';
+
+  @override
+  String get resultOpenPdf => 'Open / download PDF';
+
+  @override
+  String get resultSavedToHistory => 'Saved to your history';
+
+  @override
+  String get leafStagePreparingImage => 'Preparing image';
+
+  @override
+  String get leafStageCheckingLeaf => 'Checking leaf';
+
+  @override
+  String get leafStagePreparingResult => 'Preparing result';
+
+  @override
   String get dashboardLeafTool => 'Leaf Disease Vision Detection';
 
   @override
@@ -755,7 +796,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get diseaseRunningInference => 'Running EfficientNetB0 inference...';
+  String get diseaseRunningInference =>
+      'Checking your leaf for signs of disease…';
 
   @override
   String get diseaseTopThree => 'Top-3 Candidate Predictions';
@@ -791,7 +833,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get soilChemistryDescription =>
-      'Core soil readings used to assess fertility and salinity.';
+      'Enter pH, conductivity, and the main nutrients from your soil test.';
 
   @override
   String get soilMicronutrientsDescription =>
@@ -808,7 +850,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get soilAssessmentDescription =>
-      'Enter all 19 readings. The model checks nutrients, soil chemistry, and spectral indices.';
+      'Enter the 10 measurements from your soil test. Use the units shown beside each field.';
 
   @override
   String soilStatusLabel(Object status) {
@@ -1528,7 +1570,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get soilLevelHigh => 'High';
 
   @override
-  String get soilAdvancedReadings => 'Advanced Soil Readings (Micronutrients)';
+  String get soilAdvancedReadings => 'Micronutrients';
+
+  @override
+  String soilReadingsProgress(int count) {
+    return '$count of 10 readings entered';
+  }
+
+  @override
+  String get soilPhRangeError => 'Enter a pH value from 0 to 14.';
+
+  @override
+  String get soilNonNegativeError => 'Enter zero or a positive value.';
+
+  @override
+  String get soilClearInputs => 'Clear all soil readings';
 
   @override
   String integratedProgressStep(Object current, Object total) {
@@ -1575,7 +1631,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get farmPlannerSubtitle =>
-      'Local guidance for your crops and growing season.';
+      'Local weather, crop calendar, and pest guidance for your farm.';
 
   @override
   String get farmPlannerOpen => 'Open planner';
@@ -1610,7 +1666,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get farmPlannerWeatherPrivacyNotice =>
-      'Your saved village or city and district are sent to Open-Meteo to find this forecast.';
+      'Approximate location (about 1 km) is sent to AgriAI and Open-Meteo for this forecast.';
 
   @override
   String get farmPlannerWeatherSource =>
@@ -1683,4 +1739,155 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get farmPlannerNoCrop =>
       'Add a supported crop in your profile to personalize this planner.';
+
+  @override
+  String get locationAccessTitle => 'Use your farm area';
+
+  @override
+  String get locationAccessMessage =>
+      'AgriAI needs foreground location access to show local weather, the crop calendar, and pest guidance. Your approximate location (about 1 km) is sent to AgriAI and Open-Meteo for the forecast. It is not saved to your farmer profile. If you cancel or deny access, planner details will not be loaded.';
+
+  @override
+  String get locationPermissionTitle => 'Location permission needed';
+
+  @override
+  String get locationPermissionMessage =>
+      'Allow location while using AgriAI to load your local farm planner. You can try again whenever you open this feature.';
+
+  @override
+  String get locationPermissionSettingsTitle => 'Allow location in Settings';
+
+  @override
+  String get locationPermissionSettingsMessage =>
+      'Location access was previously blocked. Open AgriAI app settings, allow location while using the app, then return and tap Try again.';
+
+  @override
+  String get locationServicesTitle => 'Turn on device location';
+
+  @override
+  String get locationServicesMessage =>
+      'Device location is turned off. Turn it on to load local planner details. AgriAI will not fetch them if you cancel.';
+
+  @override
+  String get locationCancel => 'Cancel';
+
+  @override
+  String get locationContinue => 'Continue';
+
+  @override
+  String get locationTryAgain => 'Try again';
+
+  @override
+  String get locationEnableGps => 'Turn on location';
+
+  @override
+  String get locationOpenSettings => 'Open app settings';
+
+  @override
+  String get farmReminderPermissionTitle => 'Allow farm reminders';
+
+  @override
+  String get farmReminderPermissionBody =>
+      'AgriAI can remind you about field checks, pest follow-ups, and irrigation at the time you choose. Reminders use your device’s notification sound and vibration settings.';
+
+  @override
+  String get farmReminderLater => 'Later';
+
+  @override
+  String get farmReminderEnable => 'Enable notifications';
+
+  @override
+  String get farmReminderPestCheck => 'Pest check';
+
+  @override
+  String get farmReminderIrrigation => 'Irrigation';
+
+  @override
+  String get farmReminderCustom => 'Other task';
+
+  @override
+  String get farmReminderFieldCheck => 'Field check';
+
+  @override
+  String get farmReminderAdd => 'Add reminder';
+
+  @override
+  String get farmReminderEdit => 'Edit reminder';
+
+  @override
+  String get farmReminderTaskTitle => 'What should you remember?';
+
+  @override
+  String get farmReminderTaskHint => 'e.g. Check leaves for pests';
+
+  @override
+  String get farmReminderTitleRequired => 'Enter a reminder title';
+
+  @override
+  String get farmReminderCategory => 'Task type';
+
+  @override
+  String get farmReminderCrop => 'Crop (optional)';
+
+  @override
+  String get farmReminderLocalOnly =>
+      'Saved on this device. Notifications can appear while AgriAI is closed.';
+
+  @override
+  String get farmReminderChooseFuture =>
+      'Choose a time in the future for this reminder.';
+
+  @override
+  String farmReminderNotificationTitle(String crop) {
+    return '$crop farm reminder';
+  }
+
+  @override
+  String farmReminderNotificationBody(String task) {
+    return 'It’s time to: $task';
+  }
+
+  @override
+  String get farmReminderYourFarm => 'Your farm';
+
+  @override
+  String get farmReminderSaved => 'Reminder saved and notification scheduled.';
+
+  @override
+  String get farmReminderSavedWithoutNotification =>
+      'Reminder saved. Turn on notifications to receive an alert.';
+
+  @override
+  String get farmReminderCalendarTitle => 'Farm reminders';
+
+  @override
+  String get farmReminderNotificationsOn => 'Device notifications are on';
+
+  @override
+  String get farmReminderNotificationsOff =>
+      'Turn on notifications to receive reminders';
+
+  @override
+  String get farmReminderEmptyTitle => 'Plan your next field task';
+
+  @override
+  String get farmReminderEmptyBody =>
+      'Add a reminder for a field check, pest follow-up, or irrigation.';
+
+  @override
+  String get farmReminderCompleted => 'Completed';
+
+  @override
+  String get farmReminderOverdue => 'Due';
+
+  @override
+  String get farmReminderSnooze => 'Move to tomorrow morning';
+
+  @override
+  String get farmReminderDeleteTitle => 'Delete reminder?';
+
+  @override
+  String farmReminderDeleteMessage(String task) {
+    return 'Delete “$task” and its scheduled notification?';
+  }
 }
