@@ -24,6 +24,7 @@ from app.api.routes import router as api_router
 from app.api.auth_routes import router as auth_router
 from app.api.chat_routes import router as chat_router
 from app.api.document_routes import router as document_router
+from app.api.note_routes import router as note_router
 from app.api.deps import (
     get_cnn_service,
     get_soil_service,
@@ -101,13 +102,13 @@ app.include_router(api_router, prefix=settings.API_V1_PREFIX)
 app.include_router(auth_router, prefix=settings.API_V1_PREFIX)
 app.include_router(chat_router, prefix=settings.API_V1_PREFIX)
 app.include_router(document_router, prefix=settings.API_V1_PREFIX)
+app.include_router(note_router, prefix=settings.API_V1_PREFIX)
 
 
 @app.get("/", include_in_schema=False)
 def root():
     """Redirects root URL to interactive Swagger API documentation."""
     return RedirectResponse(url="/docs")
-
 
 if __name__ == "__main__":
     import uvicorn

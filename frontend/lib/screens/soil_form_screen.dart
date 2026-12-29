@@ -6,6 +6,7 @@ import '../constants/theme.dart';
 import '../components/animated_page_content.dart';
 import '../components/crop_selector_dropdown.dart';
 import '../components/agri_adaptive_header.dart';
+import '../components/soil_lab_finder_button.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/display_value_localizer.dart';
 import 'settings_screen.dart';
@@ -109,6 +110,7 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
+      floatingActionButton: const SoilLabFinderButton(),
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
@@ -273,7 +275,7 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
   Widget _buildIntroCard() {
     final l10n = AppLocalizations.of(context)!;
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [AppTheme.primaryDarkGreen, AppTheme.secondaryGreen],
@@ -284,11 +286,12 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
       ),
       child: Row(
         children: [
-          CircleAvatar(
+          const CircleAvatar(
+            radius: 20,
             backgroundColor: Colors.white24,
             child: Icon(Icons.monitor_heart_outlined, color: Colors.white),
           ),
-          SizedBox(width: 14),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -297,14 +300,16 @@ class _SoilFormScreenState extends State<SoilFormScreen> {
                   l10n.soilAssessment,
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 18,
+                    fontSize: 17,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 3),
                 Text(
                   l10n.soilAssessmentDescription,
-                  style: TextStyle(color: Colors.white70, height: 1.35),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white70, height: 1.25),
                 ),
               ],
             ),

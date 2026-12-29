@@ -21,6 +21,7 @@ import '../providers/app_provider.dart';
 import '../services/speech_locale.dart';
 import 'login_screen.dart';
 import 'main_navigation_shell.dart';
+import 'notes_screen.dart';
 import 'registration_screen.dart';
 
 class ChatScreen extends StatefulWidget {
@@ -46,6 +47,7 @@ class _ChatMessage {
     this.warnings = const [],
     this.animateText = false,
     this.createdAt,
+    this.photoBytes = const [],
   });
 
   final String id;
@@ -55,6 +57,7 @@ class _ChatMessage {
   final List<String> warnings;
   final bool animateText;
   final DateTime? createdAt;
+  final List<Uint8List> photoBytes;
 }
 
 String _formatChatTimeline(DateTime? dt, {bool withDate = false}) {
@@ -504,6 +507,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
     _messageController.clear();
     final pendingImages = List<String>.from(_attachedImagesBase64);
+    final pendingPhotoBytes = List<Uint8List>.from(_attachedImageBytes);
     final userMsgId = 'u_${DateTime.now().microsecondsSinceEpoch}';
     setState(() {
       _messages.add(
@@ -512,6 +516,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           text: text,
           isUser: true,
           createdAt: DateTime.now(),
+          photoBytes: pendingPhotoBytes,
         ),
       );
       _attachedImagesBase64.clear();
@@ -1016,6 +1021,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                               key: ValueKey(message.id),
                               message: message,
                               onTextProgress: _scrollToLatest,
+                              onSaveAsNote: message.isUser
+                                  ? () => Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) => NotesScreen(
+                                          initialTranscript: message.text,
+                                          initialPhotos: message.photoBytes,
+                                        ),
+                                      ),
+                                    )
+                                  : null,
                             );
                           },
                         ),
@@ -2274,10 +2289,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 }
 
 class _MessageBubble extends StatefulWidget {
-  const _MessageBubble({super.key, required this.message, this.onTextProgress});
+  const _MessageBubble({
+    super.key,
+    required this.message,
+    this.onTextProgress,
+    this.onSaveAsNote,
+  });
 
   final _ChatMessage message;
   final VoidCallback? onTextProgress;
+  final VoidCallback? onSaveAsNote;
 
   @override
   State<_MessageBubble> createState() => _MessageBubbleState();
@@ -2490,6 +2511,18 @@ class _MessageBubbleState extends State<_MessageBubble>
                         ],
                       ),
               ),
+              if (message.isUser && widget.onSaveAsNote != null)
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton.icon(
+                    onPressed: widget.onSaveAsNote,
+                    icon: const Icon(Icons.bookmark_add_outlined, size: 17),
+                    label: Text(AppLocalizations.of(context)!.notesSaveAs),
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                ),
               if (message.createdAt != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6, left: 4, right: 4),

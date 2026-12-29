@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../components/agri_header_back_button.dart';
 import '../components/auth_language_picker.dart';
 import '../constants/theme.dart';
 import '../l10n/app_localizations.dart';
@@ -153,7 +154,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.authForgotTitle)),
+      appBar: AppBar(
+        leading: const AgriHeaderBackButton(),
+        title: Text(l10n.authForgotTitle),
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),

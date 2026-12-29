@@ -16,6 +16,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonCancel => 'Cancel';
 
   @override
+  String get commonMenu => 'Menu';
+
+  @override
   String get commonNext => 'Next';
 
   @override
@@ -95,6 +98,182 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatSources => 'Knowledge sources';
+
+  @override
+  String get navNotes => 'Field Notes';
+
+  @override
+  String get navMarketPrices => 'Mandi Prices';
+
+  @override
+  String get notesTitle => 'Field Notes';
+
+  @override
+  String get notesSyncNow => 'Sync notes';
+
+  @override
+  String get notesNew => 'New note';
+
+  @override
+  String get notesSaveAs => 'Save as a note';
+
+  @override
+  String get notesSavedToast => 'Note saved on this device.';
+
+  @override
+  String get notesSaveFailed => 'Could not save the note. Please try again.';
+
+  @override
+  String get notesDelete => 'Delete note';
+
+  @override
+  String get notesDeleteConfirm => 'This note and its photos will be removed.';
+
+  @override
+  String get notesEmptyTitle => 'Keep a note from the field';
+
+  @override
+  String get notesEmptyBody =>
+      'Speak or write what you noticed, and add a photo when it helps.';
+
+  @override
+  String get notesSynced => 'Notes are synced to your account.';
+
+  @override
+  String get notesSyncPending => 'Saved on this device. Waiting to sync.';
+
+  @override
+  String get notesEdit => 'Edit note';
+
+  @override
+  String get notesTitleField => 'Note title';
+
+  @override
+  String get notesTitleHint => 'For example, spots on wheat leaves';
+
+  @override
+  String get notesTranscriptField => 'What did you notice?';
+
+  @override
+  String get notesTranscriptHint =>
+      'Describe the crop, symptoms, or field conditions.';
+
+  @override
+  String get notesSpeechUnavailable =>
+      'Voice typing is unavailable on this device.';
+
+  @override
+  String get notesSpeak => 'Add by speaking';
+
+  @override
+  String get notesStopSpeaking => 'Stop listening';
+
+  @override
+  String get notesTakePhoto => 'Take photo';
+
+  @override
+  String get notesChoosePhoto => 'Choose photo';
+
+  @override
+  String get notesPhotoFailed => 'Could not load that photo. Please try again.';
+
+  @override
+  String get notesPhotoTitle => 'Photo';
+
+  @override
+  String get notesPhotoDownload => 'Save to device';
+
+  @override
+  String get notesPhotoSaved => 'Image saved to your gallery.';
+
+  @override
+  String get notesPhotoSaveFailed =>
+      'Could not save the image. Please try again.';
+
+  @override
+  String get notesPrivateHint =>
+      'Your notes and photos are visible only to your signed-in account.';
+
+  @override
+  String get marketPricesTitle => 'Mandi Prices';
+
+  @override
+  String get marketPricesSubtitle => 'Check recent crop prices at markets';
+
+  @override
+  String get marketPricesSearch => 'Search crop, market, or district';
+
+  @override
+  String get marketPricesLoading => 'Loading market prices…';
+
+  @override
+  String get marketPricesError =>
+      'Market prices could not be loaded. Check your connection and try again.';
+
+  @override
+  String get marketPricesEmpty => 'No market prices are available right now.';
+
+  @override
+  String get marketPricesNoMatches => 'No prices match your search.';
+
+  @override
+  String get marketPricesRefresh => 'Refresh prices';
+
+  @override
+  String get marketPricesUpdated => 'Updated';
+
+  @override
+  String get marketPricesModal => 'Modal price';
+
+  @override
+  String get marketPricesRange => 'Min–max';
+
+  @override
+  String get marketPricesDate => 'Price date';
+
+  @override
+  String get marketPricesRetry => 'Try again';
+
+  @override
+  String get marketPricesSource => 'Public market prices from Farmer.in';
+
+  @override
+  String get soilLabFindButton => 'Find soil lab';
+
+  @override
+  String get soilLabTitle => 'Soil testing laboratories';
+
+  @override
+  String get soilLabSearchHint => 'Search by lab, city, or district';
+
+  @override
+  String get soilLabAllGujarat => 'All Gujarat';
+
+  @override
+  String get soilLabLoadFailed => 'Could not load the laboratory directory.';
+
+  @override
+  String get soilLabNoDistrictMatch =>
+      'No laboratory was found in your saved district. Choose All Gujarat to view more.';
+
+  @override
+  String get soilLabNoResults => 'No laboratories match this search.';
+
+  @override
+  String get soilLabVerifyNotice =>
+      'Directory details may change. Please confirm before travelling.';
+
+  @override
+  String get soilLabPincode => 'PIN';
+
+  @override
+  String get soilLabPhone => 'Phone';
+
+  @override
+  String get soilLabCopyLocation => 'Copy location';
+
+  @override
+  String get soilLabLocationCopied => 'Location copied';
 
   @override
   String get navHistory => 'History';
@@ -1181,6 +1360,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cropRecognizedConditions => 'Recognized Pathologies & Conditions:';
 
   @override
+  String get cropDescriptionGuava =>
+      'A valuable fruit crop that can be affected by rust, fungal infection, anthracnose, algal leaf spot, and nutrient deficiencies.';
+
+  @override
+  String get cropDescriptionPapaya =>
+      'A fast-growing tropical fruit crop that can be affected by Cercospora and anthracnose, bacterial leaf spot, black spot, leaf curl, mosaic, and nutrient deficiencies.';
+
+  @override
+  String get cropDescriptionBrinjal =>
+      'A widely grown vegetable crop that can be affected by leaf spot, leaf curl, little leaf, mosaic, wilt, pest damage, and nutrient deficiencies.';
+
+  @override
+  String get cropDescriptionCastor =>
+      'An important oilseed crop that can be affected by wilt, Alternaria and bacterial leaf blight, Cercospora leaf spot, pests, and potassium deficiency.';
+
+  @override
+  String get cropDescriptionCumin =>
+      'A valuable spice crop that can be affected by wilt, powdery mildew, Alternaria blight, and insect damage.';
+
+  @override
   String get languageChooseTitle => 'Choose Language';
 
   @override
@@ -1676,6 +1875,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get farmPlannerWeatherUpdated => 'Updated';
 
   @override
+  String get farmPlannerSavedDataNotice =>
+      'Showing saved planner details. Tap refresh to check for updates.';
+
+  @override
   String get farmPlannerWeatherNow => 'Current conditions';
 
   @override
@@ -1695,6 +1898,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get farmPlannerWeatherHumidity => 'Humidity';
+
+  @override
+  String get farmPlannerWeatherFeelsLike => 'Feels like';
 
   @override
   String get farmPlannerCopySource => 'Copy source link';
@@ -1815,10 +2021,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get farmReminderEdit => 'Edit reminder';
 
   @override
-  String get farmReminderTaskTitle => 'What should you remember?';
+  String get farmReminderTaskTitle => 'Reminder';
 
   @override
-  String get farmReminderTaskHint => 'e.g. Check leaves for pests';
+  String get farmReminderTaskHint => 'e.g. Check leaves';
 
   @override
   String get farmReminderTitleRequired => 'Enter a reminder title';
@@ -1858,6 +2064,30 @@ class AppLocalizationsEn extends AppLocalizations {
       'Reminder saved. Turn on notifications to receive an alert.';
 
   @override
+  String get farmReminderOneDayBefore => 'Remind me one day before';
+
+  @override
+  String get farmReminderOneDayBeforeHint =>
+      'Get one extra alert a day earlier.';
+
+  @override
+  String farmReminderDayBeforeBody(String task) {
+    return 'Tomorrow: $task';
+  }
+
+  @override
+  String get farmReminderPermissionDenied =>
+      'Notifications are still off. Allow AgriAI notifications in app settings.';
+
+  @override
+  String get farmReminderPermissionFailed =>
+      'Could not enable notifications. Please try again from app settings.';
+
+  @override
+  String get farmReminderScheduleFailed =>
+      'Reminder saved, but its alert could not be scheduled. Check notification settings and try again.';
+
+  @override
   String get farmReminderCalendarTitle => 'Farm reminders';
 
   @override
@@ -1890,4 +2120,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String farmReminderDeleteMessage(String task) {
     return 'Delete “$task” and its scheduled notification?';
   }
+
+  @override
+  String get farmPlannerLocationUnavailable =>
+      'AgriAI could not get a location fix. Check that Location and Wi-Fi are on, then try again.';
 }

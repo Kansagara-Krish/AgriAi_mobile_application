@@ -2,6 +2,8 @@ package com.agriai.app.frontend
 
 import android.Manifest
 import android.content.Context
+import android.provider.MediaStore
+import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
@@ -15,6 +17,7 @@ import android.provider.Settings
 import android.net.Uri
 import android.speech.tts.TextToSpeech
 import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -25,6 +28,7 @@ import android.os.Handler
 class MainActivity : FlutterActivity(), TextToSpeech.OnInitListener {
     private val channelName = "com.agriai/tts"
     private val locationChannelName = "com.agriai/location"
+    private val mediaChannelName = "com.agriai/media"
     private val locationPermissionRequestCode = 9021
     private var tts: TextToSpeech? = null
     private var isTtsReady = false
@@ -72,12 +76,58 @@ class MainActivity : FlutterActivity(), TextToSpeech.OnInitListener {
                 }
             }
 
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, mediaChannelName)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "saveImageToGallery" -> {
+                        val bytes = call.argument<ByteArray>("bytes")
+                        val fileName = call.argument<String>("fileName")
+                        val mimeType = call.argument<String>("mimeType") ?: "image/jpeg"
+                        if (bytes == null || bytes.isEmpty() || fileName.isNullOrBlank()) {
+                            result.error("invalid_image", "Image data is missing.", null)
+                            return@setMethodCallHandler
+                        }
+                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                            result.error("unsupported_android", "Saving to the gallery requires Android 10 or newer.", null)
+                            return@setMethodCallHandler
+                        }
+                        val values = ContentValues().apply {
+                            put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
+                            put(MediaStore.Images.Media.MIME_TYPE, mimeType)
+                            put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/AgriAI")
+                            put(MediaStore.Images.Media.IS_PENDING, 1)
+                        }
+                        val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                        if (uri == null) {
+                            result.error("gallery_insert_failed", "Could not create a gallery image.", null)
+                            return@setMethodCallHandler
+                        }
+                        try {
+                            val output = contentResolver.openOutputStream(uri)
+                                ?: throw IllegalStateException("Could not open gallery image.")
+                            output.use { it.write(bytes) }
+                            contentResolver.update(uri, ContentValues().apply {
+                                put(MediaStore.Images.Media.IS_PENDING, 0)
+                            }, null, null)
+                            result.success(uri.toString())
+                        } catch (error: Exception) {
+                            contentResolver.delete(uri, null, null)
+                            result.error("gallery_write_failed", error.message, null)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, locationChannelName)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "permissionStatus" -> result.success(locationPermissionStatus())
                     "requestPermission" -> requestLocationPermission(result)
                     "isLocationEnabled" -> result.success(isLocationEnabled())
+                    "areNotificationsEnabled" -> result.success(
+                        NotificationManagerCompat.from(this).areNotificationsEnabled()
+                    )
                     "openLocationSettings" -> {
                         try {
                             startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
@@ -89,6 +139,21 @@ class MainActivity : FlutterActivity(), TextToSpeech.OnInitListener {
                     "openAppSettings" -> {
                         try {
                             startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+                            result.success(true)
+                        } catch (_: Exception) {
+                            result.success(false)
+                        }
+                    }
+                    "openNotificationSettings" -> {
+                        try {
+                            val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                            } else {
+                                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    Uri.fromParts("package", packageName, null))
+                            }
+                            startActivity(intent)
                             result.success(true)
                         } catch (_: Exception) {
                             result.success(false)
@@ -155,11 +220,47 @@ class MainActivity : FlutterActivity(), TextToSpeech.OnInitListener {
             return
         }
         val manager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
-        val provider = if (manager.isProviderEnabled(LocationManager.GPS_PROVIDER)) LocationManager.GPS_PROVIDER else LocationManager.NETWORK_PROVIDER
+        val providers = listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)
+            .filter { provider ->
+                try { manager.isProviderEnabled(provider) } catch (_: Exception) { false }
+            }
+        if (providers.isEmpty()) {
+            result.error("location_services_disabled", "Turn on device location to continue.", null)
+            return
+        }
+
+        fun latestKnownLocation(): Location? = providers.mapNotNull { provider ->
+            try { manager.getLastKnownLocation(provider) } catch (_: SecurityException) { null }
+        }.maxByOrNull { it.time }
+
+        val recentLocation = latestKnownLocation()?.takeIf {
+            System.currentTimeMillis() - it.time < 2 * 60 * 1000
+        }
+        if (recentLocation != null) {
+            resolveLocationLabel(recentLocation, result)
+            return
+        }
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            manager.getCurrentLocation(provider, null, mainExecutor) { location ->
-                if (location == null) result.error("location_unavailable", "Could not determine the current location.", null)
-                else resolveLocationLabel(location, result)
+            val completed = java.util.concurrent.atomic.AtomicBoolean(false)
+            val handler = Handler(Looper.getMainLooper())
+            val finish: (Location?) -> Unit = { location ->
+                if (completed.compareAndSet(false, true)) {
+                    handler.removeCallbacksAndMessages(null)
+                    val fallback = location ?: latestKnownLocation()?.takeIf {
+                        System.currentTimeMillis() - it.time < 10 * 60 * 1000
+                    }
+                    if (fallback == null) result.error("location_unavailable", "Could not determine the current location. Check Location and Wi-Fi, then try again.", null)
+                    else resolveLocationLabel(fallback, result)
+                }
+            }
+            handler.postDelayed({ finish(null) }, 15_000)
+            providers.forEach { provider ->
+                try {
+                    manager.getCurrentLocation(provider, null, mainExecutor) { location ->
+                        if (location != null) finish(location)
+                    }
+                } catch (_: SecurityException) { }
             }
         } else {
             val listener = object : LocationListener {
@@ -172,7 +273,10 @@ class MainActivity : FlutterActivity(), TextToSpeech.OnInitListener {
                 override fun onProviderEnabled(provider: String) {}
                 override fun onProviderDisabled(provider: String) {}
             }
-            manager.requestSingleUpdate(provider, listener, Looper.getMainLooper())
+            providers.forEach { provider ->
+                try { manager.requestSingleUpdate(provider, listener, Looper.getMainLooper()) }
+                catch (_: SecurityException) { }
+            }
         }
     }
 

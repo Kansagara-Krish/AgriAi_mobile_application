@@ -16,6 +16,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get commonCancel => 'रद्द करें';
 
   @override
+  String get commonMenu => 'मेनू';
+
+  @override
   String get commonNext => 'आगे बढ़ें';
 
   @override
@@ -94,6 +97,181 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get chatSources => 'ज्ञान के स्रोत';
+
+  @override
+  String get navNotes => 'खेत की नोट्स';
+
+  @override
+  String get navMarketPrices => 'मंडी भाव';
+
+  @override
+  String get notesTitle => 'खेत की नोट्स';
+
+  @override
+  String get notesSyncNow => 'नोट्स सिंक करें';
+
+  @override
+  String get notesNew => 'नई नोट';
+
+  @override
+  String get notesSaveAs => 'नोट के रूप में सहेजें';
+
+  @override
+  String get notesSavedToast => 'नोट इस डिवाइस पर सुरक्षित है।';
+
+  @override
+  String get notesSaveFailed => 'नोट सुरक्षित नहीं हो सका। फिर कोशिश करें।';
+
+  @override
+  String get notesDelete => 'नोट हटाएं';
+
+  @override
+  String get notesDeleteConfirm => 'यह नोट और इसकी तस्वीरें हट जाएंगी।';
+
+  @override
+  String get notesEmptyTitle => 'अभी कोई नोट नहीं';
+
+  @override
+  String get notesEmptyBody =>
+      'खेत में देखी गई बात बोलें या लिखें, और जरूरत हो तो फोटो जोड़ें।';
+
+  @override
+  String get notesSynced => 'नोट आपके खाते में सिंक हो गए।';
+
+  @override
+  String get notesSyncPending =>
+      'इस डिवाइस पर सुरक्षित। कनेक्शन मिलने पर सिंक होंगे।';
+
+  @override
+  String get notesEdit => 'नोट संपादित करें';
+
+  @override
+  String get notesTitleField => 'नोट का शीर्षक';
+
+  @override
+  String get notesTitleHint => 'उदाहरण: गेहूं के पत्तों पर धब्बे';
+
+  @override
+  String get notesTranscriptField => 'आपने क्या देखा?';
+
+  @override
+  String get notesTranscriptHint => 'फसल, लक्षण या खेत की स्थिति बताएं।';
+
+  @override
+  String get notesSpeechUnavailable =>
+      'इस डिवाइस पर आवाज़ से लिखना उपलब्ध नहीं है।';
+
+  @override
+  String get notesSpeak => 'बोलकर नोट जोड़ें';
+
+  @override
+  String get notesStopSpeaking => 'सुनना बंद करें';
+
+  @override
+  String get notesTakePhoto => 'फोटो लें';
+
+  @override
+  String get notesChoosePhoto => 'फोटो चुनें';
+
+  @override
+  String get notesPhotoFailed => 'फोटो लोड नहीं हुई। फिर कोशिश करें।';
+
+  @override
+  String get notesPhotoTitle => 'फ़ोटो';
+
+  @override
+  String get notesPhotoDownload => 'डिवाइस में सेव करें';
+
+  @override
+  String get notesPhotoSaved => 'फ़ोटो आपकी गैलरी में सेव हो गई।';
+
+  @override
+  String get notesPhotoSaveFailed => 'फ़ोटो सेव नहीं हो सकी। फिर कोशिश करें।';
+
+  @override
+  String get notesPrivateHint =>
+      'आपके नोट और तस्वीरें केवल आपके खाते में दिखेंगी।';
+
+  @override
+  String get marketPricesTitle => 'मंडी भाव';
+
+  @override
+  String get marketPricesSubtitle => 'मंडियों में फसल के ताज़ा भाव देखें';
+
+  @override
+  String get marketPricesSearch => 'फसल, मंडी या जिले से खोजें';
+
+  @override
+  String get marketPricesLoading => 'मंडी भाव लोड हो रहे हैं…';
+
+  @override
+  String get marketPricesError =>
+      'मंडी भाव नहीं मिल सके। इंटरनेट जांचकर फिर कोशिश करें।';
+
+  @override
+  String get marketPricesEmpty => 'अभी मंडी भाव उपलब्ध नहीं हैं।';
+
+  @override
+  String get marketPricesNoMatches => 'आपकी खोज से कोई भाव नहीं मिला।';
+
+  @override
+  String get marketPricesRefresh => 'भाव अपडेट करें';
+
+  @override
+  String get marketPricesUpdated => 'अपडेट';
+
+  @override
+  String get marketPricesModal => 'मॉडल भाव';
+
+  @override
+  String get marketPricesRange => 'न्यूनतम–अधिकतम';
+
+  @override
+  String get marketPricesDate => 'भाव की तारीख';
+
+  @override
+  String get marketPricesRetry => 'फिर कोशिश करें';
+
+  @override
+  String get marketPricesSource => 'सार्वजनिक मंडी भाव Farmer.in से';
+
+  @override
+  String get soilLabFindButton => 'मिट्टी जांच केंद्र खोजें';
+
+  @override
+  String get soilLabTitle => 'मिट्टी जांच प्रयोगशालाएं';
+
+  @override
+  String get soilLabSearchHint => 'लैब, शहर या जिले से खोजें';
+
+  @override
+  String get soilLabAllGujarat => 'पूरा गुजरात';
+
+  @override
+  String get soilLabLoadFailed => 'प्रयोगशालाओं की सूची लोड नहीं हो सकी।';
+
+  @override
+  String get soilLabNoDistrictMatch =>
+      'आपके सेव किए जिले में कोई लैब नहीं मिली। अधिक देखने के लिए पूरा गुजरात चुनें।';
+
+  @override
+  String get soilLabNoResults => 'इस खोज से कोई लैब नहीं मिली।';
+
+  @override
+  String get soilLabVerifyNotice =>
+      'सूची में दी जानकारी बदल सकती है। जाने से पहले पुष्टि करें।';
+
+  @override
+  String get soilLabPincode => 'पिन';
+
+  @override
+  String get soilLabPhone => 'फोन';
+
+  @override
+  String get soilLabCopyLocation => 'स्थान कॉपी करें';
+
+  @override
+  String get soilLabLocationCopied => 'स्थान कॉपी हो गया';
 
   @override
   String get navHistory => 'इतिहास';
@@ -1177,6 +1355,26 @@ class AppLocalizationsHi extends AppLocalizations {
   String get cropRecognizedConditions => 'पहचाने गए रोग और स्थितियाँ:';
 
   @override
+  String get cropDescriptionGuava =>
+      'एक मूल्यवान फल फसल, जिसमें रतुआ, फफूंद संक्रमण, एन्थ्रेक्नोज़, शैवाल पत्ती धब्बा और पोषक तत्वों की कमी हो सकती है।';
+
+  @override
+  String get cropDescriptionPapaya =>
+      'तेज़ी से बढ़ने वाली उष्णकटिबंधीय फल फसल, जिसमें सर्कोस्पोरा और एन्थ्रेक्नोज़, जीवाणु पत्ती धब्बा, काला धब्बा, पत्ती मुड़ना, मोज़ेक और पोषक तत्वों की कमी हो सकती है।';
+
+  @override
+  String get cropDescriptionBrinjal =>
+      'व्यापक रूप से उगाई जाने वाली सब्ज़ी फसल, जिसमें पत्ती धब्बा, पत्ती मुड़ना, छोटी पत्ती, मोज़ेक, मुरझाना, कीट नुकसान और पोषक तत्वों की कमी हो सकती है।';
+
+  @override
+  String get cropDescriptionCastor =>
+      'एक प्रमुख तिलहन फसल, जिसमें मुरझाना, अल्टरनेरिया और जीवाणु पत्ती झुलसा, सर्कोस्पोरा पत्ती धब्बा, कीट और पोटैशियम की कमी हो सकती है।';
+
+  @override
+  String get cropDescriptionCumin =>
+      'एक मूल्यवान मसाला फसल, जिसमें मुरझाना, चूर्णिल आसिता, अल्टरनेरिया झुलसा और कीट नुकसान हो सकता है।';
+
+  @override
   String get languageChooseTitle => 'भाषा चुनें';
 
   @override
@@ -1671,6 +1869,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get farmPlannerWeatherUpdated => 'अपडेट';
 
   @override
+  String get farmPlannerSavedDataNotice =>
+      'सहेजी गई खेती की जानकारी दिखाई जा रही है। नई जानकारी के लिए रिफ़्रेश करें।';
+
+  @override
   String get farmPlannerWeatherNow => 'अभी की स्थिति';
 
   @override
@@ -1690,6 +1892,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get farmPlannerWeatherHumidity => 'नमी';
+
+  @override
+  String get farmPlannerWeatherFeelsLike => 'महसूस होने वाला तापमान';
 
   @override
   String get farmPlannerCopySource => 'स्रोत लिंक कॉपी करें';
@@ -1811,10 +2016,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get farmReminderEdit => 'रिमाइंडर बदलें';
 
   @override
-  String get farmReminderTaskTitle => 'क्या याद रखना है?';
+  String get farmReminderTaskTitle => 'याद रखने का काम';
 
   @override
-  String get farmReminderTaskHint => 'जैसे: पत्तों पर कीट जाँचें';
+  String get farmReminderTaskHint => 'जैसे: पत्ते जाँचें';
 
   @override
   String get farmReminderTitleRequired => 'रिमाइंडर का शीर्षक लिखें';
@@ -1853,6 +2058,30 @@ class AppLocalizationsHi extends AppLocalizations {
       'रिमाइंडर सहेजा गया। सूचना पाने के लिए नोटिफ़िकेशन चालू करें।';
 
   @override
+  String get farmReminderOneDayBefore => 'एक दिन पहले याद दिलाएँ';
+
+  @override
+  String get farmReminderOneDayBeforeHint =>
+      'एक दिन पहले एक अतिरिक्त सूचना मिलेगी।';
+
+  @override
+  String farmReminderDayBeforeBody(String task) {
+    return 'कल: $task';
+  }
+
+  @override
+  String get farmReminderPermissionDenied =>
+      'सूचनाएँ अभी बंद हैं। ऐप सेटिंग में AgriAI के लिए सूचनाएँ चालू करें।';
+
+  @override
+  String get farmReminderPermissionFailed =>
+      'सूचनाएँ चालू नहीं हो सकीं। ऐप सेटिंग से फिर प्रयास करें।';
+
+  @override
+  String get farmReminderScheduleFailed =>
+      'रिमाइंडर सहेजा गया, लेकिन सूचना तय नहीं हो सकी। नोटिफ़िकेशन सेटिंग जाँचकर फिर प्रयास करें।';
+
+  @override
   String get farmReminderCalendarTitle => 'खेत के रिमाइंडर';
 
   @override
@@ -1885,4 +2114,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String farmReminderDeleteMessage(String task) {
     return '“$task” और उसकी तय सूचना हटाएँ?';
   }
+
+  @override
+  String get farmPlannerLocationUnavailable =>
+      'AgriAI को स्थान नहीं मिल पाया। जाँचें कि लोकेशन और Wi-Fi चालू हैं, फिर दोबारा कोशिश करें।';
 }

@@ -69,17 +69,18 @@ class _HistoryScreenState extends State<HistoryScreen>
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
-          AgriAdaptiveSliverHeader(
-            actions: [
-              IconButton(
-                icon: const Icon(Icons.refresh, color: Colors.white),
-                tooltip: l10n.historyRefreshRecords,
-                onPressed: () => provider.fetchHistory(
-                  crop: _selectedCrop == 'All' ? null : _selectedCrop,
+          if (!inShell)
+            AgriAdaptiveSliverHeader(
+              actions: [
+                IconButton(
+                  icon: const Icon(Icons.refresh, color: Colors.white),
+                  tooltip: l10n.historyRefreshRecords,
+                  onPressed: () => provider.fetchHistory(
+                    crop: _selectedCrop == 'All' ? null : _selectedCrop,
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.all(12.0),
@@ -210,38 +211,16 @@ class _HistoryScreenState extends State<HistoryScreen>
                                 size: 20,
                               ),
                               onPressed: () async {
-                                final controller = TextEditingController(
-                                  text: item.customName ?? '',
-                                );
                                 final newName = await showDialog<String>(
                                   context: context,
-                                  builder: (ctx) => AlertDialog(
-                                    title: Text(l10n.historyRenameTitle),
-                                    content: TextField(
-                                      controller: controller,
-                                      autofocus: true,
-                                      maxLength: 120,
-                                      decoration: InputDecoration(
-                                        hintText: l10n.historyRenameHint,
-                                        border: const OutlineInputBorder(),
-                                      ),
-                                    ),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () =>
-                                            Navigator.of(ctx).pop(),
-                                        child: Text(l10n.commonCancel),
-                                      ),
-                                      FilledButton(
-                                        onPressed: () =>
-                                            Navigator.of(ctx)
-                                                .pop(controller.text.trim()),
-                                        child: Text(l10n.commonSave),
-                                      ),
-                                    ],
+                                  builder: (_) => _HistoryRenameDialog(
+                                    initialValue: item.customName ?? '',
+                                    title: l10n.historyRenameTitle,
+                                    hint: l10n.historyRenameHint,
+                                    cancelLabel: l10n.commonCancel,
+                                    saveLabel: l10n.commonSave,
                                   ),
                                 );
-                                controller.dispose();
                                 if (newName != null && mounted) {
                                   await provider.renameRecord(
                                     item.sampleId,
@@ -296,4 +275,63 @@ class _HistoryScreenState extends State<HistoryScreen>
           : const AgriFloatingBottomBar(currentIndex: 3),
     );
   }
+}
+
+class _HistoryRenameDialog extends StatefulWidget {
+  const _HistoryRenameDialog({
+    required this.initialValue,
+    required this.title,
+    required this.hint,
+    required this.cancelLabel,
+    required this.saveLabel,
+  });
+
+  final String initialValue;
+  final String title;
+  final String hint;
+  final String cancelLabel;
+  final String saveLabel;
+
+  @override
+  State<_HistoryRenameDialog> createState() => _HistoryRenameDialogState();
+}
+
+class _HistoryRenameDialogState extends State<_HistoryRenameDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialValue);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.title),
+    content: TextField(
+      controller: _controller,
+      autofocus: true,
+      maxLength: 120,
+      decoration: InputDecoration(
+        hintText: widget.hint,
+        border: const OutlineInputBorder(),
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: Text(widget.cancelLabel),
+      ),
+      FilledButton(
+        onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
+        child: Text(widget.saveLabel),
+      ),
+    ],
+  );
 }

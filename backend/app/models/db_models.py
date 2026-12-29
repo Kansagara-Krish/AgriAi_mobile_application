@@ -243,3 +243,21 @@ class ChatMessage(Base):
                 else f"{self.created_at.isoformat()}Z"
             ) if self.created_at else None
         }
+
+
+class VoiceNoteRecord(Base):
+    """Private, account-owned voice note metadata for SQLite-backed deployments."""
+    __tablename__ = "voice_notes"
+    __table_args__ = (
+        Index("ix_voice_notes_owner_updated", "owner_id", "updated_at"),
+    )
+
+    note_id = Column(String(36), primary_key=True)
+    owner_id = Column(String(80), nullable=False, index=True)
+    title = Column(String(160), nullable=False)
+    transcript = Column(Text, nullable=False, default="")
+    language = Column(String(8), nullable=False, default="en")
+    created_at = Column(String(40), nullable=False)
+    updated_at = Column(String(40), nullable=False)
+    photo_ids_json = Column(Text, nullable=False, default="[]")
+    is_deleted = Column(Boolean, nullable=False, default=False)

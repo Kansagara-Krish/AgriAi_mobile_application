@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../components/agri_header_back_button.dart';
 import '../providers/app_provider.dart';
 import '../constants/theme.dart';
 import '../models/diagnostic_models.dart';
@@ -37,7 +38,10 @@ class DiseaseResultScreen extends StatelessWidget {
     final isDark = AppTheme.isDark(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.diseaseResultTitleScreen)),
+      appBar: AppBar(
+        leading: const AgriHeaderBackButton(),
+        title: Text(l10n.diseaseResultTitleScreen),
+      ),
       body: AnimatedPageContent(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),

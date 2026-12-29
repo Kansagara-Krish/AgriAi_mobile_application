@@ -7,6 +7,7 @@ import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../models/farm_reminder.dart';
+import 'device_location_service.dart';
 
 class FarmReminderService {
   FarmReminderService._();
@@ -36,6 +37,13 @@ class FarmReminderService {
   }
 
   Future<bool> notificationsAllowed() async {
+    // Read Android's current app-level notification setting directly so
+    // returning from Settings immediately updates the reminder UI.
+    try {
+      return await DeviceLocationService().areNotificationsEnabled();
+    } catch (_) {
+      // Keep the notifications plugin check as a fallback.
+    }
     await initialize();
     final android = _notifications
         .resolvePlatformSpecificImplementation<
@@ -84,6 +92,7 @@ class FarmReminderService {
     required FarmReminder reminder,
     required String notificationTitle,
     required String notificationBody,
+    required String dayBeforeBody,
   }) async {
     await initialize();
     if (reminder.completed ||
@@ -92,9 +101,8 @@ class FarmReminderService {
       await cancel(reminder.id);
       return;
     }
-    final id = reminder.id.hashCode & 0x7fffffff;
     await _notifications.zonedSchedule(
-      id,
+      _notificationId(reminder.id, 'due'),
       notificationTitle,
       notificationBody,
       tz.TZDateTime.from(reminder.scheduledAt, tz.local),
@@ -114,10 +122,46 @@ class FarmReminderService {
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       payload: reminder.id,
     );
+    final dayBefore = reminder.scheduledAt.subtract(const Duration(days: 1));
+    if (reminder.remindOneDayBefore && dayBefore.isAfter(DateTime.now())) {
+      await _notifications.zonedSchedule(
+        _notificationId(reminder.id, 'day-before'),
+        notificationTitle,
+        dayBeforeBody,
+        tz.TZDateTime.from(dayBefore, tz.local),
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            _channelId,
+            'Farm reminders',
+            channelDescription: 'Crop tasks and field reminders you schedule.',
+            importance: Importance.high,
+            priority: Priority.high,
+            playSound: true,
+            enableVibration: true,
+            visibility: NotificationVisibility.private,
+            category: AndroidNotificationCategory.reminder,
+          ),
+        ),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: '${reminder.id}:day-before',
+      );
+    } else {
+      await _notifications.cancel(_notificationId(reminder.id, 'day-before'));
+    }
   }
 
   Future<void> cancel(String reminderId) async {
     await initialize();
-    await _notifications.cancel(reminderId.hashCode & 0x7fffffff);
+    await _notifications.cancel(_notificationId(reminderId, 'due'));
+    await _notifications.cancel(_notificationId(reminderId, 'day-before'));
+  }
+
+  int _notificationId(String reminderId, String kind) {
+    var hash = 0x811c9dc5;
+    for (final byte in utf8.encode('$reminderId:$kind')) {
+      hash ^= byte;
+      hash = (hash * 0x01000193) & 0x7fffffff;
+    }
+    return hash == 0 ? 1 : hash;
   }
 }

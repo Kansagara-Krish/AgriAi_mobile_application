@@ -297,7 +297,8 @@ String localizedDiagnosis(String value, AppLocalizations l10n) {
       'powdery mildew' => 'Powdery mildew',
       'algal leaf spot' => 'Algal leaf spot',
       'anthrecnose' => 'Anthracnose',
-      'anthracnose cercospora' => 'Anthracnose / Cercospora leaf spot',
+      'anthracnose cercospora' ||
+      'anthracnose / cercospora' => 'Anthracnose / Cercospora leaf spot',
       'fungal infection' => 'Fungal infection',
       'phosphorus' => 'Phosphorus deficiency',
       'bacterial leaf spot' => 'Bacterial leaf spot',
@@ -339,7 +340,8 @@ String localizedDiagnosis(String value, AppLocalizations l10n) {
     'powdery mildew' => l10n.displayDiseasePowderyMildew,
     'algal leaf spot' => l10n.displayDiseaseAlgalSpot,
     'anthrecnose' || 'anthracnose' => l10n.displayDiseaseAnthracnose,
-    'anthracnose cercospora' => l10n.displayDiseaseAnthracnoseCercospora,
+    'anthracnose cercospora' ||
+    'anthracnose / cercospora' => l10n.displayDiseaseAnthracnoseCercospora,
     'fungal infection' => l10n.displayDiseaseFungalInfection,
     'phosphorus' ||
     'phosphorus deficiency' => l10n.displayDiseasePhosphorusDeficiency,

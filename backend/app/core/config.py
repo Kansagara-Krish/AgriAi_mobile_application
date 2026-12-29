@@ -63,6 +63,7 @@ class Settings(BaseSettings):
     CHROMA_PATH: Path = BASE_DIR / "data" / "chroma"
     FAISS_PATH: Path = BASE_DIR / "data" / "faiss"
     DOCUMENTS_DIR: Path = BASE_DIR / "data" / "documents"
+    NOTES_MEDIA_DIR: Path = DATA_DIR / "notes-media"
 
     # AI Models
     EMBEDDING_MODEL: str = "Horizon-Labs/multilingual-embedding-small"
@@ -101,3 +102,4 @@ settings.DATA_DIR.mkdir(parents=True, exist_ok=True)
 settings.CHROMA_PATH.mkdir(parents=True, exist_ok=True)
 settings.FAISS_PATH.mkdir(parents=True, exist_ok=True)
 settings.DOCUMENTS_DIR.mkdir(parents=True, exist_ok=True)
+settings.NOTES_MEDIA_DIR.mkdir(parents=True, exist_ok=True)

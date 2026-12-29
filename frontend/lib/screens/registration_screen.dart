@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../components/agri_header_back_button.dart';
 import '../components/auth_visuals.dart';
 import '../constants/theme.dart';
 import '../l10n/app_localizations.dart';
@@ -90,15 +91,15 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         MaterialPageRoute(builder: (_) => const LoginScreen()),
         (_) => false,
       );
-      final confirmationSent = registration['whatsapp_confirmation_sent'] == true;
+      final confirmationSent =
+          registration['whatsapp_confirmation_sent'] == true;
       final successMessage = confirmationSent
           ? l10n.authRegistrationSuccessWhatsapp
           : _whatsappOptIn
-              ? l10n.authRegistrationSuccessWhatsAppPending
-              : l10n.authRegistrationSuccess;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(successMessage)),
-      );
+          ? l10n.authRegistrationSuccessWhatsAppPending
+          : l10n.authRegistrationSuccess;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(successMessage)));
     } on AuthException catch (error) {
       if (!mounted) return;
       setState(() {
@@ -145,13 +146,14 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const AgriHeaderBackButton(),
         title: Text(l10n.authRegisterTitle),
         actions: [
           IconButton(
             tooltip: l10n.settingsScreenTitle,
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const SettingsScreen()),
-            ),
+            onPressed: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
             icon: const Icon(Icons.settings_outlined),
           ),
         ],
@@ -234,7 +236,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                   contentPadding: EdgeInsets.zero,
                   value: _whatsappOptIn,
                   controlAffinity: ListTileControlAffinity.leading,
-                  onChanged: (value) => setState(() => _whatsappOptIn = value ?? false),
+                  onChanged: (value) =>
+                      setState(() => _whatsappOptIn = value ?? false),
                   title: Text(
                     l10n.authWhatsappOptIn,
                     style: Theme.of(context).textTheme.bodySmall,

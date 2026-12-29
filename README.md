@@ -54,6 +54,16 @@ Supported crops include **Guava**, **Papaya**, **Brinjal**, **Castor**, and **Cu
 - Delivery uses Android's inexact, battery-aware scheduling. Battery saver and manufacturer background limits can delay alerts; a force-stopped app may not deliver them until it is opened again.
 - This release schedules farmer-created reminders. It does not send live weather or pest alerts while the app is closed; that requires a remote push service and server-side alert setup.
 
+
+### 9. Farmer Field Notes
+- Farmers can create private notes with speech-to-text descriptions in the selected app language and attach photos.
+- Notes are saved on the device first and sync to the signed-in farmer account when a connection is available. Each farmer can access only their own notes.
+- Titles are suggested from the transcript and can be edited. Notes keep the transcript and photos, not audio recordings.
+
+### 10. Mandi Prices and Soil Test Labs
+- **Mandi prices:** the Farmer Market Prices page fetches the public Farmer.in feed, supports refresh and search, and shows available crop, market, variety, date, and price fields.
+- **Soil test labs:** a small animated finder on Soil Test and Advisory reads the included Gujarat lab directory and filters by the farmer's saved district. Farmers can switch to all Gujarat or search the directory.
+- The lab directory contains district and address information, so the finder presents district matches rather than claiming live GPS-distance ranking. Farmers are asked to confirm details before travelling.
 ---
 
 ## RAG & AI Model Specifications
@@ -212,6 +222,13 @@ The generated APK is `frontend/build/app/outputs/flutter-apk/app-release.apk`. T
 | `POST` | `/api/chat` | Send question in English, Gujarati, or Hindi with single/multi-test grounding (`diagnosis_id` / `diagnosis_ids`) and vision context |
 | `GET` | `/api/chat/history/{id}`| Fetch multi-turn conversation turn history |
 
+
+### 5. Farmer Field Notes (`/api/notes`)
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/notes` | List notes owned by the authenticated farmer |
+| `PUT` | `/api/notes/{note_id}` | Save or update a farmer-owned note and its photo metadata |
+| `GET` | `/api/notes/{note_id}/photos/{photo_id}` | Fetch a private note photo after owner authorization |
 ---
 
 ## Testing & Quality Assurance

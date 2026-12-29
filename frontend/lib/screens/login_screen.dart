@@ -121,10 +121,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     Text(
                       l10n.authWelcomeTitle,
                       textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        color: AppTheme.accentOnSurface(context),
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(
+                            color: AppTheme.accentOnSurface(context),
+                            fontWeight: FontWeight.bold,
+                          ),
                     ),
                     const SizedBox(height: 6),
                     Text(
@@ -134,141 +135,144 @@ class _LoginScreenState extends State<LoginScreen> {
                           ?.copyWith(color: AppTheme.textSecondary(context)),
                     ),
                     const SizedBox(height: 28),
-                  TextFormField(
-                    controller: _emailController,
-                    focusNode: _emailFocusNode,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    autofillHints: const [
-                      AutofillHints.username,
-                      AutofillHints.email,
-                    ],
-                    decoration: InputDecoration(
-                      labelText: l10n.authEmailLabel,
-                      prefixIcon: AuthAnimatedFieldIcon(
-                        icon: Icons.email_outlined,
-                        focusNode: _emailFocusNode,
-                      ),
-                    ),
-                    validator: (value) {
-                      final email = value?.trim() ?? '';
-                      if (email.isEmpty) return l10n.authEmailRequired;
-                      if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                          .hasMatch(email)) {
-                        return l10n.authEmailInvalid;
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _passwordController,
-                    focusNode: _passwordFocusNode,
-                    obscureText: !_passwordVisible,
-                    textInputAction: TextInputAction.done,
-                    autofillHints: const [AutofillHints.password],
-                    onFieldSubmitted: (_) => isLoading ? null : _login(),
-                    decoration: InputDecoration(
-                      labelText: l10n.authPasswordLabel,
-                      prefixIcon: AuthAnimatedFieldIcon(
-                        icon: Icons.lock_outline,
-                        focusNode: _passwordFocusNode,
-                      ),
-                      suffixIcon: IconButton(
-                        tooltip: _passwordVisible
-                            ? l10n.authHidePassword
-                            : l10n.authShowPassword,
-                        onPressed: () => setState(
-                          () => _passwordVisible = !_passwordVisible,
-                        ),
-                        icon: Icon(
-                          _passwordVisible
-                              ? Icons.visibility_off
-                              : Icons.visibility,
+                    TextFormField(
+                      controller: _emailController,
+                      focusNode: _emailFocusNode,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: const [
+                        AutofillHints.username,
+                        AutofillHints.email,
+                      ],
+                      decoration: InputDecoration(
+                        labelText: l10n.authEmailLabel,
+                        prefixIcon: AuthAnimatedFieldIcon(
+                          icon: Icons.email_outlined,
+                          focusNode: _emailFocusNode,
                         ),
                       ),
+                      validator: (value) {
+                        final email = value?.trim() ?? '';
+                        if (email.isEmpty) return l10n.authEmailRequired;
+                        if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                            .hasMatch(email)) {
+                          return l10n.authEmailInvalid;
+                        }
+                        return null;
+                      },
                     ),
-                    validator: (value) => value == null || value.isEmpty
-                        ? l10n.authPasswordRequired
-                        : null,
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Checkbox(
-                        value: _rememberMe,
-                        onChanged: (value) =>
-                            setState(() => _rememberMe = value ?? false),
-                        activeColor: AppTheme.accentOnSurface(context),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _passwordController,
+                      focusNode: _passwordFocusNode,
+                      obscureText: !_passwordVisible,
+                      textInputAction: TextInputAction.done,
+                      autofillHints: const [AutofillHints.password],
+                      onFieldSubmitted: (_) => isLoading ? null : _login(),
+                      decoration: InputDecoration(
+                        labelText: l10n.authPasswordLabel,
+                        prefixIcon: AuthAnimatedFieldIcon(
+                          icon: Icons.lock_outline,
+                          focusNode: _passwordFocusNode,
+                        ),
+                        suffixIcon: IconButton(
+                          tooltip: _passwordVisible
+                              ? l10n.authHidePassword
+                              : l10n.authShowPassword,
+                          onPressed: () => setState(
+                            () => _passwordVisible = !_passwordVisible,
+                          ),
+                          icon: Icon(
+                            _passwordVisible
+                                ? Icons.visibility_off
+                                : Icons.visibility,
+                          ),
+                        ),
                       ),
-                      Expanded(child: Text(l10n.authRememberMe)),
-                      TextButton(
-                        onPressed: isLoading
-                            ? null
-                            : () => Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => const ForgotPasswordScreen(),
+                      validator: (value) => value == null || value.isEmpty
+                          ? l10n.authPasswordRequired
+                          : null,
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Checkbox(
+                          value: _rememberMe,
+                          onChanged: (value) =>
+                              setState(() => _rememberMe = value ?? false),
+                          activeColor: AppTheme.accentOnSurface(context),
+                        ),
+                        Expanded(child: Text(l10n.authRememberMe)),
+                        TextButton(
+                          onPressed: isLoading
+                              ? null
+                              : () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        const ForgotPasswordScreen(),
+                                  ),
                                 ),
-                              ),
-                        child: Text(l10n.authForgotPassword),
+                          child: Text(l10n.authForgotPassword),
+                        ),
+                      ],
+                    ),
+                    if (_errorCode != null) ...[
+                      const SizedBox(height: 8),
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          _localizedError(l10n),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: AppTheme.alertRed),
+                        ),
                       ),
                     ],
-                  ),
-                  if (_errorCode != null) ...[
-                    const SizedBox(height: 8),
-                    Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        _localizedError(l10n),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: AppTheme.alertRed),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      height: 52,
+                      child: ElevatedButton(
+                        onPressed: isLoading ? null : _login,
+                        child: isLoading
+                            ? SizedBox(
+                                height: 22,
+                                width: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onPrimary,
+                                  semanticsLabel: l10n.authLoading,
+                                ),
+                              )
+                            : Text(l10n.authLogin),
                       ),
+                    ),
+                    const SizedBox(height: 16),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(l10n.authNoAccount),
+                        TextButton(
+                          onPressed: isLoading
+                              ? null
+                              : () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => const RegistrationScreen(),
+                                  ),
+                                ),
+                          child: Text(
+                            l10n.authCreateAccount,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    height: 52,
-                    child: ElevatedButton(
-                      onPressed: isLoading ? null : _login,
-                      child: isLoading
-                          ? SizedBox(
-                              height: 22,
-                              width: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Theme.of(context).colorScheme.onPrimary,
-                                semanticsLabel: l10n.authLoading,
-                              ),
-                            )
-                          : Text(l10n.authLogin),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(l10n.authNoAccount),
-                      TextButton(
-                        onPressed: isLoading
-                            ? null
-                            : () => Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => const RegistrationScreen(),
-                                ),
-                              ),
-                        child: Text(
-                          l10n.authCreateAccount,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                ),
               ),
             ),
           ),
-        ),
         ),
       ),
     );

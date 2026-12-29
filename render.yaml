@@ -23,6 +23,8 @@ services:
         value: grounded_rule_engine
       - key: CHROMA_PATH
         value: /app/data/chroma
+      - key: NOTES_MEDIA_DIR
+        value: /app/data/notes-media
       - key: FAISS_PATH
         value: /app/data/faiss
       - key: DOCUMENTS_DIR

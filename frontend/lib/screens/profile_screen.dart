@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../components/agri_header_back_button.dart';
 import '../components/animated_page_content.dart';
 import '../components/auth_language_picker.dart';
 import '../components/crop_selector_dropdown.dart';
@@ -174,7 +175,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  Widget _buildSectionHeader(BuildContext context, String title, IconData icon) {
+  Widget _buildSectionHeader(
+    BuildContext context,
+    String title,
+    IconData icon,
+  ) {
     return Padding(
       padding: const EdgeInsets.only(top: 8, bottom: 12),
       child: Row(
@@ -198,7 +203,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.profileScreenTitle)),
+      appBar: AppBar(
+        leading: const AgriHeaderBackButton(),
+        title: Text(l10n.profileScreenTitle),
+      ),
       body: AnimatedPageContent(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -353,7 +361,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   contentPadding: EdgeInsets.zero,
                   value: _whatsappOptIn,
                   onChanged: (value) => setState(() => _whatsappOptIn = value),
-                  secondary: Icon(Icons.chat_outlined, color: AppTheme.accentOnSurface(context)),
+                  secondary: Icon(
+                    Icons.chat_outlined,
+                    color: AppTheme.accentOnSurface(context),
+                  ),
                   title: Text(l10n.profileWhatsappNotifications),
                   subtitle: Text(l10n.profileWhatsappNotificationsDescription),
                 ),

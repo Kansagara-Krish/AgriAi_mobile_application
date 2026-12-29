@@ -2,11 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../constants/theme.dart';
 
-enum DiagnosticCardType {
-  leafVision,
-  soilAnalytics,
-  multimodalAdvisory,
-}
+enum DiagnosticCardType { leafVision, soilAnalytics, multimodalAdvisory }
 
 class DiagnosticToolCard extends StatefulWidget {
   final String title;
@@ -52,81 +48,11 @@ class _DiagnosticToolCardState extends State<DiagnosticToolCard> {
     }
   }
 
-  Widget _buildCompositeIcon() {
-    switch (widget.cardType) {
-      case DiagnosticCardType.leafVision:
-        // Leaf inside camera scanning frame
-        return SizedBox(
-          width: 44,
-          height: 44,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Icon(
-                Icons.photo_camera_back_rounded,
-                size: 34,
-                color: _accentColor.withValues(alpha: 0.68),
-              ),
-              Icon(
-                Icons.eco_rounded,
-                size: 24,
-                color: _accentColor,
-              ),
-            ],
-          ),
-        );
-      case DiagnosticCardType.soilAnalytics:
-        // Soil layers with growing plant
-        return SizedBox(
-          width: 44,
-          height: 44,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Icon(
-                Icons.science_rounded,
-                size: 33,
-                color: AppTheme.soilGold,
-              ),
-              Positioned(
-                right: 1,
-                bottom: 3,
-                child: Icon(
-                  Icons.water_drop_rounded,
-                  size: 16,
-                  color: AppTheme.freshLeafGreen,
-                ),
-              ),
-            ],
-          ),
-        );
-      case DiagnosticCardType.multimodalAdvisory:
-        // Clear advisory symbol instead of a generic AI network icon.
-        return SizedBox(
-          width: 44,
-          height: 44,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Icon(
-                Icons.lightbulb_rounded,
-                size: 34,
-                color: AppTheme.tealAccent,
-              ),
-              Positioned(
-                right: 1,
-                top: 0,
-                child: Icon(
-                  Icons.auto_awesome_rounded,
-                  size: 13,
-                  color: AppTheme.soilGold,
-                ),
-              ),
-            ],
-          ),
-        );
-    }
-  }
+  IconData get _toolIcon => switch (widget.cardType) {
+    DiagnosticCardType.leafVision => Icons.document_scanner_outlined,
+    DiagnosticCardType.soilAnalytics => Icons.science_outlined,
+    DiagnosticCardType.multimodalAdvisory => Icons.analytics_outlined,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -168,14 +94,14 @@ class _DiagnosticToolCardState extends State<DiagnosticToolCard> {
                   children: [
                     // Icon container with soft tinted background
                     Container(
-                      width: 72,
-                      height: 72,
+                      width: 64,
+                      height: 64,
                       decoration: BoxDecoration(
                         color: _iconBgColor(context),
                         borderRadius: BorderRadius.circular(18),
                       ),
                       alignment: Alignment.center,
-                      child: _buildCompositeIcon(),
+                      child: Icon(_toolIcon, size: 31, color: _accentColor),
                     ),
                     const SizedBox(width: 14),
                     // Titles and descriptions

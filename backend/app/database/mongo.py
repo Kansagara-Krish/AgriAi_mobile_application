@@ -92,6 +92,7 @@ def init_mongo_indexes():
         db.revoked_tokens.create_index([("expires_at", pymongo.ASCENDING)], expireAfterSeconds=0)
         db.password_reset_tokens.create_index([("user_id", pymongo.ASCENDING)], unique=True)
         db.password_reset_tokens.create_index([("expires_at", pymongo.ASCENDING)], expireAfterSeconds=0)
+        db.voice_notes.create_index([("owner_id", pymongo.ASCENDING), ("note_id", pymongo.ASCENDING)], unique=True)
         logger.info("[OK] MongoDB Atlas indexes initialized.")
     except Exception as e:
         logger.warning(f"[WARNING] Could not create MongoDB indexes: {e}")

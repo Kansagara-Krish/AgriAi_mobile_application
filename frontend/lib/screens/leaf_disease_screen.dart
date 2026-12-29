@@ -114,7 +114,8 @@ class _LeafDiseaseScreenState extends State<LeafDiseaseScreen>
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
-          AgriAdaptiveSliverHeader(title: l10n.diseaseResultTitleScreen),
+          if (!inShell)
+            AgriAdaptiveSliverHeader(title: l10n.diseaseResultTitleScreen),
           SliverPadding(
             padding: const EdgeInsets.all(16),
             sliver: SliverToBoxAdapter(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../components/agri_header_back_button.dart';
 import '../components/animated_page_content.dart';
 import '../constants/theme.dart';
 import '../l10n/app_localizations.dart';
@@ -50,6 +51,7 @@ class _MyReportsScreenState extends State<MyReportsScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const AgriHeaderBackButton(),
         title: Text(l10n.profileReportsTitle),
         actions: [
           IconButton(

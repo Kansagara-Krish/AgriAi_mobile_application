@@ -8,14 +8,12 @@ import 'services/storage_service.dart';
 import 'providers/app_provider.dart';
 import 'screens/splash_screen.dart';
 import 'l10n/app_localizations.dart';
-import 'services/farm_reminder_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final storageService = StorageService();
   await storageService.init();
-  await FarmReminderService.instance.initialize();
 
   runApp(
     ChangeNotifierProvider(

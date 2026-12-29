@@ -13,6 +13,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/display_value_localizer.dart';
 import '../components/agri_floating_bottom_bar.dart';
 import '../components/agri_adaptive_header.dart';
+import '../components/soil_lab_finder_button.dart';
 import '../components/agri_app_drawer.dart';
 import '../components/whatsapp_report_button.dart';
 import 'fertilizer_details_screen.dart';
@@ -147,10 +148,11 @@ class _IntegratedAdvisoryScreenState extends State<IntegratedAdvisoryScreen>
     return Scaffold(
       drawerEnableOpenDragGesture: !inShell,
       drawer: inShell ? null : const AgriAppDrawer(),
+      floatingActionButton: const SoilLabFinderButton(),
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
-          AgriAdaptiveSliverHeader(),
+          if (!inShell) AgriAdaptiveSliverHeader(),
           SliverToBoxAdapter(
             child: AnimatedPageContent(
               child: Padding(

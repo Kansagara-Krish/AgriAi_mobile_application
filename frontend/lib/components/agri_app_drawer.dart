@@ -14,6 +14,8 @@ import '../screens/language_screen.dart';
 import '../screens/leaf_disease_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/main_navigation_shell.dart';
+import '../screens/notes_screen.dart';
+import '../screens/farmer_market_prices_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/settings_screen.dart';
 import '../screens/soil_form_screen.dart';
@@ -92,6 +94,37 @@ class AgriAppDrawer extends StatelessWidget {
               Navigator.of(context).pop();
               Navigator.of(context)
                   .push(MaterialPageRoute(builder: (_) => const ChatScreen()));
+            },
+          ),
+          ListTile(
+            leading: TapFeedback(
+              child: Icon(
+                Icons.sticky_note_2_outlined,
+                color: AppTheme.accentOnSurface(context),
+              ),
+            ),
+            title: Text(l10n.navNotes),
+            onTap: () {
+              Navigator.of(context).pop();
+              Navigator.of(context)
+                  .push(MaterialPageRoute(builder: (_) => const NotesScreen()));
+            },
+          ),
+          ListTile(
+            leading: TapFeedback(
+              child: Icon(
+                Icons.storefront_outlined,
+                color: AppTheme.accentOnSurface(context),
+              ),
+            ),
+            title: Text(l10n.navMarketPrices),
+            onTap: () {
+              Navigator.of(context).pop();
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const FarmerMarketPricesScreen(),
+                ),
+              );
             },
           ),
           ListTile(

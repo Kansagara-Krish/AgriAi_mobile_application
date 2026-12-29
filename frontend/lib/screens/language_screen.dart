@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../components/agri_header_back_button.dart';
 import '../providers/app_provider.dart';
 import '../constants/theme.dart';
 import '../l10n/app_localizations.dart';
@@ -16,55 +17,58 @@ class LanguageScreen extends StatelessWidget {
     final currentLang = provider.currentLocale.languageCode;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.languageChooseTitle)),
+      appBar: AppBar(
+        leading: const AgriHeaderBackButton(),
+        title: Text(l10n.languageChooseTitle),
+      ),
       body: AnimatedPageContent(
         child: ListView(
           padding: const EdgeInsets.all(20.0),
           children: [
-          Text(
-            l10n.languagePreferred,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.primaryDarkGreen,
+            Text(
+              l10n.languagePreferred,
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: AppTheme.primaryDarkGreen,
+              ),
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.languageDescription,
-            style: TextStyle(fontSize: 14, color: Colors.black54),
-          ),
-          const SizedBox(height: 24),
-          _buildLangCard(
-            context: context,
-            title: l10n.langEnglish,
-            subtitle: l10n.languageEnglishSubtitle,
-            code: 'en',
-            isSelected: currentLang == 'en',
-            onTap: () => provider.setLocale('en'),
-          ),
-          const SizedBox(height: 12),
-          _buildLangCard(
-            context: context,
-            title: l10n.langHindi,
-            subtitle: l10n.languageHindiSubtitle,
-            code: 'hi',
-            isSelected: currentLang == 'hi',
-            onTap: () => provider.setLocale('hi'),
-          ),
-          const SizedBox(height: 12),
-          _buildLangCard(
-            context: context,
-            title: l10n.langGujarati,
-            subtitle: l10n.languageGujaratiSubtitle,
-            code: 'gu',
-            isSelected: currentLang == 'gu',
-            onTap: () => provider.setLocale('gu'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(l10n.languageConfirm),
-          ),
+            const SizedBox(height: 6),
+            Text(
+              l10n.languageDescription,
+              style: TextStyle(fontSize: 14, color: Colors.black54),
+            ),
+            const SizedBox(height: 24),
+            _buildLangCard(
+              context: context,
+              title: l10n.langEnglish,
+              subtitle: l10n.languageEnglishSubtitle,
+              code: 'en',
+              isSelected: currentLang == 'en',
+              onTap: () => provider.setLocale('en'),
+            ),
+            const SizedBox(height: 12),
+            _buildLangCard(
+              context: context,
+              title: l10n.langHindi,
+              subtitle: l10n.languageHindiSubtitle,
+              code: 'hi',
+              isSelected: currentLang == 'hi',
+              onTap: () => provider.setLocale('hi'),
+            ),
+            const SizedBox(height: 12),
+            _buildLangCard(
+              context: context,
+              title: l10n.langGujarati,
+              subtitle: l10n.languageGujaratiSubtitle,
+              code: 'gu',
+              isSelected: currentLang == 'gu',
+              onTap: () => provider.setLocale('gu'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.languageConfirm),
+            ),
           ],
         ),
       ),

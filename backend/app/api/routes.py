@@ -62,12 +62,8 @@ class FarmPlannerLocationRequest(BaseModel):
     longitude: float = Field(ge=-180, le=180)
     crop: Optional[str] = None
     location_label: Optional[str] = Field(default=None, max_length=100)
+    language: Optional[str] = Field(default=None, max_length=8)
 
-
-class FarmPlannerLocationRequest(BaseModel):
-    latitude: float = Field(ge=-90, le=90)
-    longitude: float = Field(ge=-180, le=180)
-    crop: Optional[str] = None
 
 SUPPORTED_CROPS = [
     {
@@ -288,7 +284,7 @@ def get_farm_planner_at_device_location(
     get_value = profile.get if isinstance(profile, dict) else lambda key: getattr(profile, key, None)
     result = guidance_service.build(
         crops=get_value("crops_cultivated"),
-        language=get_value("preferred_language"),
+        language=payload.language or get_value("preferred_language"),
         selected_crop=payload.crop,
     )
     profile_location = ", ".join(

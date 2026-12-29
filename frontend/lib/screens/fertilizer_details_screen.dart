@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../components/agri_header_back_button.dart';
 import '../components/animated_page_content.dart';
 import '../constants/theme.dart';
 import '../models/diagnostic_models.dart';
@@ -55,7 +56,10 @@ class FertilizerDetailsScreen extends StatelessWidget {
     final isDark = AppTheme.isDark(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.prescriptionTitle)),
+      appBar: AppBar(
+        leading: const AgriHeaderBackButton(),
+        title: Text(l10n.prescriptionTitle),
+      ),
       body: AnimatedPageContent(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),

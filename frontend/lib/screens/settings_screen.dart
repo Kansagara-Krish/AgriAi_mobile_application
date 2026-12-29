@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../components/agri_header_back_button.dart';
 import '../providers/app_provider.dart';
 import '../constants/theme.dart';
 import '../l10n/app_localizations.dart';
@@ -39,8 +40,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final isOnline = await provider.setBaseUrl(_urlController.text.trim());
       if (!mounted) return;
       final l10n = AppLocalizations.of(context)!;
-      final canAuthenticate =
-          provider.apiService.isCredentialTransportSecure;
+      final canAuthenticate = provider.apiService.isCredentialTransportSecure;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -75,6 +75,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const AgriHeaderBackButton(),
         title: Text(l10n.settingsScreenTitle),
         actions: const [
           Padding(
@@ -87,172 +88,171 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-          Card(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
+            Card(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.dns, color: AppTheme.primaryGreen),
+                        SizedBox(width: 8),
+                        Text(
+                          l10n.settingsBackendConfig,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _urlController,
+                      decoration: InputDecoration(
+                        labelText: l10n.settingsApiUrl,
+                        hintText: l10n.settingsApiHint,
+                        prefixIcon: const Icon(Icons.link),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.settingsSecurityNotice,
+                      style: TextStyle(color: AppTheme.alertRed, fontSize: 12),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      l10n.settingsQuickPresets,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.textSecondary(context),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        ActionChip(
+                          label: const Text(
+                            'Android (10.0.2.2)',
+                            style: TextStyle(fontSize: 11),
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _urlController.text = 'http://10.0.2.2:8000/api';
+                            });
+                          },
+                        ),
+                        ActionChip(
+                          label: const Text(
+                            'Localhost (8000)',
+                            style: TextStyle(fontSize: 11),
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _urlController.text = 'http://localhost:8000/api';
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: _isTesting ? null : _testConnection,
+                        icon: _isTesting
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Icon(Icons.wifi_tethering),
+                        label: Text(
+                          _isTesting
+                              ? l10n.settingsTestingLink
+                              : l10n.settingsSaveTest,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
+            const SizedBox(height: 12),
+            Card(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Icon(Icons.dns, color: AppTheme.primaryGreen),
-                      SizedBox(width: 8),
-                      Text(
-                        l10n.settingsBackendConfig,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                  ListTile(
+                    leading: const Icon(
+                      Icons.translate,
+                      color: AppTheme.secondaryGreen,
+                    ),
+                    title: Text(
+                      l10n.settingsLanguage,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: Text(
+                      provider.currentLocale.languageCode == 'gu'
+                          ? 'ગુજરાતી'
+                          : provider.currentLocale.languageCode == 'hi'
+                          ? 'हिन्दी'
+                          : 'English',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const LanguageScreen(),
                         ),
-                      ),
-                    ],
+                      );
+                    },
                   ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _urlController,
-                    decoration: InputDecoration(
-                      labelText: l10n.settingsApiUrl,
-                      hintText: l10n.settingsApiHint,
-                      prefixIcon: const Icon(Icons.link),
+                  const Divider(height: 1),
+                  SwitchListTile(
+                    secondary: const Icon(
+                      Icons.dark_mode,
+                      color: AppTheme.secondaryGreen,
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.settingsSecurityNotice,
-                    style: TextStyle(
-                      color: AppTheme.alertRed,
-                      fontSize: 12,
+                    title: Text(
+                      l10n.settingsTheme,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    l10n.settingsQuickPresets,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.textSecondary(context),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      ActionChip(
-                        label: const Text(
-                          'Android (10.0.2.2)',
-                          style: TextStyle(fontSize: 11),
-                        ),
-                        onPressed: () {
-                          setState(() {
-                            _urlController.text = 'http://10.0.2.2:8000/api';
-                          });
-                        },
-                      ),
-                      ActionChip(
-                        label: const Text(
-                          'Localhost (8000)',
-                          style: TextStyle(fontSize: 11),
-                        ),
-                        onPressed: () {
-                          setState(() {
-                            _urlController.text = 'http://localhost:8000/api';
-                          });
-                        },
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: _isTesting ? null : _testConnection,
-                      icon: _isTesting
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Icon(Icons.wifi_tethering),
-                      label: Text(
-                        _isTesting
-                            ? l10n.settingsTestingLink
-                            : l10n.settingsSaveTest,
-                      ),
-                    ),
+                    subtitle: Text(l10n.settingsDarkModeHint),
+                    value: provider.isDarkMode,
+                    onChanged: (val) => provider.toggleTheme(val),
                   ),
                 ],
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          Card(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(
-                    Icons.translate,
-                    color: AppTheme.secondaryGreen,
-                  ),
-                  title: Text(
-                    l10n.settingsLanguage,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Text(
-                    provider.currentLocale.languageCode == 'gu'
-                        ? 'ગુજરાતી'
-                        : provider.currentLocale.languageCode == 'hi'
-                        ? 'हिन्दी'
-                        : 'English',
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const LanguageScreen()),
-                    );
-                  },
-                ),
-                const Divider(height: 1),
-                SwitchListTile(
-                  secondary: const Icon(
-                    Icons.dark_mode,
-                    color: AppTheme.secondaryGreen,
-                  ),
-                  title: Text(
-                    l10n.settingsTheme,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Text(l10n.settingsDarkModeHint),
-                  value: provider.isDarkMode,
-                  onChanged: (val) => provider.toggleTheme(val),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          Card(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: ListTile(
-              leading: const Icon(
-                Icons.info_outline,
-                color: AppTheme.primaryDarkGreen,
+            const SizedBox(height: 12),
+            Card(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
               ),
-              title: Text(
-                l10n.settingsVersion,
-                style: const TextStyle(fontWeight: FontWeight.bold),
+              child: ListTile(
+                leading: const Icon(
+                  Icons.info_outline,
+                  color: AppTheme.primaryDarkGreen,
+                ),
+                title: Text(
+                  l10n.settingsVersion,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                subtitle: Text(l10n.settingsVersionDescription),
               ),
-              subtitle: Text(l10n.settingsVersionDescription),
             ),
-          ),
           ],
         ),
       ),

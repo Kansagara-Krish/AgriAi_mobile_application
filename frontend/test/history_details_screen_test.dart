@@ -6,6 +6,7 @@ import 'package:frontend/l10n/app_localizations.dart';
 import 'package:frontend/l10n/app_localizations_en.dart';
 import 'package:frontend/models/diagnostic_models.dart';
 import 'package:frontend/providers/app_provider.dart';
+import 'package:frontend/screens/history_screen.dart';
 import 'package:frontend/screens/history_details_screen.dart';
 import 'package:frontend/services/api_service.dart';
 import 'package:frontend/services/storage_service.dart';
@@ -17,6 +18,29 @@ class _OfflineApiService extends ApiService {
 
   @override
   Future<bool> checkHealth() async => false;
+}
+
+class _HistoryApiService extends _OfflineApiService {
+  int renameCalls = 0;
+
+  @override
+  Future<List<DiagnosisRecordModel>> getHistory({
+    int skip = 0,
+    int limit = 50,
+    String? crop,
+  }) async => [_record()];
+
+  @override
+  Future<bool> markAllHistoryViewed() async => true;
+
+  @override
+  Future<DiagnosisRecordModel?> renameHistoryRecord(
+    String recordId,
+    String customName,
+  ) async {
+    renameCalls++;
+    return null;
+  }
 }
 
 DiagnosisRecordModel _record() => DiagnosisRecordModel(
@@ -87,6 +111,44 @@ void main() {
       comparisonImages.every((image) => image.fit == BoxFit.cover),
       isTrue,
     );
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    provider.dispose();
+  });
+
+  testWidgets('cancelling a history rename closes safely without saving', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final storage = StorageService();
+    await storage.init();
+    final api = _HistoryApiService();
+    final provider = AppProvider(storageService: storage, apiService: api);
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: provider,
+        child: MaterialApp(
+          locale: const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: const HistoryScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Rename test').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(api.renameCalls, 0);
     expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox.shrink());

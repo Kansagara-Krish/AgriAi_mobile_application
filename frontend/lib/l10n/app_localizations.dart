@@ -112,6 +112,12 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get commonCancel;
 
+  /// No description provided for @commonMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get commonMenu;
+
   /// No description provided for @commonNext.
   ///
   /// In en, this message translates to:
@@ -261,6 +267,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Knowledge sources'**
   String get chatSources;
+
+  /// No description provided for @navNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Field Notes'**
+  String get navNotes;
+
+  /// No description provided for @navMarketPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'Mandi Prices'**
+  String get navMarketPrices;
+
+  /// No description provided for @notesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Field Notes'**
+  String get notesTitle;
+
+  /// No description provided for @notesSyncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync notes'**
+  String get notesSyncNow;
+
+  /// No description provided for @notesNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New note'**
+  String get notesNew;
+
+  /// No description provided for @notesSaveAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as a note'**
+  String get notesSaveAs;
+
+  /// No description provided for @notesSavedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Note saved on this device.'**
+  String get notesSavedToast;
+
+  /// No description provided for @notesSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the note. Please try again.'**
+  String get notesSaveFailed;
+
+  /// No description provided for @notesDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete note'**
+  String get notesDelete;
+
+  /// No description provided for @notesDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This note and its photos will be removed.'**
+  String get notesDeleteConfirm;
+
+  /// No description provided for @notesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep a note from the field'**
+  String get notesEmptyTitle;
+
+  /// No description provided for @notesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak or write what you noticed, and add a photo when it helps.'**
+  String get notesEmptyBody;
+
+  /// No description provided for @notesSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes are synced to your account.'**
+  String get notesSynced;
+
+  /// No description provided for @notesSyncPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this device. Waiting to sync.'**
+  String get notesSyncPending;
+
+  /// No description provided for @notesEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get notesEdit;
+
+  /// No description provided for @notesTitleField.
+  ///
+  /// In en, this message translates to:
+  /// **'Note title'**
+  String get notesTitleField;
+
+  /// No description provided for @notesTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example, spots on wheat leaves'**
+  String get notesTitleHint;
+
+  /// No description provided for @notesTranscriptField.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you notice?'**
+  String get notesTranscriptField;
+
+  /// No description provided for @notesTranscriptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the crop, symptoms, or field conditions.'**
+  String get notesTranscriptHint;
+
+  /// No description provided for @notesSpeechUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice typing is unavailable on this device.'**
+  String get notesSpeechUnavailable;
+
+  /// No description provided for @notesSpeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Add by speaking'**
+  String get notesSpeak;
+
+  /// No description provided for @notesStopSpeaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop listening'**
+  String get notesStopSpeaking;
+
+  /// No description provided for @notesTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get notesTakePhoto;
+
+  /// No description provided for @notesChoosePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photo'**
+  String get notesChoosePhoto;
+
+  /// No description provided for @notesPhotoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load that photo. Please try again.'**
+  String get notesPhotoFailed;
+
+  /// No description provided for @notesPhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get notesPhotoTitle;
+
+  /// No description provided for @notesPhotoDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to device'**
+  String get notesPhotoDownload;
+
+  /// No description provided for @notesPhotoSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Image saved to your gallery.'**
+  String get notesPhotoSaved;
+
+  /// No description provided for @notesPhotoSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the image. Please try again.'**
+  String get notesPhotoSaveFailed;
+
+  /// No description provided for @notesPrivateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your notes and photos are visible only to your signed-in account.'**
+  String get notesPrivateHint;
+
+  /// No description provided for @marketPricesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mandi Prices'**
+  String get marketPricesTitle;
+
+  /// No description provided for @marketPricesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check recent crop prices at markets'**
+  String get marketPricesSubtitle;
+
+  /// No description provided for @marketPricesSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search crop, market, or district'**
+  String get marketPricesSearch;
+
+  /// No description provided for @marketPricesLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading market prices…'**
+  String get marketPricesLoading;
+
+  /// No description provided for @marketPricesError.
+  ///
+  /// In en, this message translates to:
+  /// **'Market prices could not be loaded. Check your connection and try again.'**
+  String get marketPricesError;
+
+  /// No description provided for @marketPricesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No market prices are available right now.'**
+  String get marketPricesEmpty;
+
+  /// No description provided for @marketPricesNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No prices match your search.'**
+  String get marketPricesNoMatches;
+
+  /// No description provided for @marketPricesRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh prices'**
+  String get marketPricesRefresh;
+
+  /// No description provided for @marketPricesUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get marketPricesUpdated;
+
+  /// No description provided for @marketPricesModal.
+  ///
+  /// In en, this message translates to:
+  /// **'Modal price'**
+  String get marketPricesModal;
+
+  /// No description provided for @marketPricesRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Min–max'**
+  String get marketPricesRange;
+
+  /// No description provided for @marketPricesDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Price date'**
+  String get marketPricesDate;
+
+  /// No description provided for @marketPricesRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get marketPricesRetry;
+
+  /// No description provided for @marketPricesSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Public market prices from Farmer.in'**
+  String get marketPricesSource;
+
+  /// No description provided for @soilLabFindButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Find soil lab'**
+  String get soilLabFindButton;
+
+  /// No description provided for @soilLabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Soil testing laboratories'**
+  String get soilLabTitle;
+
+  /// No description provided for @soilLabSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by lab, city, or district'**
+  String get soilLabSearchHint;
+
+  /// No description provided for @soilLabAllGujarat.
+  ///
+  /// In en, this message translates to:
+  /// **'All Gujarat'**
+  String get soilLabAllGujarat;
+
+  /// No description provided for @soilLabLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the laboratory directory.'**
+  String get soilLabLoadFailed;
+
+  /// No description provided for @soilLabNoDistrictMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No laboratory was found in your saved district. Choose All Gujarat to view more.'**
+  String get soilLabNoDistrictMatch;
+
+  /// No description provided for @soilLabNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No laboratories match this search.'**
+  String get soilLabNoResults;
+
+  /// No description provided for @soilLabVerifyNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Directory details may change. Please confirm before travelling.'**
+  String get soilLabVerifyNotice;
+
+  /// No description provided for @soilLabPincode.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN'**
+  String get soilLabPincode;
+
+  /// No description provided for @soilLabPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get soilLabPhone;
+
+  /// No description provided for @soilLabCopyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy location'**
+  String get soilLabCopyLocation;
+
+  /// No description provided for @soilLabLocationCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location copied'**
+  String get soilLabLocationCopied;
 
   /// No description provided for @navHistory.
   ///
@@ -2156,6 +2498,36 @@ abstract class AppLocalizations {
   /// **'Recognized Pathologies & Conditions:'**
   String get cropRecognizedConditions;
 
+  /// No description provided for @cropDescriptionGuava.
+  ///
+  /// In en, this message translates to:
+  /// **'A valuable fruit crop that can be affected by rust, fungal infection, anthracnose, algal leaf spot, and nutrient deficiencies.'**
+  String get cropDescriptionGuava;
+
+  /// No description provided for @cropDescriptionPapaya.
+  ///
+  /// In en, this message translates to:
+  /// **'A fast-growing tropical fruit crop that can be affected by Cercospora and anthracnose, bacterial leaf spot, black spot, leaf curl, mosaic, and nutrient deficiencies.'**
+  String get cropDescriptionPapaya;
+
+  /// No description provided for @cropDescriptionBrinjal.
+  ///
+  /// In en, this message translates to:
+  /// **'A widely grown vegetable crop that can be affected by leaf spot, leaf curl, little leaf, mosaic, wilt, pest damage, and nutrient deficiencies.'**
+  String get cropDescriptionBrinjal;
+
+  /// No description provided for @cropDescriptionCastor.
+  ///
+  /// In en, this message translates to:
+  /// **'An important oilseed crop that can be affected by wilt, Alternaria and bacterial leaf blight, Cercospora leaf spot, pests, and potassium deficiency.'**
+  String get cropDescriptionCastor;
+
+  /// No description provided for @cropDescriptionCumin.
+  ///
+  /// In en, this message translates to:
+  /// **'A valuable spice crop that can be affected by wilt, powdery mildew, Alternaria blight, and insect damage.'**
+  String get cropDescriptionCumin;
+
   /// No description provided for @languageChooseTitle.
   ///
   /// In en, this message translates to:
@@ -2996,6 +3368,12 @@ abstract class AppLocalizations {
   /// **'Updated'**
   String get farmPlannerWeatherUpdated;
 
+  /// No description provided for @farmPlannerSavedDataNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing saved planner details. Tap refresh to check for updates.'**
+  String get farmPlannerSavedDataNotice;
+
   /// No description provided for @farmPlannerWeatherNow.
   ///
   /// In en, this message translates to:
@@ -3037,6 +3415,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Humidity'**
   String get farmPlannerWeatherHumidity;
+
+  /// No description provided for @farmPlannerWeatherFeelsLike.
+  ///
+  /// In en, this message translates to:
+  /// **'Feels like'**
+  String get farmPlannerWeatherFeelsLike;
 
   /// No description provided for @farmPlannerCopySource.
   ///
@@ -3263,13 +3647,13 @@ abstract class AppLocalizations {
   /// No description provided for @farmReminderTaskTitle.
   ///
   /// In en, this message translates to:
-  /// **'What should you remember?'**
+  /// **'Reminder'**
   String get farmReminderTaskTitle;
 
   /// No description provided for @farmReminderTaskHint.
   ///
   /// In en, this message translates to:
-  /// **'e.g. Check leaves for pests'**
+  /// **'e.g. Check leaves'**
   String get farmReminderTaskHint;
 
   /// No description provided for @farmReminderTitleRequired.
@@ -3332,6 +3716,42 @@ abstract class AppLocalizations {
   /// **'Reminder saved. Turn on notifications to receive an alert.'**
   String get farmReminderSavedWithoutNotification;
 
+  /// No description provided for @farmReminderOneDayBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me one day before'**
+  String get farmReminderOneDayBefore;
+
+  /// No description provided for @farmReminderOneDayBeforeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Get one extra alert a day earlier.'**
+  String get farmReminderOneDayBeforeHint;
+
+  /// No description provided for @farmReminderDayBeforeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow: {task}'**
+  String farmReminderDayBeforeBody(String task);
+
+  /// No description provided for @farmReminderPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are still off. Allow AgriAI notifications in app settings.'**
+  String get farmReminderPermissionDenied;
+
+  /// No description provided for @farmReminderPermissionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not enable notifications. Please try again from app settings.'**
+  String get farmReminderPermissionFailed;
+
+  /// No description provided for @farmReminderScheduleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder saved, but its alert could not be scheduled. Check notification settings and try again.'**
+  String get farmReminderScheduleFailed;
+
   /// No description provided for @farmReminderCalendarTitle.
   ///
   /// In en, this message translates to:
@@ -3391,6 +3811,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete “{task}” and its scheduled notification?'**
   String farmReminderDeleteMessage(String task);
+
+  /// No description provided for @farmPlannerLocationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'AgriAI could not get a location fix. Check that Location and Wi-Fi are on, then try again.'**
+  String get farmPlannerLocationUnavailable;
 }
 
 class _AppLocalizationsDelegate

@@ -6,6 +6,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/diagnostic_models.dart';
 
 class StorageService {
+  static const String _buildBaseUrl = String.fromEnvironment(
+    'AGRIAI_API_BASE_URL',
+  );
   static const String keyLanguage = 'pref_lang';
   static const String keyDarkMode = 'pref_dark_mode';
   static const String keyBaseUrl = 'pref_base_url';
@@ -14,8 +17,11 @@ class StorageService {
   static const String keyViewedHistoryIds = 'pref_viewed_history_ids';
   static const String _legacyOfflineDemoUserKey = 'offline_demo_user';
 
-  static String get defaultBaseUrl =>
-      kIsWeb ? 'http://127.0.0.1:8000/api' : 'http://10.0.2.2:8000/api';
+  static String get defaultBaseUrl => _buildBaseUrl.trim().isNotEmpty
+      ? _buildBaseUrl.trim()
+      : kIsWeb
+      ? 'http://127.0.0.1:8000/api'
+      : 'http://10.0.2.2:8000/api';
 
   SharedPreferences? _prefs;
 
@@ -23,6 +29,13 @@ class StorageService {
     try {
       _prefs = await SharedPreferences.getInstance();
       await _prefs?.remove(_legacyOfflineDemoUserKey);
+      final configuredBaseUrl = _buildBaseUrl.trim();
+      final savedBaseUrl = _prefs?.getString(keyBaseUrl);
+      if (configuredBaseUrl.isNotEmpty &&
+          (savedBaseUrl == null ||
+              savedBaseUrl == 'http://10.0.2.2:8000/api')) {
+        await _prefs?.setString(keyBaseUrl, configuredBaseUrl);
+      }
     } catch (_) {
       // In-memory fallback if platform channel unavailable
     }

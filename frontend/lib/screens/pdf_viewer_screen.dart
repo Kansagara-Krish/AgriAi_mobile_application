@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
+import '../components/agri_header_back_button.dart';
 import '../components/animated_page_content.dart';
 import '../components/whatsapp_report_button.dart';
 import '../providers/app_provider.dart';
@@ -145,7 +146,10 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
     );
   }
 
-  Future<void> _sendReportWhatsApp(AppProvider provider, AppLocalizations l10n) async {
+  Future<void> _sendReportWhatsApp(
+    AppProvider provider,
+    AppLocalizations l10n,
+  ) async {
     try {
       await confirmAndSendReportWhatsApp(
         context: context,
@@ -156,7 +160,9 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
         },
       );
     } finally {
-      if (mounted && _isSendingWhatsApp) setState(() => _isSendingWhatsApp = false);
+      if (mounted && _isSendingWhatsApp) {
+        setState(() => _isSendingWhatsApp = false);
+      }
     }
   }
 
@@ -168,6 +174,7 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const AgriHeaderBackButton(),
         title: Text(l10n.reportSummaryTitle(widget.sampleId)),
         actions: [
           IconButton(

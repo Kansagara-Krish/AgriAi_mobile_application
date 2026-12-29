@@ -1,9 +1,12 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../components/agri_header_back_button.dart';
 import '../components/animated_page_content.dart';
 import '../constants/theme.dart';
 import '../l10n/app_localizations.dart';
@@ -22,8 +25,12 @@ class FarmPlannerScreen extends StatefulWidget {
   State<FarmPlannerScreen> createState() => _FarmPlannerScreenState();
 }
 
-class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
+class _FarmPlannerScreenState extends State<FarmPlannerScreen>
+    with WidgetsBindingObserver {
+  static const _plannerCacheKey = 'agriai_farm_planner_cache_v2';
   Map<String, dynamic>? _planner;
+  String? _plannerLanguage;
+  String? _requestedPlannerLanguage;
   String? _selectedCrop;
   bool _isLoading = true;
   String? _error;
@@ -34,25 +41,116 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
   final FarmReminderService _reminderService = FarmReminderService.instance;
   List<FarmReminder> _reminders = const [];
   bool _notificationsAllowed = false;
+  bool _requestingNotificationPermission = false;
+  bool _showAllReminders = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadPlanner();
+      _restorePlannerCacheOrFetch();
       _loadReminders();
     });
   }
 
-  Future<void> _loadReminders() async {
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _refreshReminderPermissionState();
+    }
+  }
+
+  Future<void> _restorePlannerCacheOrFetch() async {
+    if (!mounted) return;
+    final language = context.read<AppProvider>().currentLocale.languageCode;
     try {
-      await _reminderService.initialize();
+      final preferences = await SharedPreferences.getInstance();
+      final encoded = preferences.getString(_plannerCacheKey);
+      if (encoded != null && encoded.isNotEmpty) {
+        final cached = jsonDecode(encoded);
+        if (cached is Map<String, dynamic> &&
+            cached['language'] == language &&
+            cached['planner'] is Map) {
+          final planner = Map<String, dynamic>.from(cached['planner'] as Map);
+          if (mounted) {
+            setState(() {
+              _planner = planner;
+              _plannerLanguage = language;
+              _requestedPlannerLanguage = language;
+              _selectedCrop = planner['selected_crop']?.toString();
+              _isLoading = false;
+            });
+          }
+          return;
+        }
+      }
+    } catch (_) {
+      // Invalid or old cache data is ignored and fetched again.
+    }
+    await _loadPlanner(languageCode: language);
+  }
+
+  Future<void> _loadReminders() async {
+    // Reminder records are local data. Load them even if the notifications
+    // plugin is unavailable or Android notifications are currently blocked.
+    try {
       final reminders = await _reminderService.loadReminders();
+      if (mounted) {
+        setState(() => _reminders = reminders);
+      }
+    } catch (_) {
+      // Keep the screen usable if local preference access fails temporarily.
+    }
+    try {
       final allowed = await _reminderService.notificationsAllowed();
+      if (mounted) setState(() => _notificationsAllowed = allowed);
+    } catch (_) {
+      if (mounted) setState(() => _notificationsAllowed = false);
+    }
+  }
+
+  Future<void> _refreshReminderPermissionState() async {
+    try {
+      final allowed = await _reminderService.notificationsAllowed();
+      if (!mounted) return;
+      if (!allowed) {
+        setState(() => _notificationsAllowed = false);
+        return;
+      }
+      var updated = _reminders;
+      final l10n = AppLocalizations.of(context)!;
+      for (final item in _reminders.where(
+        (reminder) => !reminder.completed && !reminder.notificationsEnabled,
+      )) {
+        final enabledReminder = item.copyWith(notificationsEnabled: true);
+        try {
+          await _reminderService.schedule(
+            reminder: enabledReminder,
+            notificationTitle: l10n.farmReminderNotificationTitle(
+              item.crop.isEmpty ? l10n.farmReminderYourFarm : item.crop,
+            ),
+            notificationBody: l10n.farmReminderNotificationBody(item.title),
+            dayBeforeBody: l10n.farmReminderDayBeforeBody(item.title),
+          );
+          updated = updated
+              .map((saved) => saved.id == item.id ? enabledReminder : saved)
+              .toList();
+        } catch (_) {
+          // Keep the reminder visible and let the farmer retry from the card.
+        }
+      }
+      await _reminderService.saveReminders(updated);
       if (mounted) {
         setState(() {
-          _reminders = reminders;
-          _notificationsAllowed = allowed;
+          _notificationsAllowed = true;
+          _reminders = updated;
         });
       }
     } catch (_) {
@@ -62,6 +160,11 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
 
   Future<bool> _requestReminderPermission() async {
     final l10n = AppLocalizations.of(context)!;
+    if (await _reminderService.notificationsAllowed()) {
+      if (mounted) setState(() => _notificationsAllowed = true);
+      return true;
+    }
+    if (!mounted) return false;
     final continueToPermission = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -82,9 +185,96 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
       ),
     );
     if (continueToPermission != true) return false;
-    final granted = await _reminderService.requestPermission();
+    final requested = await _reminderService.requestPermission();
+    final granted = requested || await _reminderService.notificationsAllowed();
     if (mounted) setState(() => _notificationsAllowed = granted);
     return granted;
+  }
+
+  Future<void> _enableReminderNotifications() async {
+    if (_requestingNotificationPermission) return;
+    setState(() => _requestingNotificationPermission = true);
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final enabled = await _requestReminderPermission();
+      if (!mounted) return;
+      if (!enabled) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.farmReminderPermissionDenied),
+            action: SnackBarAction(
+              label: l10n.locationOpenSettings,
+              onPressed: () async {
+                final opened = await _deviceLocation.openNotificationSettings();
+                if (!opened) await _deviceLocation.openAppSettings();
+              },
+            ),
+          ),
+        );
+        return;
+      }
+      var updated = _reminders
+          .map(
+            (item) => item.completed
+                ? item
+                : item.copyWith(notificationsEnabled: true),
+          )
+          .toList();
+      await _reminderService.saveReminders(updated);
+      var scheduleFailed = false;
+      for (final item in updated.where((item) => !item.completed)) {
+        try {
+          await _reminderService.schedule(
+            reminder: item,
+            notificationTitle: l10n.farmReminderNotificationTitle(
+              item.crop.isEmpty ? l10n.farmReminderYourFarm : item.crop,
+            ),
+            notificationBody: l10n.farmReminderNotificationBody(item.title),
+            dayBeforeBody: l10n.farmReminderDayBeforeBody(item.title),
+          );
+        } catch (_) {
+          scheduleFailed = true;
+          updated = updated
+              .map(
+                (reminder) => reminder.id == item.id
+                    ? reminder.copyWith(notificationsEnabled: false)
+                    : reminder,
+              )
+              .toList();
+        }
+      }
+      await _reminderService.saveReminders(updated);
+      setState(() {
+        _notificationsAllowed = true;
+        _reminders = updated;
+      });
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            scheduleFailed
+                ? l10n.farmReminderScheduleFailed
+                : l10n.farmReminderNotificationsOn,
+          ),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.farmReminderPermissionFailed),
+          action: SnackBarAction(
+            label: l10n.locationOpenSettings,
+            onPressed: () async {
+              final opened = await _deviceLocation.openNotificationSettings();
+              if (!opened) await _deviceLocation.openAppSettings();
+            },
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _requestingNotificationPermission = false);
+    }
   }
 
   String _categoryName(String category, AppLocalizations l10n) =>
@@ -100,6 +290,7 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
     final titleController = TextEditingController(text: existing?.title ?? '');
     var category = existing?.category ?? 'field_check';
     var crop = existing?.crop ?? _selectedCrop ?? '';
+    var remindOneDayBefore = existing?.remindOneDayBefore ?? false;
     var titleMissing = false;
     var when =
         existing?.scheduledAt ?? DateTime.now().add(const Duration(days: 1));
@@ -110,8 +301,26 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text(
-            existing == null ? l10n.farmReminderAdd : l10n.farmReminderEdit,
+          title: Row(
+            children: [
+              _iconBadge(
+                context,
+                existing == null
+                    ? Icons.notifications_active_outlined
+                    : Icons.edit_calendar_outlined,
+                AppTheme.accentOnSurface(context),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  existing == null
+                      ? l10n.farmReminderAdd
+                      : l10n.farmReminderEdit,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ),
           content: SingleChildScrollView(
             child: Column(
@@ -122,6 +331,8 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
                   controller: titleController,
                   autofocus: true,
                   maxLength: 90,
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.next,
                   onChanged: (value) {
                     if (titleMissing && value.trim().isNotEmpty) {
                       setDialogState(() => titleMissing = false);
@@ -131,6 +342,12 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
                     labelText: l10n.farmReminderTaskTitle,
                     hintText: l10n.farmReminderTaskHint,
                     prefixIcon: const Icon(Icons.edit_note_rounded),
+                    counterText: '',
+                    filled: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 14,
+                    ),
                     errorText: titleMissing
                         ? l10n.farmReminderTitleRequired
                         : null,
@@ -142,6 +359,11 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
                   decoration: InputDecoration(
                     labelText: l10n.farmReminderCategory,
                     prefixIcon: const Icon(Icons.category_outlined),
+                    filled: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 14,
+                    ),
                   ),
                   items: [
                     DropdownMenuItem(
@@ -171,43 +393,104 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
                   decoration: InputDecoration(
                     labelText: l10n.farmReminderCrop,
                     prefixIcon: const Icon(Icons.grass_outlined),
+                    filled: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 14,
+                    ),
                   ),
                   onChanged: (value) => crop = value.trim(),
                 ),
+                const SizedBox(height: 8),
+                SwitchListTile.adaptive(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  value: remindOneDayBefore,
+                  onChanged: (value) =>
+                      setDialogState(() => remindOneDayBefore = value),
+                  secondary: const Icon(Icons.notifications_active_outlined),
+                  title: Text(l10n.farmReminderOneDayBefore),
+                  subtitle: Text(l10n.farmReminderOneDayBeforeHint),
+                ),
                 const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed: () async {
-                    final pickedDate = await showDatePicker(
-                      context: context,
-                      initialDate: when.isBefore(DateTime.now())
-                          ? DateTime.now()
-                          : when,
-                      firstDate: DateTime.now(),
-                      lastDate: DateTime.now().add(const Duration(days: 730)),
-                    );
-                    if (pickedDate == null || !context.mounted) return;
-                    final pickedTime = await showTimePicker(
-                      context: context,
-                      initialTime: TimeOfDay.fromDateTime(when),
-                    );
-                    if (pickedTime == null) return;
-                    setDialogState(
-                      () => when = DateTime(
-                        pickedDate.year,
-                        pickedDate.month,
-                        pickedDate.day,
-                        pickedTime.hour,
-                        pickedTime.minute,
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          final pickedDate = await showDatePicker(
+                            context: context,
+                            initialDate: when.isBefore(DateTime.now())
+                                ? DateTime.now()
+                                : when,
+                            firstDate: DateTime.now(),
+                            lastDate: DateTime.now().add(
+                              const Duration(days: 730),
+                            ),
+                          );
+                          if (pickedDate == null || !context.mounted) return;
+                          setDialogState(
+                            () => when = DateTime(
+                              pickedDate.year,
+                              pickedDate.month,
+                              pickedDate.day,
+                              when.hour,
+                              when.minute,
+                            ),
+                          );
+                        },
+                        icon: const Icon(
+                          Icons.calendar_today_outlined,
+                          size: 17,
+                        ),
+                        label: Text(
+                          DateFormat(
+                            'd MMM',
+                            Localizations.localeOf(context).toLanguageTag(),
+                          ).format(when),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 46),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          alignment: Alignment.centerLeft,
+                        ),
                       ),
-                    );
-                  },
-                  icon: const Icon(Icons.schedule_rounded),
-                  label: Text(
-                    DateFormat(
-                      'EEE, d MMM · h:mm a',
-                      Localizations.localeOf(context).toLanguageTag(),
-                    ).format(when),
-                  ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          final pickedTime = await showTimePicker(
+                            context: context,
+                            initialTime: TimeOfDay.fromDateTime(when),
+                          );
+                          if (pickedTime == null) return;
+                          setDialogState(
+                            () => when = DateTime(
+                              when.year,
+                              when.month,
+                              when.day,
+                              pickedTime.hour,
+                              pickedTime.minute,
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.access_time_rounded, size: 18),
+                        label: Text(
+                          TimeOfDay.fromDateTime(when).format(context),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 46),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          alignment: Alignment.centerLeft,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -246,11 +529,12 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
       return;
     }
 
-    var notificationsEnabled = existing?.notificationsEnabled ?? true;
-    if (notificationsEnabled && !_notificationsAllowed) {
-      notificationsEnabled = await _requestReminderPermission();
-    }
-    final reminder = FarmReminder(
+    // Saving a reminder is independent from notification permission. Keep the
+    // reminder even when Android notifications are disabled or declined.
+    var notificationsEnabled =
+        existing?.notificationsEnabled ?? _notificationsAllowed;
+    if (!_notificationsAllowed) notificationsEnabled = false;
+    var reminder = FarmReminder(
       id: existing?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
       title: title,
       crop: crop,
@@ -258,28 +542,45 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
       scheduledAt: when,
       notes: existing?.notes ?? '',
       notificationsEnabled: notificationsEnabled,
+      remindOneDayBefore: remindOneDayBefore,
     );
-    final updated = [
+    var updated = [
       ..._reminders.where((item) => item.id != reminder.id),
       reminder,
     ]..sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt));
     await _reminderService.saveReminders(updated);
-    if (notificationsEnabled) {
-      await _reminderService.schedule(
-        reminder: reminder,
-        notificationTitle: l10n.farmReminderNotificationTitle(
-          reminder.crop.isEmpty ? l10n.farmReminderYourFarm : reminder.crop,
-        ),
-        notificationBody: l10n.farmReminderNotificationBody(reminder.title),
-      );
-    }
     if (!mounted) return;
     setState(() => _reminders = updated);
+    var notificationScheduled = false;
+    if (notificationsEnabled) {
+      try {
+        await _reminderService.schedule(
+          reminder: reminder,
+          notificationTitle: l10n.farmReminderNotificationTitle(
+            reminder.crop.isEmpty ? l10n.farmReminderYourFarm : reminder.crop,
+          ),
+          notificationBody: l10n.farmReminderNotificationBody(reminder.title),
+          dayBeforeBody: l10n.farmReminderDayBeforeBody(reminder.title),
+        );
+        notificationScheduled = true;
+      } catch (_) {
+        notificationScheduled = false;
+        reminder = reminder.copyWith(notificationsEnabled: false);
+        updated = updated
+            .map((item) => item.id == reminder.id ? reminder : item)
+            .toList();
+        await _reminderService.saveReminders(updated);
+        if (mounted) setState(() => _reminders = updated);
+      }
+    }
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          notificationsEnabled
+          notificationScheduled
               ? l10n.farmReminderSaved
+              : notificationsEnabled
+              ? l10n.farmReminderScheduleFailed
               : l10n.farmReminderSavedWithoutNotification,
         ),
       ),
@@ -299,6 +600,7 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
     final updated = _reminders
         .map((item) => item.id == reminder.id ? updatedReminder : item)
         .toList();
+    if (mounted) setState(() => _reminders = updated);
     await _reminderService.cancel(reminder.id);
     if (!complete && updatedReminder.notificationsEnabled && mounted) {
       final l10n = AppLocalizations.of(context)!;
@@ -312,42 +614,10 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
         notificationBody: l10n.farmReminderNotificationBody(
           updatedReminder.title,
         ),
+        dayBeforeBody: l10n.farmReminderDayBeforeBody(updatedReminder.title),
       );
     }
     await _reminderService.saveReminders(updated);
-    if (mounted) setState(() => _reminders = updated);
-  }
-
-  Future<void> _snoozeReminder(FarmReminder reminder) async {
-    final allowed = await _reminderService.notificationsAllowed();
-    final nextMorning = DateTime.now().add(const Duration(days: 1));
-    final rescheduled = reminder.copyWith(
-      scheduledAt: DateTime(
-        nextMorning.year,
-        nextMorning.month,
-        nextMorning.day,
-        9,
-      ),
-      completed: false,
-      notificationsEnabled: reminder.notificationsEnabled && allowed,
-    );
-    final updated = _reminders
-        .map((item) => item.id == reminder.id ? rescheduled : item)
-        .toList();
-    await _reminderService.saveReminders(updated);
-    if (rescheduled.notificationsEnabled && mounted) {
-      final l10n = AppLocalizations.of(context)!;
-      await _reminderService.schedule(
-        reminder: rescheduled,
-        notificationTitle: l10n.farmReminderNotificationTitle(
-          rescheduled.crop.isEmpty
-              ? l10n.farmReminderYourFarm
-              : rescheduled.crop,
-        ),
-        notificationBody: l10n.farmReminderNotificationBody(rescheduled.title),
-      );
-    }
-    if (mounted) setState(() => _reminders = updated);
   }
 
   Future<void> _deleteReminder(FarmReminder reminder) async {
@@ -376,9 +646,15 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
     if (mounted) setState(() => _reminders = updated);
   }
 
-  Future<void> _loadPlanner({String? crop}) async {
+  Future<void> _loadPlanner({String? crop, String? languageCode}) async {
     if (!mounted) return;
+    final requestedLanguage =
+        languageCode ?? context.read<AppProvider>().currentLocale.languageCode;
     setState(() {
+      _requestedPlannerLanguage = requestedLanguage;
+      if (_planner != null && _plannerLanguage != requestedLanguage) {
+        _planner = null;
+      }
       _isLoading = true;
       _error = null;
       _locationBlocked = false;
@@ -398,18 +674,40 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
         latitude: location.latitude,
         longitude: location.longitude,
         locationLabel: location.city,
+        language: requestedLanguage,
       );
+      if (!mounted) return;
+      try {
+        final preferences = await SharedPreferences.getInstance();
+        await preferences.setString(
+          _plannerCacheKey,
+          jsonEncode({'language': requestedLanguage, 'planner': result}),
+        );
+      } catch (_) {
+        // A cache write failure should not hide a successfully fetched plan.
+      }
       if (!mounted) return;
       setState(() {
         _planner = result;
+        _plannerLanguage = requestedLanguage;
         _selectedCrop = result['selected_crop']?.toString();
       });
     } on PlatformException catch (error) {
       if (!mounted) return;
-      setState(() {
-        _locationBlocked = true;
-        _needsGpsSettings = error.code == 'location_services_disabled';
-      });
+      if (error.code == 'location_services_disabled' ||
+          error.code == 'location_permission_denied') {
+        setState(() {
+          _locationBlocked = true;
+          _needsGpsSettings = error.code == 'location_services_disabled';
+          _needsAppSettings = error.code == 'location_permission_denied';
+        });
+      } else {
+        setState(
+          () =>
+              _error = AppLocalizations.of(context)!
+                  .farmPlannerLocationUnavailable,
+        );
+      }
     } catch (_) {
       if (!mounted) return;
       setState(
@@ -499,6 +797,18 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final activeLanguage = context.select<AppProvider, String>(
+      (provider) => provider.currentLocale.languageCode,
+    );
+    if (_planner != null &&
+        _plannerLanguage != activeLanguage &&
+        _requestedPlannerLanguage != activeLanguage) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _requestedPlannerLanguage != activeLanguage) {
+          _loadPlanner(languageCode: activeLanguage);
+        }
+      });
+    }
     final planner = _planner;
     final crops = (planner?['crops'] as List<dynamic>? ?? const [])
         .whereType<Map>()
@@ -510,22 +820,29 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
     final pests = planner?['pest_guidance'] is Map
         ? Map<String, dynamic>.from(planner!['pest_guidance'] as Map)
         : null;
-    final weather = planner?['weather'] is Map
-        ? Map<String, dynamic>.from(planner!['weather'] as Map)
-        : null;
-    final weatherAlerts =
-        (planner?['weather_alerts'] as List<dynamic>? ?? const [])
-            .whereType<Map>()
-            .map((item) => Map<String, dynamic>.from(item))
-            .toList();
-    final weatherStatus =
-        planner?['weather_status']?.toString() ?? 'no_location';
-    final weatherMessage = planner?['weather_message']?.toString();
     final location = planner?['location']?.toString().trim() ?? '';
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.farmPlannerTitle),
+        leading: const AgriHeaderBackButton(),
+        backgroundColor: AppTheme.isDark(context)
+            ? AppTheme.darkSurface
+            : AppTheme.forestGreen,
+        foregroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        iconTheme: const IconThemeData(color: Colors.white),
+        titleTextStyle: const TextStyle(
+          color: Colors.white,
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+        ),
+        title: Text(
+          l10n.farmPlannerTitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         centerTitle: false,
         actions: [
           IconButton(
@@ -554,20 +871,26 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
                     const SizedBox(height: 16),
                     if (_isLoading && planner == null)
                       _buildLoading(context, l10n)
-                    else if (_locationBlocked)
+                    else if (_locationBlocked && planner == null)
                       _buildLocationRequired(context, l10n)
                     else if (_error != null && planner == null)
                       _buildError(context, l10n)
                     else ...[
+                      if (planner != null &&
+                          (_locationBlocked || _error != null)) ...[
+                        _noticeLine(
+                          context,
+                          Icons.cloud_done_outlined,
+                          l10n.farmPlannerSavedDataNotice,
+                        ),
+                        const SizedBox(height: 12),
+                      ],
                       AnimatedPageContent(
                         delay: const Duration(milliseconds: 80),
                         child: _buildWeatherCard(
                           context,
                           l10n,
-                          status: weatherStatus,
-                          weather: weather,
-                          alerts: weatherAlerts,
-                          message: weatherMessage,
+                          planner ?? const <String, dynamic>{},
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -623,30 +946,54 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              _iconBadge(
-                context,
-                Icons.notifications_active_outlined,
-                AppTheme.forestGreen,
-              ),
-              const SizedBox(width: 11),
-              Expanded(
-                child: Text(
-                  l10n.farmReminderCalendarTitle,
-                  style: _sectionTitle(context),
-                ),
-              ),
-              FilledButton.tonalIcon(
-                onPressed: () => _createReminder(),
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: Text(l10n.farmReminderAdd),
-              ),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final compact = constraints.maxWidth < 500;
+              final title = Text(
+                l10n.farmReminderCalendarTitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: _sectionTitle(context)
+                    .copyWith(fontSize: compact ? 16 : 17, height: 1.2),
+              );
+              return Row(
+                children: [
+                  _iconBadge(
+                    context,
+                    Icons.notifications_active_outlined,
+                    AppTheme.forestGreen,
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(child: title),
+                  const SizedBox(width: 8),
+                  if (compact)
+                    IconButton.filledTonal(
+                      tooltip: l10n.farmReminderAdd,
+                      onPressed: () => _createReminder(),
+                      icon: const Icon(Icons.add_rounded),
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size(44, 44),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                    )
+                  else
+                    FilledButton.tonalIcon(
+                      onPressed: () => _createReminder(),
+                      icon: const Icon(Icons.add_rounded, size: 18),
+                      label: Text(l10n.farmReminderAdd),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 44),
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 12),
           Container(
-            padding: const EdgeInsets.all(11),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
               color: _notificationsAllowed
                   ? AppTheme.accentLeaf.withValues(alpha: 0.08)
@@ -686,94 +1033,118 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
                 ),
                 if (!_notificationsAllowed)
                   TextButton(
-                    onPressed: () async {
-                      final enabled = await _requestReminderPermission();
-                      if (!enabled) {
-                        await _deviceLocation.openAppSettings();
-                        return;
-                      }
-                      final updated = _reminders
-                          .map(
-                            (item) => item.completed
-                                ? item
-                                : item.copyWith(notificationsEnabled: true),
+                    onPressed: _requestingNotificationPermission
+                        ? null
+                        : _enableReminderNotifications,
+                    child: _requestingNotificationPermission
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                          .toList();
-                      await _reminderService.saveReminders(updated);
-                      for (final item in updated.where(
-                        (item) => !item.completed,
-                      )) {
-                        await _reminderService.schedule(
-                          reminder: item,
-                          notificationTitle: l10n.farmReminderNotificationTitle(
-                            item.crop.isEmpty
-                                ? l10n.farmReminderYourFarm
-                                : item.crop,
-                          ),
-                          notificationBody: l10n.farmReminderNotificationBody(
-                            item.title,
-                          ),
-                        );
-                      }
-                      if (mounted) setState(() => _reminders = updated);
-                    },
-                    child: Text(l10n.farmReminderEnable),
+                        : Text(l10n.farmReminderEnable),
                   ),
               ],
             ),
           ),
           const SizedBox(height: 12),
-          if (upcoming.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Center(
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.event_available_outlined,
-                      size: 34,
-                      color: AppTheme.textSecondary(context),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 420),
+            reverseDuration: const Duration(milliseconds: 300),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 0.025),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: child,
+              ),
+            ),
+            child: Column(
+              key: ValueKey(
+                _reminders
+                    .map((item) => '${item.id}:${item.completed}')
+                    .join('|'),
+              ),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (upcoming.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Center(
+                      child: Column(
+                        children: [
+                          Icon(
+                            Icons.event_available_outlined,
+                            size: 34,
+                            color: AppTheme.textSecondary(context),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            l10n.farmReminderEmptyTitle,
+                            style: TextStyle(
+                              color: AppTheme.textPrimary(context),
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            l10n.farmReminderEmptyBody,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: AppTheme.textSecondary(context),
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      l10n.farmReminderEmptyTitle,
+                  )
+                else
+                  for (final reminder in upcoming.take(
+                    _showAllReminders ? upcoming.length : 2,
+                  ))
+                    _reminderTile(context, l10n, reminder),
+                if (upcoming.length > 2)
+                  Align(
+                    alignment: AlignmentDirectional.center,
+                    child: TextButton.icon(
+                      onPressed: () => setState(
+                        () => _showAllReminders = !_showAllReminders,
+                      ),
+                      icon: Icon(
+                        _showAllReminders
+                            ? Icons.expand_less_rounded
+                            : Icons.expand_more_rounded,
+                      ),
+                      label: Text(
+                        _showAllReminders
+                            ? l10n.commonCancel
+                            : '${l10n.commonMore} (${upcoming.length - 2})',
+                      ),
+                    ),
+                  ),
+                if (completed.isNotEmpty)
+                  ExpansionTile(
+                    initiallyExpanded: false,
+                    tilePadding: EdgeInsets.zero,
+                    title: Text(
+                      '${l10n.farmReminderCompleted} (${completed.length})',
                       style: TextStyle(
-                        color: AppTheme.textPrimary(context),
+                        color: AppTheme.textSecondary(context),
+                        fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.farmReminderEmptyBody,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: AppTheme.textSecondary(context),
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            )
-          else
-            for (final reminder in upcoming.take(8))
-              _reminderTile(context, l10n, reminder),
-          if (completed.isNotEmpty)
-            ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              title: Text(
-                '${l10n.farmReminderCompleted} (${completed.length})',
-                style: TextStyle(
-                  color: AppTheme.textSecondary(context),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              children: completed
-                  .take(5)
-                  .map((item) => _reminderTile(context, l10n, item))
-                  .toList(),
+                    children: completed
+                        .map((item) => _reminderTile(context, l10n, item))
+                        .toList(),
+                  ),
+              ],
             ),
+          ),
           if (_reminders.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
@@ -805,7 +1176,7 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
         : AppTheme.accentOnSurface(context);
     return Container(
       margin: const EdgeInsets.only(top: 7),
-      padding: const EdgeInsets.fromLTRB(9, 7, 5, 7),
+      padding: const EdgeInsets.fromLTRB(10, 9, 7, 9),
       decoration: BoxDecoration(
         color: AppTheme.surfaceElevated(context),
         borderRadius: BorderRadius.circular(14),
@@ -875,28 +1246,54 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
                     ),
                   ],
                 ),
+                if (reminder.remindOneDayBefore) ...[
+                  const SizedBox(height: 3),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.notifications_outlined,
+                        size: 13,
+                        color: AppTheme.textSecondary(context),
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          l10n.farmReminderOneDayBefore,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: AppTheme.textSecondary(context),
+                            fontSize: 10,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
-          PopupMenuButton<String>(
-            tooltip: l10n.commonMore,
-            onSelected: (value) {
-              if (value == 'edit') _createReminder(existing: reminder);
-              if (value == 'snooze') _snoozeReminder(reminder);
-              if (value == 'delete') _deleteReminder(reminder);
-            },
-            itemBuilder: (context) => [
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
               if (!reminder.completed)
-                PopupMenuItem(
-                  value: 'edit',
-                  child: Text(l10n.farmReminderEdit),
+                IconButton(
+                  constraints: const BoxConstraints(
+                    minWidth: 40,
+                    minHeight: 40,
+                  ),
+                  visualDensity: VisualDensity.compact,
+                  tooltip: l10n.farmReminderEdit,
+                  onPressed: () => _createReminder(existing: reminder),
+                  icon: const Icon(Icons.edit_outlined, size: 19),
                 ),
-              if (!reminder.completed)
-                PopupMenuItem(
-                  value: 'snooze',
-                  child: Text(l10n.farmReminderSnooze),
-                ),
-              PopupMenuItem(value: 'delete', child: Text(l10n.commonDelete)),
+              IconButton(
+                constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+                visualDensity: VisualDensity.compact,
+                tooltip: l10n.commonDelete,
+                onPressed: () => _deleteReminder(reminder),
+                icon: const Icon(Icons.delete_outline_rounded, size: 19),
+              ),
             ],
           ),
         ],
@@ -965,9 +1362,9 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
     String location,
   ) {
     return Container(
-      padding: const EdgeInsets.all(22),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(22),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -980,28 +1377,28 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
         boxShadow: [
           BoxShadow(
             color: AppTheme.forestGreen.withValues(alpha: 0.20),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       child: Row(
         children: [
           Container(
-            width: 54,
-            height: 54,
+            width: 46,
+            height: 46,
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(15),
               border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
             ),
             child: const Icon(
               Icons.agriculture_rounded,
               color: Colors.white,
-              size: 28,
+              size: 24,
             ),
           ),
-          const SizedBox(width: 15),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1010,12 +1407,12 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
                   l10n.farmPlannerSubtitle,
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.85),
-                    fontSize: 13,
-                    height: 1.35,
+                    fontSize: 12,
+                    height: 1.25,
                   ),
                 ),
                 if (location.isNotEmpty) ...[
-                  const SizedBox(height: 9),
+                  const SizedBox(height: 5),
                   Row(
                     children: [
                       const Icon(
@@ -1048,400 +1445,81 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
 
   Widget _buildWeatherCard(
     BuildContext context,
-    AppLocalizations l10n, {
-    required String status,
-    required Map<String, dynamic>? weather,
-    required List<Map<String, dynamic>> alerts,
-    required String? message,
-  }) {
-    final available = status == 'available' && weather != null;
-    final current = weather?['current'] is Map
-        ? Map<String, dynamic>.from(weather!['current'] as Map)
+    AppLocalizations l10n,
+    Map<String, dynamic> planner,
+  ) {
+    final weather = planner['weather'] is Map
+        ? Map<String, dynamic>.from(planner['weather'] as Map)
         : const <String, dynamic>{};
-    final days = (weather?['daily'] as List<dynamic>? ?? const [])
-        .whereType<Map>()
-        .map((item) => Map<String, dynamic>.from(item))
-        .toList();
-    final displayMessage = switch (status) {
-      'no_location' => l10n.farmPlannerWeatherNoLocation,
-      'location_not_found' => l10n.farmPlannerWeatherNotFound,
-      _ => message ?? l10n.farmPlannerWeatherUnavailableBody,
-    };
+    final current = weather['current'] is Map
+        ? Map<String, dynamic>.from(weather['current'] as Map)
+        : const <String, dynamic>{};
+    final available = planner['weather_status'] == 'available';
+    final temperature = current['temperature_c'];
+    final condition = current['condition']?.toString() ?? '';
+    final code = current['weather_code'] is num
+        ? (current['weather_code'] as num).toInt()
+        : int.tryParse(current['weather_code']?.toString() ?? '');
+    final icon = code == null
+        ? Icons.cloud_outlined
+        : code >= 95
+        ? Icons.thunderstorm_outlined
+        : code >= 80
+        ? Icons.cloudy_snowing
+        : code >= 61
+        ? Icons.water_drop_outlined
+        : code >= 45
+        ? Icons.cloud_outlined
+        : Icons.wb_sunny_outlined;
 
     return _surfaceCard(
       context,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              _iconBadge(context, Icons.wb_sunny_outlined, AppTheme.soilGold),
-              const SizedBox(width: 11),
-              Expanded(
-                child: Text(
-                  l10n.farmPlannerWeatherTitle,
-                  style: _sectionTitle(context),
-                ),
-              ),
-              if (_isLoading)
-                SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppTheme.accentOnSurface(context),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          if (!available) ...[
-            Text(
-              l10n.farmPlannerWeatherUnavailableTitle,
-              style: TextStyle(
-                color: AppTheme.textPrimary(context),
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 5),
-            Text(
-              displayMessage,
-              style: TextStyle(
-                color: AppTheme.textSecondary(context),
-                height: 1.4,
-                fontSize: 13,
-              ),
-            ),
-          ] else ...[
-            Row(
-              children: [
-                const Icon(
-                  Icons.location_on_outlined,
-                  size: 16,
-                  color: AppTheme.soilGold,
-                ),
-                const SizedBox(width: 5),
-                Expanded(
-                  child: Text(
-                    weather['location']?.toString() ?? '',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: AppTheme.textPrimary(context),
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                if (weather['updated_at'] != null)
-                  Text(
-                    '${l10n.farmPlannerWeatherUpdated} ${_formatWeatherTimestamp(weather['updated_at'].toString(), Localizations.localeOf(context).toLanguageTag())}',
-                    style: TextStyle(
-                      color: AppTheme.textSecondary(context),
-                      fontSize: 10,
-                    ),
-                  ),
-              ],
-            ),
-            if (weather['is_stale'] == true) ...[
-              const SizedBox(height: 8),
-              _noticeLine(
-                context,
-                Icons.schedule_rounded,
-                weather['stale_notice']?.toString() ??
-                    l10n.farmPlannerWeatherUnavailableBody,
-              ),
-            ],
-            const SizedBox(height: 13),
-            Row(
-              children: [
-                Icon(
-                  _weatherIcon(current['weather_code']),
-                  color: AppTheme.soilGold,
-                  size: 32,
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  '${_weatherNumber(current['temperature_c'])}°C',
-                  style: TextStyle(
-                    color: AppTheme.textPrimary(context),
-                    fontSize: 30,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        current['condition']?.toString() ?? '',
-                        style: TextStyle(
-                          color: AppTheme.textPrimary(context),
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        '${l10n.farmPlannerWeatherHumidity} ${_weatherNumber(current['relative_humidity_pct'])}%  ·  ${l10n.farmPlannerWeatherWind} ${_weatherNumber(current['wind_speed_kmh'])} km/h',
-                        style: TextStyle(
-                          color: AppTheme.textSecondary(context),
-                          fontSize: 11,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            if (days.isNotEmpty) ...[
-              const SizedBox(height: 17),
-              Text(
-                l10n.farmPlannerWeatherOutlook,
-                style: TextStyle(
-                  color: AppTheme.textPrimary(context),
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 9),
-              SizedBox(
-                height: 124,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: days.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 9),
-                  itemBuilder: (context, index) =>
-                      _weatherDayCard(context, l10n, days[index]),
-                ),
-              ),
-            ],
-            for (final alert in alerts) ...[
-              const SizedBox(height: 11),
-              _weatherAlertCard(context, alert),
-            ],
-            const SizedBox(height: 12),
-            _noticeLine(
-              context,
-              Icons.info_outline_rounded,
-              weather['caveat']?.toString() ?? l10n.farmPlannerSeasonNote,
-            ),
-          ],
-          if (available) ...[
-            const SizedBox(height: 12),
-            Tooltip(
-              message: l10n.farmPlannerCopySource,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(8),
-                onTap: () async {
-                  await Clipboard.setData(
-                    const ClipboardData(
-                      text: 'Weather data: https://open-meteo.com/\nLicense: https://creativecommons.org/licenses/by/4.0/',
-                    ),
-                  );
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l10n.farmPlannerSourceCopied)),
-                    );
-                  }
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.link_rounded,
-                        size: 15,
-                        color: AppTheme.accentOnSurface(context),
-                      ),
-                      const SizedBox(width: 7),
-                      Expanded(
-                        child: Text(
-                          'Source: Open-Meteo',
-                          style: TextStyle(
-                            color: AppTheme.textSecondary(context),
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      Icon(
-                        Icons.copy_rounded,
-                        size: 14,
-                        color: AppTheme.textSecondary(context),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _weatherDayCard(
-    BuildContext context,
-    AppLocalizations l10n,
-    Map<String, dynamic> day,
-  ) {
-    final parsedDate = DateTime.tryParse(day['date']?.toString() ?? '');
-    final dateLabel = parsedDate == null
-        ? (day['date']?.toString() ?? '')
-        : DateFormat(
-            'EEE, d MMM',
-            Localizations.localeOf(context).toLanguageTag(),
-          ).format(parsedDate);
-    return Container(
-      width: 112,
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: AppTheme.surfaceElevated(context),
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: AppTheme.borderColor(context)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            dateLabel,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: AppTheme.textSecondary(context),
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              Icon(
-                _weatherIcon(day['weather_code']),
-                size: 19,
-                color: AppTheme.soilGold,
-              ),
-              const SizedBox(width: 5),
-              Expanded(
-                child: Text(
-                  day['condition']?.toString() ?? '',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: AppTheme.textPrimary(context),
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 5),
-          Text(
-            '${_weatherNumber(day['temperature_max_c'])}° / ${_weatherNumber(day['temperature_min_c'])}°',
-            style: TextStyle(
-              color: AppTheme.textPrimary(context),
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const Spacer(),
-          Text(
-            '${l10n.farmPlannerWeatherRain} ${_weatherNumber(day['precipitation_sum_mm'], decimals: 1)} mm',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: AppTheme.textSecondary(context),
-              fontSize: 9,
-            ),
-          ),
-          Text(
-            '${l10n.farmPlannerWeatherWind} ${_weatherNumber(day['wind_speed_max_kmh'])} km/h',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: AppTheme.textSecondary(context),
-              fontSize: 9,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _weatherAlertCard(BuildContext context, Map<String, dynamic> alert) {
-    final icon = switch (alert['type']) {
-      'rain' => Icons.water_drop_outlined,
-      'heat' => Icons.thermostat_rounded,
-      'wind' => Icons.air_rounded,
-      _ => Icons.warning_amber_rounded,
-    };
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(13),
-      decoration: BoxDecoration(
-        color: AppTheme.soilGold.withValues(
-          alpha: AppTheme.isDark(context) ? 0.13 : 0.10,
-        ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.soilGold.withValues(alpha: 0.30)),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: AppTheme.soilGold, size: 20),
-          const SizedBox(width: 9),
+          _iconBadge(
+            context,
+            available ? icon : Icons.cloud_outlined,
+            AppTheme.accentOnSurface(context),
+          ),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  alert['title']?.toString() ?? '',
-                  style: TextStyle(
-                    color: AppTheme.textPrimary(context),
-                    fontWeight: FontWeight.w800,
-                  ),
+                  weather['location']?.toString() ??
+                      l10n.farmPlannerWeatherTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _sectionTitle(context),
                 ),
-                const SizedBox(height: 4),
                 Text(
-                  alert['message']?.toString() ?? '',
-                  style: TextStyle(
-                    color: AppTheme.textSecondary(context),
-                    fontSize: 12,
-                    height: 1.4,
-                  ),
+                  available && condition.isNotEmpty
+                      ? condition
+                      : l10n.dashboardWeatherSetup,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: AppTheme.textSecondary(context)),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            available && temperature is num
+                ? '${temperature.toStringAsFixed(0)}°C'
+                : '—°C',
+            style: TextStyle(
+              color: AppTheme.textPrimary(context),
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
             ),
           ),
         ],
       ),
     );
-  }
-
-  String _weatherNumber(dynamic value, {int decimals = 0}) {
-    final number = value is num
-        ? value
-        : double.tryParse(value?.toString() ?? '');
-    return number == null ? '—' : number.toStringAsFixed(decimals);
-  }
-
-  String _formatWeatherTimestamp(String value, String locale) {
-    final timestamp = DateTime.tryParse(value);
-    if (timestamp == null) return value;
-    return DateFormat('d MMM, h:mm a', locale).format(timestamp.toLocal());
-  }
-
-  IconData _weatherIcon(dynamic value) {
-    final code = value is num
-        ? value.toInt()
-        : int.tryParse(value?.toString() ?? '');
-    if (code == null) return Icons.cloud_outlined;
-    if (code >= 95) return Icons.thunderstorm_outlined;
-    if (code >= 80) return Icons.cloudy_snowing;
-    if (code >= 61) return Icons.umbrella_outlined;
-    if (code >= 45) return Icons.foggy;
-    if (code >= 3) return Icons.cloud_outlined;
-    return Icons.wb_sunny_outlined;
   }
 
   Widget _buildCropPicker(
@@ -1454,6 +1532,7 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
         : crops.first['key']?.toString();
     return _surfaceCard(
       context,
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1518,7 +1597,7 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
                 ),
             ],
           ),
-          const SizedBox(height: 17),
+          const SizedBox(height: 10),
           Text(
             calendar['current_note']?.toString() ?? '',
             style: TextStyle(
@@ -1526,7 +1605,7 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
               height: 1.48,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 10),
           LayoutBuilder(
             builder: (context, constraints) {
               final columns = constraints.maxWidth < 380 ? 3 : 4;
@@ -1545,7 +1624,7 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
                     width: width,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
-                      vertical: 10,
+                      vertical: 7,
                     ),
                     decoration: BoxDecoration(
                       color: isCurrent
@@ -1635,6 +1714,7 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
         .toList();
     return _surfaceCard(
       context,
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1650,7 +1730,7 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 13),
+          const SizedBox(height: 8),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(13),
@@ -1823,25 +1903,28 @@ class _FarmPlannerScreenState extends State<FarmPlannerScreen> {
     );
   }
 
-  Widget _surfaceCard(BuildContext context, {required Widget child}) =>
-      Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: AppTheme.surfaceCard(context),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: AppTheme.borderColor(context)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(
-                alpha: AppTheme.isDark(context) ? 0.08 : 0.035,
-              ),
-              blurRadius: 18,
-              offset: const Offset(0, 6),
-            ),
-          ],
+  Widget _surfaceCard(
+    BuildContext context, {
+    required Widget child,
+    EdgeInsetsGeometry padding = const EdgeInsets.all(18),
+  }) => Container(
+    padding: padding,
+    decoration: BoxDecoration(
+      color: AppTheme.surfaceCard(context),
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: AppTheme.borderColor(context)),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(
+            alpha: AppTheme.isDark(context) ? 0.08 : 0.035,
+          ),
+          blurRadius: 18,
+          offset: const Offset(0, 6),
         ),
-        child: child,
-      );
+      ],
+    ),
+    child: child,
+  );
 
   Widget _iconBadge(BuildContext context, IconData icon, Color color) =>
       Container(

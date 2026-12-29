@@ -8,6 +8,7 @@ class FarmReminder {
     this.notes = '',
     this.completed = false,
     this.notificationsEnabled = true,
+    this.remindOneDayBefore = false,
   });
 
   final String id;
@@ -18,6 +19,7 @@ class FarmReminder {
   final String notes;
   final bool completed;
   final bool notificationsEnabled;
+  final bool remindOneDayBefore;
 
   FarmReminder copyWith({
     String? title,
@@ -27,6 +29,7 @@ class FarmReminder {
     String? notes,
     bool? completed,
     bool? notificationsEnabled,
+    bool? remindOneDayBefore,
   }) => FarmReminder(
     id: id,
     title: title ?? this.title,
@@ -36,6 +39,7 @@ class FarmReminder {
     notes: notes ?? this.notes,
     completed: completed ?? this.completed,
     notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+    remindOneDayBefore: remindOneDayBefore ?? this.remindOneDayBefore,
   );
 
   Map<String, dynamic> toJson() => {
@@ -47,6 +51,7 @@ class FarmReminder {
     'notes': notes,
     'completed': completed,
     'notifications_enabled': notificationsEnabled,
+    'remind_one_day_before': remindOneDayBefore,
   };
 
   factory FarmReminder.fromJson(Map<String, dynamic> json) => FarmReminder(
@@ -60,5 +65,6 @@ class FarmReminder {
     notes: json['notes']?.toString() ?? '',
     completed: json['completed'] == true,
     notificationsEnabled: json['notifications_enabled'] != false,
+    remindOneDayBefore: json['remind_one_day_before'] == true,
   );
 }

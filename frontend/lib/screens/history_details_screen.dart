@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../components/agri_header_back_button.dart';
 import '../components/animated_page_content.dart';
 import '../components/whatsapp_report_button.dart';
 import '../components/gradcam_viewer.dart';
@@ -46,6 +47,7 @@ class HistoryDetailsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const AgriHeaderBackButton(),
         title: Text(
           record.customName?.trim().isNotEmpty == true
               ? record.customName!.trim()

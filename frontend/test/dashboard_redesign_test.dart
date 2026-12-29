@@ -892,7 +892,7 @@ void main() {
       },
     );
 
-    testWidgets('21. Adaptive header contracts with a concise page title', (
+    testWidgets('21. Shared app header stays fixed while page content scrolls', (
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({});
@@ -918,21 +918,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // In initial expanded state:
-      // The centered platform branding is removed.
+      // The persistent app header remains outside each page's scroll view.
       expect(find.text('AgriAI'), findsNothing);
-      // The page title remains visible in the expanded section.
       expect(find.text('AgriAI Farm Portal'), findsOneWidget);
       expect(
         find.text('Multimodal Crop Pathology & Soil Intelligence'),
         findsNothing,
       );
-      expect(
-        find.byWidgetPredicate(
-          (widget) => widget is SliverAppBar && widget.expandedHeight == 96.0,
-        ),
-        findsOneWidget,
-      );
+      expect(find.byType(AppBar), findsOneWidget);
+      expect(find.byType(SliverAppBar), findsNothing);
       // Backend status wifi icon is present
       expect(find.byIcon(Icons.wifi_off_rounded), findsOneWidget);
 
@@ -954,9 +948,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Header smoothly expands back with the page title.
+      // Scrolling the center content does not move or recreate the app header.
       expect(find.text('AgriAI'), findsNothing);
       expect(find.text('AgriAI Farm Portal'), findsOneWidget);
+      expect(find.byType(AppBar), findsOneWidget);
     });
   });
 }

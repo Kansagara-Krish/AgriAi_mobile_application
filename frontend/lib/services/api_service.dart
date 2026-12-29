@@ -165,6 +165,7 @@ class ApiService {
 
   Future<Map<String, dynamic>> getFarmPlanner({
     String? crop,
+    String? language,
     required double latitude,
     required double longitude,
     String? locationLabel,
@@ -181,6 +182,8 @@ class ApiService {
       'longitude': double.parse(longitude.toStringAsFixed(2)),
       if (locationLabel != null && locationLabel.trim().isNotEmpty)
         'location_label': locationLabel.trim(),
+      if (language != null && language.trim().isNotEmpty)
+        'language': language.trim(),
       if (crop != null && crop.trim().isNotEmpty) 'crop': crop.trim(),
     };
     final response = await _responseWithoutRedirect(
@@ -196,7 +199,9 @@ class ApiService {
       final decoded = json.decode(utf8.decode(response.bodyBytes));
       if (decoded is Map<String, dynamic>) return decoded;
     }
-    throw Exception('Failed to load the Farm Planner (${response.statusCode}).');
+    throw Exception(
+      'Failed to load the Farm Planner (${response.statusCode}).',
+    );
   }
 
   Future<List<CropModel>> getCrops() async {
@@ -529,6 +534,66 @@ class ApiService {
     return headers;
   }
 
+  Future<List<Map<String, dynamic>>> getVoiceNotes() async {
+    final response = await _responseWithoutRedirect(
+      'GET',
+      Uri.parse('$baseUrl/notes'),
+      headers: _chatHeaders(),
+    ).timeout(const Duration(seconds: 20));
+    if (response.statusCode == 200) {
+      final decoded = json.decode(utf8.decode(response.bodyBytes));
+      final items = decoded is Map ? decoded['notes'] : null;
+      return items is List
+          ? items
+                .whereType<Map>()
+                .map((item) => Map<String, dynamic>.from(item))
+                .toList()
+          : const [];
+    }
+    throw Exception('Could not sync field notes (${response.statusCode}).');
+  }
+
+  Future<Map<String, dynamic>> saveVoiceNote({
+    required String noteId,
+    required String title,
+    required String transcript,
+    required String language,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    required bool isDeleted,
+    required List<Map<String, String>> photos,
+  }) async {
+    final response = await _responseWithoutRedirect(
+      'PUT',
+      Uri.parse('$baseUrl/notes/$noteId'),
+      headers: _chatHeaders(),
+      body: json.encode({
+        'title': title,
+        'transcript': transcript,
+        'language': language,
+        'created_at': createdAt.toUtc().toIso8601String(),
+        'updated_at': updatedAt.toUtc().toIso8601String(),
+        'is_deleted': isDeleted,
+        'photos': isDeleted ? const [] : photos,
+      }),
+    ).timeout(const Duration(seconds: 45));
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return json.decode(utf8.decode(response.bodyBytes))
+          as Map<String, dynamic>;
+    }
+    throw Exception('Could not sync field note (${response.statusCode}).');
+  }
+
+  Future<Uint8List> getVoiceNotePhoto(String noteId, String photoId) async {
+    final response = await _responseWithoutRedirect(
+      'GET',
+      Uri.parse('$baseUrl/notes/$noteId/photos/$photoId'),
+      headers: _chatHeaders(),
+    ).timeout(const Duration(seconds: 30));
+    if (response.statusCode == 200) return response.bodyBytes;
+    throw Exception('Could not load note photo (${response.statusCode}).');
+  }
+
   Future<List<Map<String, dynamic>>> getChatConversations() async {
     final response = await _responseWithoutRedirect(
       'GET',
@@ -641,7 +706,9 @@ class ApiService {
   Future<void> sendMyReportOnWhatsApp(String recordId) async {
     final token = authToken;
     if (token == null || token.isEmpty) {
-      throw StateError('Authentication is required to send a report on WhatsApp.');
+      throw StateError(
+        'Authentication is required to send a report on WhatsApp.',
+      );
     }
     _requireSecureCredentialTransport();
     final response = await _responseWithoutRedirect(
